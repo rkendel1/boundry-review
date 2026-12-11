@@ -1,0 +1,175 @@
+# 2.0.0 changes from 1.1.0 (see docs/calibration/v2.0-changes.md):
+#   CX-02, CX-06, CX-08 are outcome criteria (observed experience, not features)
+#   CX-04 retired: split into CX-10 costs, CX-11 data use, CX-12 (lens on AI-10 for automated actions)
+#   CX-07 applies only where there is a user interface
+#   CX-09 retired: split into CX-13 support, CX-14 export, CX-15 cancellation
+[discipline]
+id = "cx"
+version = "2.0.0"
+calibration = "draft"
+title = "Customer Experience Review"
+question = "Would customers understand, trust, and enjoy it?"
+targets = ["repository", "document", "website", "application"]
+dimensions = ["clarity", "onboarding", "trust", "quality", "accessibility", "competitiveness", "exit"]
+
+[discipline.labels]
+ready = "Customers would adopt and trust it"
+conditional = "Usable, with experience gaps customers will notice"
+blocked = "Customers would not succeed or would not trust it"
+undetermined = "Customer experience not demonstrated"
+
+[[retired]]
+id = "CX-04"
+replaced_by = ["CX-10", "CX-11", "CX-12"]
+reason = "Compound: pricing, data handling and automated-action transparency are separate. Split in 2.0.0."
+
+[[retired]]
+id = "CX-09"
+replaced_by = ["CX-13", "CX-14", "CX-15"]
+reason = "Compound: support, data export and cancellation are separate capabilities. Split in 2.0.0."
+
+[[criteria]]
+id = "CX-01"
+title = "Value is clear immediately"
+question = "Can a new customer tell within seconds who this is for and what it does for them?"
+dimension = "clarity"
+severity = "high"
+scope = { repository = "partial" }
+document_is_subject = true
+evidence = "The first screen or first paragraph a customer sees, quoted."
+procedure = "Quote the first thing a customer reads. State who it is for and what outcome it promises. If you cannot, it is not clear."
+recommendation = "Lead with the customer and the outcome, not the technology."
+
+[[criteria]]
+id = "CX-02"
+kind = "outcome"
+title = "Time to first value is short and unaided"
+question = "Can a new customer reach a meaningful result without help? How many steps and how long?"
+dimension = "onboarding"
+severity = "high"
+gate = true
+pass_at = "verified"
+evidence = "An observed first-run: steps taken, time taken, where help was needed."
+procedure = "Perform the first-run as a new customer would. Count steps, measure time, record every point of confusion or required outside help."
+recommendation = "Remove steps between signup and first result; make the first result automatic where possible."
+
+[[criteria]]
+id = "CX-03"
+title = "Errors tell the customer what to do"
+question = "When something goes wrong, does the customer learn what happened and how to recover?"
+dimension = "quality"
+severity = "medium"
+evidence = "Error messages and states encountered or found in the implementation."
+procedure = "Trigger common errors (bad input, network loss, permission denied). Record what the customer sees."
+recommendation = "Rewrite errors to state the problem and the next action in customer language."
+
+[[criteria]]
+id = "CX-05"
+title = "The customer is not doing the product's work"
+question = "Does the product deliver its promised outcome, or does the customer perform steps the product claims to automate?"
+dimension = "quality"
+severity = "high"
+scope = { repository = "partial" }
+evidence = "The promised outcome versus the steps the customer actually performs."
+procedure = "Compare the marketing/README promise with the observed workflow. Every manual step the promise hides is a finding."
+recommendation = "Automate the hidden steps or change the promise."
+
+[[criteria]]
+id = "CX-06"
+kind = "outcome"
+title = "Core flows have no dead ends"
+question = "Do the main flows complete without broken states, empty screens or unexplained waits?"
+dimension = "quality"
+severity = "medium"
+pass_at = "verified"
+evidence = "Observed runs of the core flows."
+procedure = "Run each core flow, including going back, refreshing and repeating. Record breakage."
+recommendation = "Fix broken states in the core flows before adding features."
+
+[[criteria]]
+id = "CX-07"
+title = "Accessibility basics are met"
+question = "Can it be used by keyboard, with a screen reader, and with sufficient contrast?"
+dimension = "accessibility"
+severity = "medium"
+scope = { repository = "partial" }
+applies_when = ["has_user_interface"]
+evidence = "Accessibility audit output or observed keyboard/screen-reader use."
+procedure = "Run an automated accessibility audit and a keyboard-only pass through the core flow."
+recommendation = "Fix keyboard traps, missing labels and contrast failures in the core flow."
+
+[[criteria]]
+id = "CX-08"
+kind = "outcome"
+title = "The experience beats the customer's alternative"
+question = "Is the core experience at least as good as what the customer does today (competitor, spreadsheet, doing nothing)?"
+dimension = "competitiveness"
+severity = "high"
+pass_at = "verified"
+scope = { repository = "partial" }
+evidence = "Side-by-side comparison of the core task against the named alternative."
+procedure = "Name the customer's current alternative. Perform the same task in both. Compare steps, time and result. Without a named alternative, answer 'unverified'."
+recommendation = "Close the gap on the core task before competing on breadth."
+
+[[criteria]]
+id = "CX-10"
+title = "Costs are disclosed before they are incurred"
+question = "Does the customer know what they will pay, including usage-based charges, before they incur them?"
+dimension = "trust"
+severity = "high"
+scope = { repository = "partial" }
+evidence = "Pricing disclosure and where it appears in the flow relative to the charge."
+procedure = "Find where the customer learns the price. Note any charge that can occur before it is shown. Mark not_applicable with evidence if the product is free."
+recommendation = "Show costs, including usage-based ones, before they are incurred."
+
+[[criteria]]
+id = "CX-11"
+title = "Data use is disclosed"
+question = "Does the customer know what happens to their data: what is collected, where it goes, and who sees it?"
+dimension = "trust"
+severity = "high"
+scope = { repository = "partial" }
+evidence = "Privacy or data-use statements, and whether they match what the implementation does with data."
+procedure = "Find the data-use statement. Compare with the data flows you can see. A statement contradicted by the implementation is 'contradicted'."
+recommendation = "State plainly what data is collected, where it goes and why; keep it true."
+
+[[criteria]]
+id = "CX-12"
+ref = "AI-10"
+targets = ["repository", "document", "application"]
+dimension = "trust"
+severity = "high"
+lens = "Customer experience reads this as: does the customer see and confirm what the AI does on their behalf before it happens?"
+
+[[criteria]]
+id = "CX-13"
+title = "Customers can get help"
+question = "Is there a visible support path that reaches a person or a resolution?"
+dimension = "exit"
+severity = "medium"
+scope = { repository = "partial" }
+evidence = "The support channel and where the customer finds it."
+procedure = "Locate support from the product's main surfaces. Attempt to use it if possible."
+recommendation = "Provide a visible support path."
+
+[[criteria]]
+id = "CX-14"
+title = "Customers can export their data"
+question = "Can customers get their data out, in a usable format, without asking?"
+dimension = "exit"
+severity = "medium"
+scope = { repository = "partial" }
+evidence = "A self-service export and its format."
+procedure = "Find the export path. Attempt it if possible. Mark not_applicable with evidence if the product holds no customer data."
+recommendation = "Provide self-service export in an open format."
+
+[[criteria]]
+id = "CX-15"
+title = "Customers can cancel"
+question = "Can customers cancel or close their account without contacting anyone?"
+dimension = "exit"
+severity = "medium"
+scope = { repository = "partial" }
+evidence = "The cancellation path."
+procedure = "Find the cancellation path. Mark not_applicable with evidence if there is no account or subscription."
+recommendation = "Provide self-service cancellation."

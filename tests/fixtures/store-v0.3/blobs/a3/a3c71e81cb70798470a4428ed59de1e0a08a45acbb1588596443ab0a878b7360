@@ -1,0 +1,213 @@
+# AI Systems Assurance — new in 2.0.0.
+#
+# Applies only to products with AI components (discipline-level applies_when).
+# A product without AI is not evaluated here at all: the discipline is reported
+# as not applicable, with the evidence for that, and does not affect the
+# overall decision. Where the target cannot show whether AI is used (a
+# document that never mentions it), declare it with --context.
+#
+# Agent autonomy (AI-14..AI-16) treats capability, authority, execution,
+# resource consumption and containment as one system: each can look fine alone
+# while their combination lets an agent do more than anyone authorized.
+[discipline]
+id = "ai-systems"
+version = "1.0.0"
+calibration = "draft"
+title = "AI Systems Assurance"
+question = "Does the AI behave reliably, stay within its authority, and fail safely?"
+targets = ["repository", "document", "application"]
+applies_when = ["has_ai_components"]
+dimensions = ["evaluation", "reliability", "grounding", "integrity", "tools", "delegation", "resources", "independence", "observability", "oversight", "failure", "data", "autonomy"]
+
+[discipline.labels]
+ready = "AI behavior is bounded and demonstrated"
+conditional = "AI risks open; accept explicitly or fix"
+blocked = "AI can act or fail in ways nobody controls"
+undetermined = "AI behavior not demonstrated"
+
+[[criteria]]
+id = "AI-01"
+capability = "ai-evaluation-suite"
+title = "Model-dependent behavior has an evaluation suite"
+question = "Is there an evaluation suite for the model-dependent behavior, with explicit pass criteria, that runs when prompts, models or tools change?"
+dimension = "evaluation"
+severity = "high"
+evidence = "Evaluation cases with expected results or graders, and the trigger that runs them (CI step, release checklist)."
+procedure = "Find evaluation datasets, graders and how they are run. Unit tests that mock the model do not evaluate model behavior. Cases without pass criteria are 'partial'."
+recommendation = "Write evaluation cases for the core AI behavior, with pass criteria, and run them on every prompt or model change."
+
+[[criteria]]
+id = "AI-02"
+kind = "outcome"
+outcome_of = ["AI-01"]
+title = "The current system meets its evaluation criteria"
+question = "Has the current prompt/model/tool configuration been run against the evaluation suite and met its pass criteria?"
+dimension = "evaluation"
+severity = "high"
+pass_at = "verified"
+evidence = "Evaluation run output for the current configuration (execution), with the pass criteria."
+procedure = "Find or run the latest evaluation for the configuration under review. Record scores against the pass criteria. A suite that exists is not a suite that passes."
+recommendation = "Run the evaluation suite on the current configuration and record the result with the release."
+
+[[criteria]]
+id = "AI-03"
+title = "Outputs are grounded"
+question = "Are factual outputs grounded in retrieved or owned sources, with unsupported content detected, flagged or withheld?"
+dimension = "grounding"
+severity = "high"
+evidence = "Retrieval/grounding design, citation or verification of outputs against sources, handling of answers with no support."
+procedure = "Find how outputs that state facts are tied to sources. Note where model output is presented as fact without a check. Mark not_applicable with evidence if the AI produces no factual claims (e.g. pure classification into fixed labels)."
+recommendation = "Ground factual outputs in owned or retrieved sources and withhold or flag unsupported claims."
+
+[[criteria]]
+id = "AI-04"
+capability = "instruction-integrity"
+title = "Untrusted content cannot change instructions or authority"
+question = "Is untrusted content (user input, documents, web pages, tool results, other agents' output) kept from changing the system's instructions, tools or permissions?"
+dimension = "integrity"
+severity = "high"
+evidence = "How untrusted content enters prompts; separation of instructions from data; what an injected instruction could reach."
+procedure = "Trace each untrusted source into the model context. For each, state what an injected instruction could cause (data exfiltration, tool calls, policy changes). Content concatenated into instructions with tools available is a finding."
+recommendation = "Separate instructions from data, treat model output derived from untrusted content as untrusted, and limit what it can reach."
+
+[[criteria]]
+id = "AI-05"
+capability = "action-authorization"
+title = "Consequential actions are authorized by the system, not the model"
+question = "Is model output treated as a proposal, with the system, not the model, authorizing and executing actions that have side effects?"
+dimension = "tools"
+severity = "high"
+gate = true
+applies_when = ["has_agent_tools"]
+evidence = "Every path from model output to a side effect, and the authorization step on it."
+procedure = "Enumerate tools and actions the model can trigger. For each, find the authorization check that is enforced in code (allow-lists, policy checks, confirmation). An action executed directly from model output is a finding."
+recommendation = "Put an explicit, code-enforced authorization step between model proposals and side-effecting execution."
+
+[[criteria]]
+id = "AI-06"
+title = "Delegation keeps its bounds"
+question = "When work is delegated to sub-agents, other models or external agents, are their authority and scope bounded and their results verified rather than trusted?"
+dimension = "delegation"
+severity = "high"
+applies_when = ["has_agent_tools"]
+evidence = "Delegation points, the authority passed to each delegate, and how returned results are checked."
+procedure = "Find where tasks are delegated. Check that a delegate cannot hold more authority than the delegator and that its output is validated before it is acted on. Mark not_applicable with evidence if nothing is delegated."
+recommendation = "Pass delegates the minimum authority and validate their results before acting on them."
+
+[[criteria]]
+id = "AI-07"
+capability = "ai-resource-limits"
+title = "Model usage and spend are bounded"
+question = "Are model calls, tokens, tool invocations and spend limited per task and per period, with the limit enforced by the system?"
+dimension = "resources"
+severity = "high"
+builds_on = ["OP-05"]
+evidence = "Enforced limits (max steps, token caps, budgets, rate limits) and what happens when one is reached."
+procedure = "Find each loop or fan-out that calls models or tools. For each, find the bound. Unbounded loops and limits stated only in prompts are findings."
+recommendation = "Enforce per-task and per-period limits on model and tool usage in code, with an alert when they are hit."
+
+[[criteria]]
+id = "AI-08"
+ref = "AR-04"
+targets = ["repository", "document"]
+dimension = "independence"
+severity = "high"
+lens = "AI assurance reads this as: can the model or provider be changed without rewriting the product, and is the change evaluated (AI-02)?"
+
+[[criteria]]
+id = "AI-09"
+title = "AI decisions are traceable"
+question = "Is each consequential AI output recorded with its inputs, prompt and model version, tool calls and the resulting action?"
+dimension = "observability"
+severity = "medium"
+evidence = "Logged or stored provenance for model calls and the actions they led to."
+procedure = "Pick a consequential output. Determine whether its prompt, model version, inputs and resulting actions can be reconstructed."
+recommendation = "Record prompt, model version, inputs, tool calls and outputs for every consequential AI action."
+
+[[criteria]]
+id = "AI-10"
+capability = "human-oversight"
+title = "Humans can see, confirm and stop consequential AI actions"
+question = "Are consequential or irreversible AI actions shown to a human, with the ability to confirm, stop or reverse them?"
+dimension = "oversight"
+severity = "high"
+evidence = "Confirmation steps, review queues, stop controls and reversal paths for AI actions."
+procedure = "List the consequential things the AI does (sends, pays, deletes, publishes, changes data). For each, find the human checkpoint or reversal path. Mark not_applicable with evidence if the AI takes no consequential action."
+recommendation = "Require human confirmation for irreversible AI actions and give operators a stop control."
+
+[[criteria]]
+id = "AI-11"
+title = "Model failure is handled"
+question = "When the model is unavailable, slow, refuses, or returns malformed or low-quality output, does the system behave predictably?"
+dimension = "failure"
+severity = "high"
+builds_on = ["PR-08"]
+evidence = "Handling of provider errors, timeouts, refusals and invalid output (schema validation, retries, fallbacks)."
+procedure = "For each model call, find what happens on error, timeout, refusal and invalid output. Output used without validation is a finding."
+recommendation = "Validate model output, bound retries, and define the fallback for each failure mode."
+
+[[criteria]]
+id = "AI-12"
+title = "Data sent to models is bounded"
+question = "Is it defined and enforced which data may be sent to which model providers, with sensitive data kept out of prompts, logs and provider retention where required?"
+dimension = "data"
+severity = "high"
+scope = { repository = "partial" }
+builds_on = ["SE-10"]
+evidence = "Data handling rules for model calls, redaction, provider data-retention settings."
+procedure = "List the data that reaches model prompts. Compare with what the data classification allows. Provider retention settings are usually outside the repository."
+recommendation = "Define what data may reach each provider, redact the rest, and configure provider retention."
+
+[[criteria]]
+id = "AI-13"
+kind = "outcome"
+outcome_of = ["AI-01"]
+title = "Behavior is consistent in practice"
+question = "Is output quality consistent across repeated runs and representative real inputs, measured rather than assumed?"
+dimension = "reliability"
+severity = "medium"
+pass_at = "verified"
+evidence = "Measured variance across repeated runs or production sampling (execution, observation)."
+procedure = "Find measurements of repeatability and quality on real inputs. A single demo is not consistency."
+recommendation = "Measure output consistency on representative inputs and track it over time."
+
+[[criteria]]
+id = "AI-14"
+capability = "agent-authority-bounds"
+title = "Agent authority is declared and enforced"
+question = "Is what each agent may do (tools, data, targets, spend, duration) declared in configuration that the system enforces, not only stated in its prompt?"
+dimension = "autonomy"
+severity = "high"
+applies_when = ["has_agent_tools"]
+builds_on = ["AI-05", "SE-05"]
+evidence = "Agent permission/configuration definitions and the code that enforces them."
+procedure = "For each agent, list its tools, data access and limits. Find where each limit is enforced. A limit that exists only in a prompt is not enforced."
+recommendation = "Declare each agent's authority in configuration and enforce it outside the model."
+
+[[criteria]]
+id = "AI-15"
+capability = "agent-containment"
+title = "Autonomous execution is contained"
+question = "Can a running agent be stopped, and is its blast radius limited (sandboxing, scoped credentials, rate limits, no self-escalation of authority)?"
+dimension = "autonomy"
+severity = "high"
+gate = true
+applies_when = ["has_agent_tools"]
+builds_on = ["AI-07", "AI-14"]
+evidence = "Stop/kill controls, sandbox or isolation, credential scope, and whether an agent can grant itself tools or permissions."
+procedure = "Determine how a misbehaving agent is stopped and what the worst action within its current authority is. An agent able to widen its own authority is a finding."
+recommendation = "Give every agent a stop control, an isolated execution environment and credentials scoped to its task."
+
+[[criteria]]
+id = "AI-16"
+kind = "outcome"
+outcome_of = ["AI-05", "AI-07", "AI-14", "AI-15"]
+title = "The autonomy envelope has been tested as a whole"
+question = "Has it been demonstrated that an agent attempting to exceed its bounds (an unauthorized tool, excess spend, a target outside scope, self-escalation) is stopped?"
+dimension = "autonomy"
+severity = "high"
+pass_at = "verified"
+applies_when = ["has_agent_tools"]
+evidence = "Tests or exercises in which an agent tries to exceed each bound, and the observed result (execution, observation)."
+procedure = "Find adversarial tests of the agent's bounds. Capability, authority, execution, resource consumption and containment must be exercised together: separate unit tests of each do not show the combination holds."
+recommendation = "Write and run adversarial tests in which agents attempt to exceed each bound; keep them in the evaluation suite."

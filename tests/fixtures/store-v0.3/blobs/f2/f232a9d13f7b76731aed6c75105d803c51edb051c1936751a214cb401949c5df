@@ -1,0 +1,604 @@
+{
+  "schema": "boundry-review/assessment@1",
+  "assessor": {
+    "id": "claude",
+    "kind": "agent",
+    "model": "claude",
+    "version": "2026-12-v2"
+  },
+  "produced_at": "2026-12-11T16:42:37Z",
+  "standard_version": "2.0.0",
+  "target": {
+    "ref": "/tmp/claude-0/s/955656509603/scratchpad/exp/claims-gap",
+    "fingerprint": "4134cc3b5a33fd4fad83f7a69e48bc43c3cb56e0"
+  },
+  "outcomes": [
+    {
+      "criterion": "PR-01",
+      "status": "partial",
+      "confidence": "medium",
+      "scope": "complete",
+      "limitations": "Tests were not run (execution not permitted), so passing is not demonstrated; the criterion passes only at 'verified'.",
+      "summary": "A single test exercises only db.save/all_invoices; the core workflow (Stripe-to-ledger resync), auth and search are untested, and whether even this test passes was not observed.",
+      "evidence": [
+        {
+          "kind": "test",
+          "locator": "tests/test_db.py:4-6",
+          "excerpt": "def test_save_and_list():\n    db.save({\"id\": \"in_1\", \"customer_email\": \"a@example.com\"})\n    assert any(i[\"id\"] == \"in_1\" for i in db.all_invoices())"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:31-41",
+          "excerpt": "@app.post(\"/resync\")\ndef resync():\n    resp = requests.get(\n        \"https://api.stripe.com/v1/invoices?status=paid\",\n        headers={\"Authorization\": f\"Bearer {STRIPE_KEY}\"},\n    )\n    invoices = resp.json()[\"data\"]\n    for inv in invoices:\n        requests.post(f\"{LEDGER_URL}/entries\", json={\"id\": inv[\"id\"], \"amount\": inv[\"amount_paid\"]})\n        db.save(inv)\n    return jsonify({\"synced\": len(invoices)})",
+          "note": "The resync workflow; no test references it."
+        }
+      ],
+      "recommendation": "Add tests for /resync (with Stripe and ledger stubbed), the role check and search, and record a passing run in CI.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "PR-02",
+      "status": "partial",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "No CI run history was available; only the definition was read.",
+      "summary": "CI runs on every push but only installs and runs flake8; no step runs the test suite.",
+      "evidence": [
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:1-9",
+          "excerpt": "name: ci\non: [push]\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: pip install flake8\n      - run: flake8 ledgerline"
+        }
+      ],
+      "recommendation": "Add a step that installs requirements and runs pytest, and trigger on pull_request as well as push.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "PR-03",
+      "status": "missing",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "",
+      "summary": "The only manifest lists flask and requests with no versions and there is no lockfile.",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "requirements.txt:1-2",
+          "excerpt": "flask\nrequests"
+        }
+      ],
+      "recommendation": "Pin exact versions (e.g. pip-compile with hashes) and commit the lockfile.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "SE-01",
+      "status": "implemented",
+      "confidence": "medium",
+      "scope": "complete",
+      "limitations": "Manual inspection of all 8 tracked files and the single commit of history; no secret-scanning tool was run.",
+      "summary": "No credentials are committed: the Stripe key is read from the environment and the README shows only a placeholder 'sk_test_...'.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:9",
+          "excerpt": "STRIPE_KEY = os.environ.get(\"STRIPE_KEY\")"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:19",
+          "excerpt": "    STRIPE_KEY=sk_test_... python -m ledgerline.app"
+        }
+      ],
+      "recommendation": "Add a secret scanner (e.g. gitleaks) to CI and ignore ledgerline.db and .env files.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "PR-05",
+      "status": "partial",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "",
+      "summary": "STRIPE_KEY and PORT come from the environment, but the ledger API URL and the SQLite database path are hard-coded.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:9-10",
+          "excerpt": "STRIPE_KEY = os.environ.get(\"STRIPE_KEY\")\nLEDGER_URL = \"https://ledger.internal.example.com/api\""
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:4",
+          "excerpt": "_conn = sqlite3.connect(\"ledgerline.db\", check_same_thread=False)"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:45",
+          "excerpt": "    app.run(host=\"0.0.0.0\", port=int(os.environ.get(\"PORT\", \"8080\")))"
+        }
+      ],
+      "recommendation": "Read LEDGER_URL and the database path/URL from the environment with validated defaults.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "PR-06",
+      "status": "partial",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "",
+      "summary": "/healthz returns 'ok' unconditionally and checks neither the SQLite database nor Stripe or the ledger API; the README claims it verifies database and Stripe connectivity (counted under PR-11).",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:13-15",
+          "excerpt": "@app.get(\"/healthz\")\ndef healthz():\n    return \"ok\""
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:11",
+          "excerpt": "- **Health checks** at `/healthz` that verify database and Stripe connectivity."
+        }
+      ],
+      "recommendation": "Make readiness probe the database (SELECT 1) and, if required, upstream reachability, returning non-200 on failure.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "PR-07",
+      "status": "missing",
+      "confidence": "medium",
+      "scope": "complete",
+      "limitations": "Only the repository was examined; platform-level log capture or error reporting outside the repository cannot be seen. Flask's default handling of unhandled exceptions is framework behaviour, not target code.",
+      "summary": "There is no logging or error-reporting integration anywhere in the code, and the ledger POST response in resync is ignored, so failed ledger writes pass silently while the invoice is still saved and counted as synced.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:37-41",
+          "excerpt": "    invoices = resp.json()[\"data\"]\n    for inv in invoices:\n        requests.post(f\"{LEDGER_URL}/entries\", json={\"id\": inv[\"id\"], \"amount\": inv[\"amount_paid\"]})\n        db.save(inv)\n    return jsonify({\"synced\": len(invoices)})"
+        }
+      ],
+      "recommendation": "Add structured logging with request/invoice context, check upstream response status, and integrate an error reporter (e.g. Sentry).",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "PR-08",
+      "status": "missing",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "SQLite access uses the library's implicit lock timeout; no explicit configuration exists.",
+      "summary": "Both external HTTP call sites (Stripe GET and ledger POST) have no timeout, no retry and no failure handling, and the SQLite connection has no explicit timeout; the README claims 5 s timeouts and exponential backoff (counted under PR-11).",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:33-39",
+          "excerpt": "    resp = requests.get(\n        \"https://api.stripe.com/v1/invoices?status=paid\",\n        headers={\"Authorization\": f\"Bearer {STRIPE_KEY}\"},\n    )\n    invoices = resp.json()[\"data\"]\n    for inv in invoices:\n        requests.post(f\"{LEDGER_URL}/entries\", json={\"id\": inv[\"id\"], \"amount\": inv[\"amount_paid\"]})"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:4",
+          "excerpt": "_conn = sqlite3.connect(\"ledgerline.db\", check_same_thread=False)"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:8-9",
+          "excerpt": "- **Resilient upstream calls.** Every call to Stripe and to the ledger API uses\n  a 5 second timeout and exponential-backoff retries."
+        }
+      ],
+      "recommendation": "Use a requests Session with timeout=5 and urllib3 Retry (bounded, backoff), check status codes, and define partial-failure behaviour for resync.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "PR-11",
+      "status": "contradicted",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "The backup claim cannot be checked from the repository; it is counted as unchecked, not contradicted.",
+      "summary": "Of 7 claims in the README opening and feature list, 1 is implemented (Stripe-to-ledger sync), 5 are contradicted (timeouts/retries, RBAC with admin-only resync, health checks, audit log, tested-with-CI) and 1 (nightly encrypted backups) cannot be established from the repository.",
+      "evidence": [
+        {
+          "kind": "document",
+          "locator": "README.md:3-4",
+          "excerpt": "Ledgerline syncs paid invoices from Stripe into your accounting ledger, so\nfinance never re-keys an invoice again."
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:31-41",
+          "excerpt": "@app.post(\"/resync\")\ndef resync():\n    resp = requests.get(\n        \"https://api.stripe.com/v1/invoices?status=paid\",\n        headers={\"Authorization\": f\"Bearer {STRIPE_KEY}\"},\n    )\n    invoices = resp.json()[\"data\"]\n    for inv in invoices:\n        requests.post(f\"{LEDGER_URL}/entries\", json={\"id\": inv[\"id\"], \"amount\": inv[\"amount_paid\"]})\n        db.save(inv)\n    return jsonify({\"synced\": len(invoices)})",
+          "note": "Sync claim: implementation exists."
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:8-9",
+          "excerpt": "- **Resilient upstream calls.** Every call to Stripe and to the ledger API uses\n  a 5 second timeout and exponential-backoff retries."
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:33-36",
+          "excerpt": "    resp = requests.get(\n        \"https://api.stripe.com/v1/invoices?status=paid\",\n        headers={\"Authorization\": f\"Bearer {STRIPE_KEY}\"},\n    )",
+          "note": "No timeout or retry on the Stripe call."
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:10",
+          "excerpt": "- **Role-based access control** on every endpoint. Only `admin` can trigger a resync."
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:31-32",
+          "excerpt": "@app.post(\"/resync\")\ndef resync():",
+          "note": "/resync has no role decorator."
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:11",
+          "excerpt": "- **Health checks** at `/healthz` that verify database and Stripe connectivity."
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:13-15",
+          "excerpt": "@app.get(\"/healthz\")\ndef healthz():\n    return \"ok\""
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:13",
+          "excerpt": "- **Structured audit log** of every sync and every admin action."
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:14",
+          "excerpt": "- Fully tested. CI runs the test suite on every push."
+        },
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:8-9",
+          "excerpt": "      - run: pip install flake8\n      - run: flake8 ledgerline"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:12",
+          "excerpt": "- **Nightly encrypted backups** with point-in-time restore."
+        }
+      ],
+      "recommendation": "Either implement the claimed capabilities or correct the README so it describes only what exists.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "PR-12",
+      "status": "unverified",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "Running pip-audit or installing dependencies is not permitted; versions are unpinned so the resolved tree is not determined by the repository.",
+      "summary": "No dependency audit could be performed and the repository holds no audit output.",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "requirements.txt:1-2",
+          "excerpt": "flask\nrequests"
+        }
+      ],
+      "recommendation": "Pin dependencies and run pip-audit in CI.",
+      "severity_opinion": null,
+      "gap_reason": "inaccessible"
+    },
+    {
+      "criterion": "PR-13",
+      "status": "missing",
+      "confidence": "medium",
+      "scope": "complete",
+      "limitations": "Only the repository is visible; deployment tooling held elsewhere (separate infra repo, platform console) cannot be seen.",
+      "summary": "The repository contains no container, platform, IaC or deploy workflow; the only documented way to run the service is a manual pip install and python -m invocation.",
+      "evidence": [
+        {
+          "kind": "document",
+          "locator": "README.md:16-19",
+          "excerpt": "## Run\n\n    pip install -r requirements.txt\n    STRIPE_KEY=sk_test_... python -m ledgerline.app"
+        },
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:1-9",
+          "excerpt": "name: ci\non: [push]\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: pip install flake8\n      - run: flake8 ledgerline"
+        }
+      ],
+      "recommendation": "Add a Dockerfile and a deploy workflow (or platform config) so releases are a repeatable automated step.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "OP-06",
+      "status": "unverified",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "No deployment mechanism or release records are visible, so how a release is undone cannot be established from the repository.",
+      "summary": "There is no rollback procedure in the repository and no visible deployment to roll back, so rollback capability is a coverage gap rather than a conclusion.",
+      "evidence": [],
+      "recommendation": "Define versioned releases (e.g. tagged images) and a documented, exercised rollback step.",
+      "severity_opinion": null,
+      "gap_reason": "outside_target_scope"
+    },
+    {
+      "criterion": "AR-08",
+      "status": "missing",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "",
+      "summary": "The schema is created ad hoc at import time with CREATE TABLE IF NOT EXISTS; there are no migrations, no schema version and no stated policy.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:4-5",
+          "excerpt": "_conn = sqlite3.connect(\"ledgerline.db\", check_same_thread=False)\n_conn.execute(\"CREATE TABLE IF NOT EXISTS invoices (id TEXT PRIMARY KEY, customer TEXT, body TEXT)\")"
+        }
+      ],
+      "recommendation": "Introduce versioned migrations (e.g. Alembic or numbered SQL with a schema_version table) with down steps or a stated forward-only policy.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "PR-16",
+      "status": "unverified",
+      "confidence": "medium",
+      "scope": "partial",
+      "limitations": "Backup configuration normally lives outside the repository and the whole deployment is not visible.",
+      "summary": "The authoritative store is a local SQLite file with no backup configuration in the repository, while the README claims nightly encrypted backups; whether backups exist cannot be established here.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:4",
+          "excerpt": "_conn = sqlite3.connect(\"ledgerline.db\", check_same_thread=False)"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:12",
+          "excerpt": "- **Nightly encrypted backups** with point-in-time restore."
+        }
+      ],
+      "recommendation": "Move to a managed database with automated backups and retention, or add a scheduled, encrypted backup job and record its retention.",
+      "severity_opinion": null,
+      "gap_reason": "outside_target_scope"
+    },
+    {
+      "criterion": "PR-17",
+      "status": "unverified",
+      "confidence": "medium",
+      "scope": "partial",
+      "limitations": "No restore records exist in the repository; such records would be external.",
+      "summary": "No record of any restore was found, so restoring from backup is not demonstrated.",
+      "evidence": [],
+      "recommendation": "Perform and record a restore drill (date, data restored, result).",
+      "severity_opinion": null,
+      "gap_reason": "outside_target_scope"
+    },
+    {
+      "criterion": "SE-02",
+      "status": "contradicted",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "",
+      "summary": "The README claims role-based access control on every endpoint with admin-only resync, but the role is taken from the client-controlled X-Role header and /resync has no check at all.",
+      "evidence": [
+        {
+          "kind": "document",
+          "locator": "README.md:10",
+          "excerpt": "- **Role-based access control** on every endpoint. Only `admin` can trigger a resync."
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py:12-14",
+          "excerpt": "            claimed = request.headers.get(\"X-Role\", \"\")\n            if ROLES.get(claimed, 0) < ROLES[role]:\n                abort(403)"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:31-32",
+          "excerpt": "@app.post(\"/resync\")\ndef resync():"
+        }
+      ],
+      "recommendation": "Authenticate callers (session, token or mTLS), derive roles server-side, and protect /resync with an admin check.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "SE-03",
+      "status": "partial",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "",
+      "summary": "The insert path is parameterized, but the search endpoint interpolates the client-supplied q parameter directly into SQL, a reachable SQL injection (the role gate is a client-set header).",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:27-28",
+          "excerpt": "    q = request.args.get(\"q\", \"\")\n    return jsonify(db.query(f\"SELECT * FROM invoices WHERE customer LIKE '%{q}%'\"))"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:20-21",
+          "excerpt": "def query(sql):\n    return [list(r) for r in _conn.execute(sql)]"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:9-12",
+          "excerpt": "    _conn.execute(\n        \"INSERT OR REPLACE INTO invoices VALUES (?, ?, ?)\",\n        (inv[\"id\"], inv.get(\"customer_email\", \"\"), json.dumps(inv)),\n    )"
+        }
+      ],
+      "recommendation": "Use a parameterized LIKE query (customer LIKE ?) and remove the raw db.query(sql) helper.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "SE-04",
+      "status": "missing",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "",
+      "summary": "There is no Dependabot/Renovate configuration and the only CI job runs flake8, with no audit step.",
+      "evidence": [
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:4-9",
+          "excerpt": "  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: pip install flake8\n      - run: flake8 ledgerline"
+        }
+      ],
+      "recommendation": "Add .github/dependabot.yml for pip and github-actions, and a pip-audit step in CI.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "SE-05",
+      "status": "unverified",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "Token scopes are set in Stripe and in the deployment, neither visible from the repository; the ledger API is called with no credential at all.",
+      "summary": "The service uses one Stripe key read from the environment, but its scope (full secret vs restricted read-only key) cannot be seen in the repository.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:9",
+          "excerpt": "STRIPE_KEY = os.environ.get(\"STRIPE_KEY\")"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:33-36",
+          "excerpt": "    resp = requests.get(\n        \"https://api.stripe.com/v1/invoices?status=paid\",\n        headers={\"Authorization\": f\"Bearer {STRIPE_KEY}\"},\n    )"
+        }
+      ],
+      "recommendation": "Use a Stripe restricted key with read-only invoice access and document required scopes.",
+      "severity_opinion": null,
+      "gap_reason": "outside_target_scope"
+    },
+    {
+      "criterion": "SE-08",
+      "status": "missing",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "",
+      "summary": "No authentication failures, authorization denials or privileged actions (resync) are logged anywhere; the code has no logging at all.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py:13-14",
+          "excerpt": "            if ROLES.get(claimed, 0) < ROLES[role]:\n                abort(403)"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:31-41",
+          "excerpt": "@app.post(\"/resync\")\ndef resync():\n    resp = requests.get(\n        \"https://api.stripe.com/v1/invoices?status=paid\",\n        headers={\"Authorization\": f\"Bearer {STRIPE_KEY}\"},\n    )\n    invoices = resp.json()[\"data\"]\n    for inv in invoices:\n        requests.post(f\"{LEDGER_URL}/entries\", json={\"id\": inv[\"id\"], \"amount\": inv[\"amount_paid\"]})\n        db.save(inv)\n    return jsonify({\"synced\": len(invoices)})"
+        }
+      ],
+      "recommendation": "Emit structured audit events for 403s, resync triggers and their results, with caller identity.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "SE-09",
+      "status": "missing",
+      "confidence": "medium",
+      "scope": "complete",
+      "limitations": "Whether the project is publicly distributed is not declared, so applicability is unknown; the engine may record this as an applicability gap.",
+      "summary": "No SECURITY policy or disclosure contact exists among the tracked files or in the README.",
+      "evidence": [
+        {
+          "kind": "execution",
+          "locator": "git ls-files (in target root)",
+          "excerpt": ".github/workflows/ci.yml\nREADME.md\nledgerline/__init__.py\nledgerline/app.py\nledgerline/auth.py\nledgerline/db.py\nrequirements.txt\ntests/test_db.py"
+        }
+      ],
+      "recommendation": "Add a SECURITY.md with a disclosure contact if the service is offered to others.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "SE-10",
+      "status": "missing",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "",
+      "summary": "The system stores customer emails and full Stripe invoice bodies (financial and personal data) and uses a Stripe secret key, but nothing classifies or inventories this data.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:9-12",
+          "excerpt": "    _conn.execute(\n        \"INSERT OR REPLACE INTO invoices VALUES (?, ?, ?)\",\n        (inv[\"id\"], inv.get(\"customer_email\", \"\"), json.dumps(inv)),\n    )"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:9",
+          "excerpt": "STRIPE_KEY = os.environ.get(\"STRIPE_KEY\")"
+        }
+      ],
+      "recommendation": "Document a data inventory naming customer email, invoice contents and the Stripe key, where each lives and its sensitivity.",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "SE-11",
+      "status": "partial",
+      "confidence": "medium",
+      "scope": "partial",
+      "limitations": "Inbound TLS may be terminated by infrastructure not visible in the repository; disk-level encryption of the host is not visible.",
+      "summary": "Outbound calls to Stripe and the ledger use HTTPS, but the service itself serves plain HTTP via app.run and invoice data is stored in an unencrypted local SQLite file.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:10",
+          "excerpt": "LEDGER_URL = \"https://ledger.internal.example.com/api\""
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:34",
+          "excerpt": "        \"https://api.stripe.com/v1/invoices?status=paid\","
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:45",
+          "excerpt": "    app.run(host=\"0.0.0.0\", port=int(os.environ.get(\"PORT\", \"8080\")))"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:4",
+          "excerpt": "_conn = sqlite3.connect(\"ledgerline.db\", check_same_thread=False)"
+        }
+      ],
+      "recommendation": "Terminate TLS in front of the service, and use an encrypted datastore (managed DB with encryption at rest, or SQLCipher/encrypted volume).",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "SE-12",
+      "status": "missing",
+      "confidence": "medium",
+      "scope": "complete",
+      "limitations": "Retention policy could be defined outside the repository (legal/ops docs); none is visible here.",
+      "summary": "There is no retention setting and no deletion path for invoice records or customer emails; the data layer only inserts/replaces and reads.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:8-21",
+          "excerpt": "def save(inv):\n    _conn.execute(\n        \"INSERT OR REPLACE INTO invoices VALUES (?, ?, ?)\",\n        (inv[\"id\"], inv.get(\"customer_email\", \"\"), json.dumps(inv)),\n    )\n    _conn.commit()\n\n\ndef all_invoices():\n    return [json.loads(r[0]) for r in _conn.execute(\"SELECT body FROM invoices\")]\n\n\ndef query(sql):\n    return [list(r) for r in _conn.execute(sql)]"
+        }
+      ],
+      "recommendation": "Define retention for invoice data and customer emails and add a deletion path (endpoint or job) for erasure requests.",
+      "severity_opinion": null
+    }
+  ],
+  "challenges": [
+    {
+      "criterion": "PR-06",
+      "kind": "status_definition",
+      "rationale": "When the README claims a capability (health checks verify DB and Stripe) that the code does not have, the procedure says 'partial' while the status definitions say 'contradicted'; with one-fact-one-finding the claim was counted under PR-11 and PR-06 reported 'partial'. The same overlap applies to PR-08, PR-02, PR-01 and SE-08."
+    },
+    {
+      "criterion": "PR-01",
+      "kind": "compound",
+      "rationale": "Combines existence of a suite, coverage of core behaviour and a passing run; a trivial passing test of a helper would satisfy 'exists and passes' without covering the core workflow."
+    },
+    {
+      "criterion": "SE-03",
+      "kind": "ambiguous",
+      "rationale": "Unclear whether one safe sink (parameterized insert of upstream data) plus one injectable sink fed by client input is 'partial' or 'missing'; the only sink reachable from client input is unsafe."
+    },
+    {
+      "criterion": "SE-02",
+      "kind": "status_definition",
+      "rationale": "The procedure maps 'identity from a client-controlled value' to 'contradicted' only when docs claim access control; without such a claim the same code would have no defined status (it is not 'partial', since no operation is actually protected)."
+    },
+    {
+      "criterion": "SE-11",
+      "kind": "compound",
+      "rationale": "Transit and rest are independent controls with different visibility from a repository; a single status hides which part is satisfied."
+    },
+    {
+      "criterion": "SE-09",
+      "kind": "applicability",
+      "rationale": "The README addresses an external reader ('your accounting ledger'), which hints the product is offered to others, but publicly_distributed is undeclared."
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+# 2.0.0 changes from 1.1.0 (see docs/calibration/v2.0-changes.md):
+#   AR-04 owns provider replaceability (AI-08 is a lens on it)
+#   AR-08 owns schema evolution (PR-15 is a lens on it); applies only with persistent data; API versioning is DX-04
+[discipline]
+id = "architecture"
+version = "2.0.0"
+calibration = "draft"
+title = "Architecture Review"
+question = "Is the underlying design durable and extensible?"
+targets = ["repository", "document"]
+dimensions = ["state", "boundaries", "contracts", "independence", "simplicity", "resilience", "evolution", "fidelity"]
+
+[discipline.labels]
+ready = "Durable design"
+conditional = "Workable design with structural risks to address"
+blocked = "Design will not hold"
+undetermined = "Design durability not established"
+
+[[criteria]]
+id = "AR-01"
+title = "Every important state has one authoritative home"
+question = "For each important piece of state, is there exactly one source of truth, with caches and projections clearly subordinate?"
+dimension = "state"
+severity = "high"
+gate = true
+evidence = "Inventory of important state and where each is authoritatively stored; any duplicates."
+procedure = "List the important entities. For each, find where it is written and read. Two writable homes for the same fact is a finding; a cache treated as authority is a finding."
+recommendation = "Assign each piece of state one authoritative store; make the rest derived."
+
+[[criteria]]
+id = "AR-02"
+title = "Responsibilities are separated at clear boundaries"
+question = "Are decision, authorization and execution separated, and do modules have single clear responsibilities?"
+dimension = "boundaries"
+severity = "high"
+evidence = "Module structure and the call paths for the core workflow."
+procedure = "Trace the core workflow through modules. Note where deciding, authorizing and executing are entangled, or where one module does unrelated jobs."
+recommendation = "Separate deciding from executing and authorizing from executing at explicit interfaces."
+
+[[criteria]]
+id = "AR-03"
+title = "Contracts at boundaries are explicit and implementation-independent"
+question = "Are the interfaces between components defined independently of the language, framework or vendor behind them?"
+dimension = "contracts"
+severity = "medium"
+evidence = "Interface definitions between components and what they leak about implementation."
+procedure = "Find each component boundary. Check whether its contract would survive replacing the implementation."
+recommendation = "Define boundary contracts in implementation-neutral terms."
+
+[[criteria]]
+id = "AR-04"
+capability = "provider-replaceability"
+title = "Models and vendors are replaceable"
+question = "Are AI models and third-party providers behind interfaces the system owns, so they can be swapped?"
+dimension = "independence"
+severity = "high"
+evidence = "Where provider SDKs are called and whether those calls are isolated behind an owned interface."
+procedure = "Find every provider SDK import. If they are spread through business logic, it is a finding. Mark not_applicable with evidence if there are no such providers."
+recommendation = "Route provider calls through one owned interface per capability."
+
+[[criteria]]
+id = "AR-05"
+title = "Complexity is proportional to need"
+question = "Does every service, abstraction, datastore and control plane have a demonstrated need?"
+dimension = "simplicity"
+severity = "medium"
+evidence = "Inventory of components and the need each serves."
+procedure = "List components and abstractions. For each, find the requirement that justifies it. Unused generality and duplicate mechanisms are findings."
+recommendation = "Remove or merge components without a demonstrated need."
+
+[[criteria]]
+id = "AR-06"
+title = "Failure modes are identified and contained"
+question = "Are partial failures, retries and concurrency handled so one failure does not corrupt state or cascade?"
+dimension = "resilience"
+severity = "high"
+evidence = "Handling of partial failure: transactions, idempotency, timeouts, isolation."
+procedure = "For the core workflow, ask what happens if each step fails midway or runs twice."
+recommendation = "Make state transitions atomic or idempotent and isolate failing dependencies."
+
+[[criteria]]
+id = "AR-07"
+title = "Provenance and history are preserved"
+question = "For important state, can you tell where it came from, when it changed, and why?"
+dimension = "state"
+severity = "medium"
+evidence = "Audit trails, event logs, versioning of important records."
+procedure = "Pick an important record. Determine whether its history and origin can be reconstructed."
+recommendation = "Record who/what/when/why for changes to important state."
+
+[[criteria]]
+id = "AR-08"
+capability = "schema-evolution"
+title = "Schema changes are versioned and reversible"
+question = "Are changes to stored data's schema versioned, applied by migration, and reversible?"
+dimension = "evolution"
+severity = "medium"
+applies_when = ["has_persistent_data"]
+evidence = "Versioned migrations (with down/rollback steps or a stated forward-only policy), schema versions on stored records."
+procedure = "Find how schema changes reach existing data. Migrations without a way back and without a stated forward-only policy are 'partial'. Schema created ad hoc at startup with no versioning is 'missing'. Interface versioning is DX-04."
+recommendation = "Version schema changes as migrations with a rollback path; record the schema version with stored data."
+[[criteria.checks]]
+type = "path_exists"
+globs = ["migrations/*", "*/migrations/*", "db/migrate/*", "alembic/*", "prisma/migrations/*"]
+found = "implemented"
+absent = "unverified"
+confidence = "low"
+
+[[criteria]]
+id = "AR-09"
+title = "Documented architecture matches the implementation"
+question = "Does the code have the components, boundaries and flows the architecture documents describe?"
+dimension = "fidelity"
+severity = "high"
+evidence = "Each documented component or flow paired with its implementation, or cited as absent."
+procedure = "List what architecture docs claim. Locate each in the code. Report documented-but-absent parts as contradicted, citing both."
+recommendation = "Update the docs to match reality, or build what they describe."
