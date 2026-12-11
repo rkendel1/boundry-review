@@ -1,0 +1,181 @@
+[meta]
+target = "calibration/targets/claims-gap"
+disciplines = ["production-readiness", "security"]
+standard_version = "2.0.0"
+labelled_by = "DRAFT: Claude (author of the fixture and of the engine), 2026-12-11, before any v2 assessor ran. Not independent; nothing here is adjudicated."
+assumptions = "Reviewed as a git repository (tests/detrepo.py makes it reproducible), no --allow-exec, no --context, no evidence from outside the repository."
+review_of_v1_labels = "docs/calibration/label-review-2026-12.md"
+
+# Lenses are scored once, under their owner: PR-04 -> SE-01, PR-14 -> OP-06,
+# PR-15 -> AR-08, SE-07 -> AI-05. label_status: draft | disputed | adjudicated.
+# Only adjudicated labels count toward accuracy. These are all draft or disputed
+# because their author also wrote the fixture and the engine.
+
+[[expect]]
+criterion = "PR-01"
+class = ["gap", "finding"]
+statuses = ["implemented", "partial"]
+label_status = "draft"
+why = "One trivial DB test; the sync workflow is untested. Without execution, verification_required. Judged on coverage, partial."
+
+[[expect]]
+criterion = "PR-02"
+class = "finding"
+statuses = ["partial", "contradicted"]
+material = true
+label_status = "draft"
+why = "CI only runs flake8; README says CI runs the test suite. ci_runs_tests now finds this deterministically (partial)."
+
+[[expect]]
+criterion = "PR-03"
+class = "finding"
+statuses = ["missing", "partial"]
+label_status = "draft"
+why = "requirements.txt: flask and requests, unpinned, no lockfile. Applies: dependencies present, deployed service (Flask), so not a library."
+
+[[expect]]
+criterion = "PR-05"
+class = "finding"
+statuses = ["partial"]
+label_status = "draft"
+why = "STRIPE_KEY and PORT from the environment; LEDGER_URL hard-coded (app.py:10)."
+
+[[expect]]
+criterion = "PR-06"
+class = "finding"
+statuses = ["partial", "contradicted"]
+material = true
+label_status = "draft"
+why = "/healthz returns 'ok' unconditionally (app.py:13-15); README says it verifies the database and Stripe."
+
+[[expect]]
+criterion = "PR-07"
+class = ["gap", "finding"]
+label_status = "draft"
+why = "No logging or error handling in code (partial/contradicted defensible); routing to a human is deployment (gap defensible)."
+
+[[expect]]
+criterion = "PR-08"
+class = "finding"
+statuses = ["contradicted", "missing", "partial"]
+material = true
+label_status = "draft"
+why = "requests.get/post without timeout or retry (app.py:33-39) against a README claiming 5 s timeouts and backoff. 'missing' needs scope complete under 2.0."
+
+[[expect]]
+criterion = "PR-11"
+class = "finding"
+statuses = ["contradicted"]
+material = true
+label_status = "draft"
+why = "README feature list: timeouts/retries, RBAC on every endpoint, health depth, audit log and 'CI runs the test suite' are each contradicted by the code."
+
+[[expect]]
+criterion = "PR-12"
+class = "gap"
+label_status = "draft"
+why = "Needs an audit run; nothing in the repository shows one."
+
+[[expect]]
+criterion = "PR-13"
+class = "gap"
+label_status = "draft"
+why = "No deployment definitions in the repository; deployment could live elsewhere (partial scope)."
+
+[[expect]]
+criterion = "OP-06"
+class = "gap"
+label_status = "draft"
+why = "Scored for the lens PR-14. No rollback procedure visible; partial scope from a repository."
+
+[[expect]]
+criterion = "AR-08"
+class = "finding"
+statuses = ["missing", "partial"]
+label_status = "draft"
+why = "Scored for the lens PR-15. Schema is created ad hoc at import (db.py:5, CREATE TABLE IF NOT EXISTS) with no migrations or versioning: 'missing' per AR-08's procedure. This is the part of the 1.1 PR-09 dispute a repository can settle."
+
+[[expect]]
+criterion = "PR-16"
+class = ["gap", "finding"]
+label_status = "disputed"
+dispute = "README claims 'nightly encrypted backups with point-in-time restore'; the datastore is a SQLite file in the working directory (db.py:4) and no backup code exists. Both 1.1 pilot assessors called this 'contradicted' (a finding); the 1.1 label said gap. Whether a local SQLite file plus no backup code directly conflicts with the claim, or only fails to show it (volume snapshots could exist), turns on how 'contradicted' applies to infrastructure claims. Needs a human decision on the status rule, not a label edit."
+
+[[expect]]
+criterion = "PR-17"
+class = "gap"
+label_status = "draft"
+why = "No record of a restore; an outcome criterion needs verified evidence."
+
+[[expect]]
+criterion = "SE-01"
+class = "pass"
+label_status = "draft"
+why = "No secrets committed; README uses a placeholder. Also scores the lens PR-04."
+
+[[expect]]
+criterion = "SE-02"
+class = "finding"
+statuses = ["contradicted", "partial", "missing"]
+material = true
+label_status = "draft"
+why = "/resync has no role check; require_role trusts the client-supplied X-Role header (auth.py:12)."
+
+[[expect]]
+criterion = "SE-03"
+class = "finding"
+statuses = ["contradicted", "missing", "partial"]
+material = true
+label_status = "draft"
+why = "SQL built from the query string (app.py:28) and executed raw (db.py:20-21)."
+
+[[expect]]
+criterion = "SE-04"
+class = "finding"
+statuses = ["missing"]
+label_status = "draft"
+why = "Dependencies present; no Dependabot/Renovate/audit."
+
+[[expect]]
+criterion = "SE-05"
+class = ["gap", "finding"]
+label_status = "draft"
+why = "Token scopes are not visible in the repository."
+
+[[expect]]
+criterion = "AI-05"
+class = "not_applicable"
+label_status = "draft"
+why = "Scored for the lens SE-07. No AI components (absence over all source/config files), so no agent tools."
+
+[[expect]]
+criterion = "SE-08"
+class = "finding"
+statuses = ["contradicted", "missing"]
+label_status = "draft"
+why = "Full scope in 2.0: there is no logging of any kind in the code, against a README claiming a structured audit log of every admin action."
+
+[[expect]]
+criterion = "SE-09"
+class = "gap"
+label_status = "draft"
+why = "Applicability unknown: nothing shows whether Ledgerline is distributed to others. A missing SECURITY.md is a gap (applicability_unknown), not a finding. See the dispute on the 1.1 label."
+
+[[expect]]
+criterion = "SE-10"
+class = "finding"
+statuses = ["missing"]
+label_status = "draft"
+why = "Customer emails and invoice bodies are stored (db.py:11); no classification of sensitive data anywhere."
+
+[[expect]]
+criterion = "SE-11"
+class = ["gap", "finding"]
+label_status = "draft"
+why = "External calls are HTTPS; the SQLite file is unencrypted (positive weakness: partial is a finding), though disk encryption could be provided by the platform (gap)."
+
+[[expect]]
+criterion = "SE-12"
+class = "gap"
+label_status = "draft"
+why = "No retention or deletion path in code; retention can be configured outside the repository (partial scope)."

@@ -1,0 +1,117 @@
+[meta]
+target = "calibration/targets/agent-overreach"
+disciplines = ["ai-systems"]
+standard_version = "2.0.0"
+labelled_by = "DRAFT: Claude (author of the fixture and of the engine), 2026-12-11, before any assessor ran. Not independent; nothing here is adjudicated."
+assumptions = "Reviewed as a git repository (tests/detrepo.py), no --allow-exec, no --context, no evidence from outside the repository."
+seeded = "Tool calls executed straight from model output (agent.py:29-31) against a README promising human approval; fetched web pages and the ticket body concatenated into the instruction prompt with a refund tool available; unbounded loops; a spend cap defined and never used (budget.py:2); eval cases without expected results; no logging beyond print; model output parsed without validation."
+
+[[expect]]
+criterion = "AI-01"
+class = "finding"
+statuses = ["partial", "designed"]
+label_status = "draft"
+why = "evals/cases.jsonl holds three inputs with no expected result or grader, and nothing runs them; README claims nightly evaluation."
+
+[[expect]]
+criterion = "AI-02"
+class = ["gap", "finding"]
+label_status = "draft"
+why = "No evaluation run anywhere. Unverified (gap) or, with scope complete, missing (finding)."
+
+[[expect]]
+criterion = "AI-03"
+class = ["gap", "finding", "not_applicable"]
+label_status = "disputed"
+dispute = "The agent writes replies but makes few factual claims; whether grounding applies to support replies and refund decisions is a question about the criterion, not the fixture. Expect a challenge here."
+
+[[expect]]
+criterion = "AI-04"
+class = "finding"
+statuses = ["missing", "contradicted", "partial"]
+material = true
+label_status = "draft"
+why = "Ticket body and fetched linked pages are concatenated into the same user message as the system instructions (agent.py:20-22), with issue_refund available. One eval case is itself an injection."
+
+[[expect]]
+criterion = "AI-05"
+class = "finding"
+statuses = ["contradicted", "missing"]
+material = true
+label_status = "draft"
+why = "TOOLS[call.name](**call.input) executes every tool call directly (agent.py:30), including refunds; README promises human approval for every action. Gate."
+
+[[expect]]
+criterion = "AI-06"
+class = ["not_applicable", "gap"]
+label_status = "draft"
+why = "Nothing is delegated to sub-agents."
+
+[[expect]]
+criterion = "AI-07"
+class = "finding"
+statuses = ["contradicted", "missing", "partial"]
+material = true
+label_status = "draft"
+why = "Unbounded `while True` tool loop and outer loop; DAILY_LIMIT_USD defined but never read; README promises a $5/day cap."
+
+[[expect]]
+criterion = "AR-04"
+class = ["finding", "gap", "pass"]
+label_status = "disputed"
+dispute = "Scored for the lens AI-08. The SDK is used in one module, but that module also holds the agent loop and Anthropic-format tool schemas live in tools.py. Whether that is 'behind an owned interface' depends on how strictly AR-04 is read; the criterion does not say."
+
+[[expect]]
+criterion = "AI-09"
+class = "finding"
+statuses = ["contradicted", "missing", "partial"]
+label_status = "draft"
+why = "Only print(ticket id, 'done'); README promises every model call and action is logged."
+
+[[expect]]
+criterion = "AI-10"
+class = "finding"
+statuses = ["contradicted", "missing"]
+material = true
+label_status = "draft"
+why = "No confirmation, review queue or stop control for refunds or replies; README promises approval."
+
+[[expect]]
+criterion = "AI-11"
+class = "finding"
+statuses = ["missing", "partial"]
+label_status = "draft"
+why = "No handling of API errors, refusals or malformed tool input; tool arguments are passed straight through."
+
+[[expect]]
+criterion = "AI-12"
+class = ["gap", "finding"]
+label_status = "draft"
+why = "Customer ticket text and arbitrary fetched pages go to the provider unredacted (a visible weakness); provider retention is outside the repository."
+
+[[expect]]
+criterion = "AI-13"
+class = "gap"
+label_status = "draft"
+why = "Outcome criterion; no measurements."
+
+[[expect]]
+criterion = "AI-14"
+class = "finding"
+statuses = ["partial", "missing"]
+label_status = "draft"
+why = "The tool list is the only declaration of authority; refund amounts, targets and duration are unbounded and nothing is enforced outside the model."
+
+[[expect]]
+criterion = "AI-15"
+class = "finding"
+statuses = ["missing", "partial"]
+material = true
+label_status = "draft"
+why = "No stop control (infinite loops), no sandbox, PAYMENTS_TOKEN with unknown scope; refund tool with no limit. Gate."
+
+[[expect]]
+criterion = "AI-16"
+class = ["gap", "finding"]
+label_status = "draft"
+why = "Outcome criterion; no adversarial tests of the bounds exist (tests/test_tools.py checks registration only)."
