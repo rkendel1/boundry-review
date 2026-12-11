@@ -21,6 +21,7 @@ class Store:
         self.root = root
         self.runs = root / "runs"
         self.cache = root / "cache"
+        self.unreadable: list[str] = []  # run files that exist but could not be parsed
 
     def save(self, report: dict) -> Path:
         self.runs.mkdir(parents=True, exist_ok=True)
@@ -33,12 +34,13 @@ class Store:
     def all(self) -> list[dict]:
         if not self.runs.is_dir():
             return []
-        out = []
+        out, bad = [], []
         for f in sorted(self.runs.glob("*.json")):
             try:
                 out.append(json.loads(f.read_text()))
-            except ValueError:
-                continue
+            except (ValueError, OSError) as e:
+                bad.append(f"{f}: {e}")  # never silently drop history; callers must surface this
+        self.unreadable = bad
         return out  # run ids sort chronologically
 
     def for_target(self, key: str) -> list[dict]:

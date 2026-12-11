@@ -44,6 +44,11 @@ def _emit(text: str, out: str | None):
         print(text)
 
 
+def _warn_unreadable(store: Store) -> None:
+    for line in store.unreadable:
+        print(f"warning: unreadable run file excluded from history: {line}", file=sys.stderr)
+
+
 def cmd_disciplines(args):
     lib = _lib(args)
     std = lib.standard
@@ -89,6 +94,7 @@ def cmd_run(args):
     assessments = [assessment.load(Path(p)) for p in args.assessment or []]
     report = engine.evaluate(lib, ds, target, engine.Inputs(assessments=assessments, allow_exec=args.allow_exec))
     prev = store.latest(target.key)
+    _warn_unreadable(store)
     report["previous_run"] = prev["run_id"] if prev else None
     if not args.no_save:
         path = store.save(report)
@@ -117,6 +123,7 @@ def cmd_brief(args):
 def cmd_history(args):
     store = Store(store_path(args.store))
     runs = store.all()
+    _warn_unreadable(store)
     if args.target:
         key = key_for(args.target)
         runs = [r for r in runs if r["target"]["key"] in (key, args.target)]
@@ -135,6 +142,7 @@ def cmd_compare(args):
     store = Store(store_path(args.store))
     if args.target:
         runs = store.for_target(key_for(args.target))
+        _warn_unreadable(store)
         if len(runs) < 2:
             print(f"need two runs for {args.target}; found {len(runs)}", file=sys.stderr)
             return USAGE
