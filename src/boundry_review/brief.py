@@ -10,46 +10,71 @@ standard and whoever executes it.
 
 from __future__ import annotations
 
+from .applicability import Resolver
 from .assessment import SCHEMA_ID
-from .engine import classify, deterministic
+from .engine import CHALLENGE_KINDS, _uses_applicability, classify, deterministic
 from .checks import CheckContext
 
 
-def build(library, disciplines, target, allow_exec: bool) -> dict:
+def build(library, disciplines, target, allow_exec: bool, context: dict | None = None) -> dict:
     std = library.standard
     ctx = CheckContext(allow_exec=allow_exec)
-    items, skipped = [], []
+    resolver = Resolver(target, context) if _uses_applicability(library, disciplines) else None
+    items, skipped, seen = [], [], {}
     for d in disciplines:
         if target.kind not in d.targets:
             skipped.append(f"{d.id}: does not evaluate target kind '{target.kind}'")
             continue
+        if d.applies_when and resolver is not None:
+            state, why = resolver.evaluate(d.applies_when, ())
+            if state == "not_applicable":
+                skipped.append(f"{d.id}: not applicable ({'; '.join(why)})")
+                continue
         for c in d.criteria:
             if target.kind not in c.targets:
                 continue
-            det = deterministic(c, target, ctx, std)
-            scope = c.scope_for(target.kind)
-            cls, _ = classify(det["status"], c.pass_at, std, scope=scope, evidence=det["evidence"])
+            owner = library.owner(c)
+            if owner.id in seen:  # one question per capability, however many disciplines look at it
+                if c.ref:
+                    seen[owner.id]["lenses"].append({"criterion": c.id, "discipline": d.id, "lens": c.lens})
+                continue
+            applicability = None
+            if resolver is not None and (owner.applies_when or owner.applies_unless or d.applies_when):
+                state, why = resolver.evaluate((*d.applies_when, *owner.applies_when), owner.applies_unless)
+                if state == "not_applicable":
+                    skipped.append(f"{owner.id}: not applicable ({'; '.join(why)})")
+                    continue
+                applicability = {"state": state, "reasons": why}
+            det = deterministic(owner, target, ctx, std)
+            scope = owner.scope_for(target.kind)
+            cls, _ = classify(det["status"], owner.pass_at, std, scope=scope, evidence=det["evidence"])
             if cls == "pass" and det["confidence"] == "high":
                 continue  # settled with high confidence; nothing for an assessor to add
-            items.append({
-                "criterion": c.id, "discipline": d.id, "title": c.title, "question": c.question,
-                "gate": c.gate, "severity": c.severity, "pass_at": c.pass_at,
-                "document_is_subject": c.document_is_subject,
-                "scope": scope,
-                "required_evidence": c.evidence, "procedure": c.procedure,
+            item = {
+                "criterion": owner.id, "discipline": owner.discipline, "title": owner.title, "question": owner.question,
+                "gate": owner.gate, "severity": owner.severity, "pass_at": owner.pass_at,
+                "document_is_subject": owner.document_is_subject,
+                "scope": scope, "kind": owner.kind,
+                "required_evidence": owner.evidence, "procedure": owner.procedure,
                 "deterministic": {"status": det["status"], "summary": det["summary"],
                                   "evidence": [e["locator"] for e in det["evidence"]]},
-            })
+                "lenses": [{"criterion": c.id, "discipline": d.id, "lens": c.lens}] if c.ref else [],
+                "applicability": applicability,
+            }
+            seen[owner.id] = item
+            items.append(item)
     fp = target.fingerprint
     return {
         "schema": "boundry-review/brief@1",
         "standard": {"id": std.id, "version": std.version},
         "target": target.describe(),
         "principles": [{"id": p["id"], "statement": p["statement"]} for p in std.principles],
-        "statuses": {s["id"]: s["meaning"] for s in std.raw.get("statuses", [])},
+        "statuses": {s["id"]: s.get("definition") or s["meaning"] for s in std.raw.get("statuses", [])},
+        "status_rules": [r["text"] for r in std.raw.get("status_rules", [])],
         "evidence_kinds": [{"id": e["id"], "max_status": e["max_status"], "locator": e["locator"], "meaning": e["meaning"]}
                            for e in std.raw.get("evidence_kinds", [])],
         "gap_reasons": {g["id"]: g["meaning"] for g in std.raw.get("gap_reasons", [])},
+        "applicability": resolver.facts if resolver else None,
         "calibration": library.calibration,
         "criteria": items,
         "skipped": skipped,
@@ -62,7 +87,9 @@ def build(library, disciplines, target, allow_exec: bool) -> dict:
             "target": {"ref": target.ref, "fingerprint": fp.get("commit") or fp.get("sha256")},
             "outcomes": [{"criterion": i["criterion"], "status": "unverified", "gap_reason": "not_examined",
                           "confidence": "low", "scope": "partial", "limitations": "",
-                          "summary": "", "evidence": [], "recommendation": ""} for i in items],
+                          "summary": "", "evidence": [], "recommendation": "", "severity_opinion": None}
+                         for i in items],
+            "challenges": [],
         },
     }
 
@@ -84,6 +111,15 @@ def to_markdown(b: dict) -> str:
     L += [f"- **{p['id']}**: {p['statement']}" for p in b["principles"]]
     L += ["", "## Statuses", ""]
     L += [f"- `{k}` — {v}" for k, v in b["statuses"].items()]
+    if b.get("status_rules"):
+        L += ["", "How the engine applies them:", ""] + [f"- {r}" for r in b["status_rules"]]
+    if b.get("applicability"):
+        L += ["", "## Applicability (decided by the engine, not by you)", "",
+              "These facts were settled deterministically or declared by the reviewer. Criteria they rule out are not "
+              "in this brief. If you think one is wrong, say so in `challenges` (kind `applicability`); an outcome of "
+              "`not_applicable` will not override it.", ""]
+        L += [f"- `{k}` = {str(v['value']).lower() if v['value'] is not None else 'unknown'} — {v['basis']}"
+              + (f" (conflict: {v['conflict']})" if v.get("conflict") else "") for k, v in b["applicability"].items()]
     L += ["", "## Evidence", "",
           "Every status except `unverified` needs at least one evidence item `{kind, locator, excerpt?, note?}`.", ""]
     for e in b["evidence_kinds"]:
@@ -112,12 +148,23 @@ def to_markdown(b: dict) -> str:
                  if i["scope"] == "partial" else ""),
               f"- Required evidence: {i['required_evidence']}",
               f"- Procedure: {i['procedure']}",
-              f"- Deterministic result: `{i['deterministic']['status']}` — {i['deterministic']['summary']}",
-              ""]
+              f"- Deterministic result: `{i['deterministic']['status']}` — {i['deterministic']['summary']}"]
+        if i.get("kind") == "outcome":
+            L.append("- This is an **outcome** criterion: it asks whether the capability achieves its effect. "
+                     "That the capability exists does not establish it.")
+        for ln in i.get("lenses") or []:
+            L.append(f"- Also read by {ln['discipline']} ({ln['criterion']}): {ln['lens']}")
+        if i.get("applicability") and i["applicability"]["state"] == "unknown":
+            L.append("- Applicability unknown: " + "; ".join(i["applicability"]["reasons"]))
+        L.append("")
     if b["skipped"]:
         L += ["## Not evaluable for this target", ""] + [f"- {s}" for s in b["skipped"]] + [""]
     L += ["## Response", "",
           "Return one JSON document in this shape (schema/assessment.schema.json). Fill `assessor`, and for each "
           "criterion set status, confidence, a one-sentence summary, evidence and a recommendation.", "",
+          "Optionally give `severity_opinion` per outcome if you think the criterion's fixed severity is wrong for "
+          "this target (recorded, never applied), and list `challenges` to the criteria themselves: "
+          "`{criterion, kind, rationale}` with kind one of " + ", ".join(f"`{k}`" for k in CHALLENGE_KINDS)
+          + ". A criterion you cannot answer as written is worth a challenge, not a guess.", "",
           "Pass it back with: `boundry-review run <disciplines> <target> --assessment <file>`", ""]
     return "\n".join(L)

@@ -155,11 +155,25 @@
               "complete",
               "partial"
             ],
-            "description": "How much of the relevant system the assessor examined. 'partial' limits confidence to medium."
+            "description": "How much of the relevant system the assessor examined. 'partial' limits confidence to medium. Under library 2.0, 'missing' is accepted only with scope 'complete' (adequate inspection)."
           },
           "limitations": {
             "type": "string",
             "description": "What the assessor could not see or access."
+          },
+          "severity_opinion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              null
+            ],
+            "description": "Library 2.0+: the assessor's view of the severity for this target, if it differs from the criterion's. Recorded and reported; never applied."
           }
         }
       }
@@ -170,6 +184,40 @@
         "null"
       ],
       "description": "When the assessment was produced (ISO 8601)."
+    },
+    "challenges": {
+      "type": "array",
+      "description": "Library 2.0+: challenges to the criteria themselves. Recorded in the report and agreement results for the standard's owner; never applied.",
+      "items": {
+        "type": "object",
+        "required": [
+          "criterion",
+          "kind",
+          "rationale"
+        ],
+        "properties": {
+          "criterion": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "ambiguous",
+              "compound",
+              "unanswerable",
+              "severity",
+              "applicability",
+              "missing_requirement",
+              "status_definition"
+            ]
+          },
+          "rationale": {
+            "type": "string"
+          },
+          "proposed": {
+            "description": "Optional proposed wording, split or severity."
+          }
+        }
+      }
     }
   }
 }

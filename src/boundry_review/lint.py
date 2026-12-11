@@ -56,9 +56,25 @@ def lint(library) -> list[dict]:
             if unsettleable:
                 out.append({"kind": "needs_outside_evidence", "criteria": [c.id],
                             "detail": f"from {', '.join(unsettleable)} this can only pass with observation or external evidence"})
-        judgment = [c.id for c in d.criteria if not c.checks]
+        judgment = [c.id for c in d.criteria if not library.owner(c).checks]
         out.append({"kind": "judgment_share", "criteria": [d.id],
                     "detail": f"{len(judgment)}/{len(d.criteria)} criteria have no deterministic check and depend on assessors"})
+    for c in crits:
+        if c.ref:
+            continue
+        q = c.question
+        # Several requirements joined in one question: a criterion that can be half-met invites
+        # disagreement over 'partial' vs 'missing' (the 1.1 pilot's SE-06 and PR-09).
+        joins = len(re.findall(r",\s*(?:and|or)\s|\band\b", q))
+        if joins >= 2:
+            out.append({"kind": "possible_compound", "criteria": [c.id],
+                        "detail": f"question joins {joins + 1} or more requirements: '{q}'"})
+        if c.kind == "outcome" and not c.outcome_of:
+            out.append({"kind": "outcome_unlinked", "criteria": [c.id],
+                        "detail": "outcome criterion names no capability (outcome_of); inconsistencies cannot be detected"})
+        if "not_applicable" in c.procedure and not (c.applies_when or c.applies_unless):
+            out.append({"kind": "judgment_applicability", "criteria": [c.id],
+                        "detail": "applicability is left to assessors; consider a deterministic predicate"})
     if library.calibration != "calibrated":
         out.append({"kind": "uncalibrated", "criteria": [],
                     "detail": "library calibration is 'draft': reports are marked provisional until the owner calibrates it"})

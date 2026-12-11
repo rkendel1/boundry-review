@@ -24,8 +24,9 @@ import json
 import sys
 from pathlib import Path
 
-from . import __version__, assessment, brief, engine, render
+from . import __version__, assessment, brief, engine, mapping, render
 from .agreement import agreement, load_expectations
+from .applicability import parse_context
 from .library import LibraryError, available_libraries, library_path, load_library
 from .lint import lint
 from .replay import ReplayError, replay
@@ -102,7 +103,8 @@ def cmd_run(args):
     store = Store(store_path(args.store))
     target = _target(args, store)
     assessments = [assessment.load(Path(p)) for p in args.assessment or []]
-    report = engine.evaluate(lib, ds, target, engine.Inputs(assessments=assessments, allow_exec=args.allow_exec))
+    report = engine.evaluate(lib, ds, target, engine.Inputs(assessments=assessments, allow_exec=args.allow_exec,
+                                                            context=parse_context(args.context)))
     prev = store.latest(target.key)
     _warn_unreadable(store)
     report["previous_run"] = prev["run_id"] if prev else None
@@ -122,7 +124,7 @@ def cmd_brief(args):
     ds = _disciplines(lib, args.disciplines)
     store = Store(store_path(args.store))
     target = _target(args, store)
-    b = brief.build(lib, ds, target, args.allow_exec)
+    b = brief.build(lib, ds, target, args.allow_exec, parse_context(args.context))
     if args.skeleton:
         Path(args.skeleton).write_text(json.dumps(b["response_skeleton"], indent=2) + "\n")
         print(f"wrote response skeleton {args.skeleton}", file=sys.stderr)
@@ -206,8 +208,20 @@ def cmd_agreement(args):
         return USAGE
     assessments = [assessment.load(Path(p)) for p in args.assessment]
     exp = load_expectations(Path(args.expected)) if args.expected else None
-    a = agreement(lib, ds, target, assessments, exp)
+    a = agreement(lib, ds, target, assessments, exp, parse_context(args.context))
     _emit(json.dumps(a, indent=2) if args.format == "json" else render.agreement_md(a), args.out)
+    return 0
+
+
+def cmd_map(args):
+    m = mapping.build(_lib(args))
+    _emit(json.dumps(m, indent=2) if args.format == "json" else mapping.to_markdown(m), args.out)
+    return 0
+
+
+def cmd_libraries(args):
+    for name, version, path in available_libraries():
+        print(f"{name}@{version}  {path}")
     return 0
 
 
@@ -233,6 +247,10 @@ def parser() -> argparse.ArgumentParser:
     out.add_argument("--out", help="write output to this file instead of stdout")
     out.add_argument("--exclude", action="append", metavar="GLOB",
                      help="leave matching paths out of the review (recorded in the report's scope); repeatable")
+    ctxp = argparse.ArgumentParser(add_help=False)
+    ctxp.add_argument("--context", action="append", metavar="NAME=true|false",
+                      help="declare an applicability fact the target cannot show (e.g. publicly_distributed=false); "
+                           "recorded in the report; never overrides positive evidence; repeatable")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("disciplines", parents=[common], help="list disciplines").set_defaults(fn=cmd_disciplines)
@@ -241,7 +259,7 @@ def parser() -> argparse.ArgumentParser:
     s.set_defaults(fn=cmd_show)
     sub.add_parser("validate", parents=[common], help="validate the review library").set_defaults(fn=cmd_validate)
 
-    r = sub.add_parser("run", parents=[common, out], help="run a review")
+    r = sub.add_parser("run", parents=[common, out, ctxp], help="run a review")
     r.add_argument("disciplines", help="discipline id, comma-separated ids, or 'all'")
     r.add_argument("target", help="directory, file, or github:owner/repo[@ref]")
     r.add_argument("--assessment", action="append", help="assessor output JSON (repeatable)")
@@ -250,7 +268,7 @@ def parser() -> argparse.ArgumentParser:
     r.add_argument("--json-out", help="also write the JSON report to this file")
     r.set_defaults(fn=cmd_run)
 
-    b = sub.add_parser("brief", parents=[common, out], help="write an assessor brief for judgment criteria")
+    b = sub.add_parser("brief", parents=[common, out, ctxp], help="write an assessor brief for judgment criteria")
     b.add_argument("disciplines")
     b.add_argument("target")
     b.add_argument("--allow-exec", action="store_true")
@@ -276,12 +294,16 @@ def parser() -> argparse.ArgumentParser:
     rr.add_argument("--allow-exec", action="store_true", help="repeat test execution")
     rr.set_defaults(fn=cmd_replay)
 
-    ag = sub.add_parser("agreement", parents=[common, out], help="compare assessors on the same target")
+    ag = sub.add_parser("agreement", parents=[common, out, ctxp], help="compare assessors on the same target")
     ag.add_argument("disciplines")
     ag.add_argument("target")
     ag.add_argument("--assessment", action="append")
     ag.add_argument("--expected", help="expectations TOML for accuracy scoring")
     ag.set_defaults(fn=cmd_agreement)
+
+    mp = sub.add_parser("map", parents=[common, out], help="criterion ownership and cross-reference map")
+    mp.set_defaults(fn=cmd_map)
+    sub.add_parser("libraries", help="list built-in review libraries").set_defaults(fn=cmd_libraries)
 
     li = sub.add_parser("lint", parents=[common], help="structural warnings about the criteria")
     li.add_argument("--format", choices=["md", "json"], default="md")

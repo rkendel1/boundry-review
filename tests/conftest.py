@@ -5,12 +5,12 @@ from pathlib import Path
 import pytest
 
 from boundry_review.library import library_path, load_library
+from boundry_review.targets import resolve
 
 # Engine-mechanics tests are pinned to library 1.1.0: they must keep passing
 # unchanged as later libraries are added (backward compatibility).
 V11 = "durable-representation@1.1.0"
 V2 = "durable-representation@2.0.0"
-from boundry_review.targets import resolve
 
 
 def make_repo(root: Path, files: dict[str, str], commit: bool = True) -> Path:
@@ -30,6 +30,11 @@ def make_repo(root: Path, files: dict[str, str], commit: bool = True) -> Path:
 @pytest.fixture
 def lib():
     return load_library(library_path(V11))
+
+
+@pytest.fixture
+def lib2():
+    return load_library(library_path(V2))
 
 
 @pytest.fixture

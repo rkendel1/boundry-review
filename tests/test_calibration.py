@@ -45,7 +45,7 @@ def test_checks_alone_on_fixture(lib, claims_gap):
     exp = load_expectations(EXPECT)
     a = agreement(lib, lib.select(["production-readiness", "security"]), claims_gap,
                   [_assessment(claims_gap.root.parent, "x", []), _assessment(claims_gap.root.parent, "y", [])], exp)
-    base = a["baseline"]["accuracy"]
+    base = a["baseline"]["accuracy_unadjudicated"]
     # The CI-presence check passes a pipeline that never runs the tests: a known wrong-reason pass.
     assert "PR-02" in base["false_passes"]
     # Checks alone cannot find the seeded material defects.
@@ -78,14 +78,14 @@ def test_agreement_separates_good_and_overclaiming_assessors(lib, claims_gap):
                   [_assessment(d, "careful", GOOD), _assessment(d, "overclaimer", OVERCLAIM)], exp)
     careful, over = a["assessors"]["careful"], a["assessors"]["overclaimer"]
     assert careful["evidence_survival"] == 1.0 and over["evidence_discarded"] == 1 and over["over_claims_capped"] == 1
-    assert "PR-08" not in careful["accuracy"]["missed_material_findings"]
+    assert "PR-08" not in careful["accuracy_unadjudicated"]["missed_material_findings"]
     # The README-only 'verified' is reclassified as documentation and capped to 'designed',
     # which is itself a finding: the engine turns the over-claim into the right class.
     pr08 = next(r for r in a["rows"] if r["criterion"] == "PR-08")["assessors"]["overclaimer"]
     assert (pr08["claimed"], pr08["status"], pr08["class"]) == ("verified", "designed", "finding")
     # The fabricated excerpt is discarded, so the SQL injection is missed rather than passed.
-    assert "SE-03" in over["accuracy"]["missed_material_findings"]
-    assert "SE-03" not in over["accuracy"]["false_passes"]
+    assert "SE-03" in over["accuracy_unadjudicated"]["missed_material_findings"]
+    assert "SE-03" not in over["accuracy_unadjudicated"]["false_passes"]
     assert {r["id"] for r in a["disagreements"]} == {"production-readiness/PR-02", "security/SE-03"}
     assert careful["unique_findings"] and a["pairwise"][0]["cohens_kappa_class"] is not None
 
@@ -132,5 +132,5 @@ def test_pilot_assessments_still_agree(lib, claims_gap):
     assert a["overall"]["class_agreement_all"] >= 0.95
     for s in a["assessors"].values():
         assert s["evidence_discarded"] == 0
-        assert s["accuracy"]["missed_material_findings"] == []
+        assert s["accuracy_unadjudicated"]["missed_material_findings"] == []
     assert [r["criterion"] for r in a["disagreements"]] == ["SE-06"]

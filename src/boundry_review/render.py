@@ -6,6 +6,7 @@ DECISION_MARK = {"ready": "READY", "conditional": "CONDITIONAL", "blocked": "BLO
 GAP_TITLES = {
     "inaccessible": "Could not access the evidence",
     "outside_target_scope": "Cannot be established from this kind of target",
+    "applicability_unknown": "Not known whether the criterion applies",
     "verification_required": "Exists, but not demonstrated",
     "insufficient_evidence": "Examined, evidence insufficient",
     "not_examined": "Not examined",
@@ -117,8 +118,17 @@ def report_md(r: dict) -> str:
         interp = o.get("interpretation") or {"by": o.get("source"), "text": o.get("summary", "")}
         L += [f"### [{o['severity'].upper()}{' · GATE' if o['gate'] else ''}] {fid} — {o['title']}",
               "",
-              f"- Status: **{o['status']}** (needs {o['pass_at']}) · confidence {o['confidence']}",
+              f"- Status: **{o['status']}**"
+              + (f" — {o['status_labels'][o['status']]}" if o['status'] in (o.get('status_labels') or {}) else "")
+              + f" (needs {o['pass_at']}) · confidence {o['confidence']}",
               f"- Interpretation ({interp['by']}): {interp['text'] or '(none given)'}"]
+        if o.get("owner"):
+            L.append(f"- Lens on {o['owner']} ({o['owner_discipline']}), evaluated once there: {o['lens']}")
+        if o.get("kind") == "outcome":
+            L.append("- Outcome criterion: asks whether the capability achieves its effect, not whether it exists")
+        for so in o.get("severity_opinions") or []:
+            if so["severity"] != o["severity"]:
+                L.append(f"- Severity opinion: {so['by']} would rate this {so['severity']} (recorded, not applied)")
         for e in o["evidence"]:
             L.append(f"- Observed: {_ev(e)}")
         for x in o.get("dissent") or []:
@@ -136,7 +146,8 @@ def report_md(r: dict) -> str:
     groups: dict[str, list] = {}
     for gid in r["gaps"]:
         groups.setdefault(by_id[gid].get("gap_reason") or "unrecorded", []).append(by_id[gid])
-    for reason in ("inaccessible", "outside_target_scope", "verification_required", "insufficient_evidence", "not_examined", "unrecorded"):
+    for reason in ("inaccessible", "outside_target_scope", "applicability_unknown", "verification_required",
+                   "insufficient_evidence", "not_examined", "unrecorded"):
         if reason not in groups:
             continue
         L += [f"### {GAP_TITLES[reason]} ({len(groups[reason])})", ""]
@@ -157,8 +168,34 @@ def report_md(r: dict) -> str:
         for na in r["not_applicable"]:
             L.append(f"- {na['discipline']}{'/' + na['criterion'] if na['criterion'] else ''}: {na['reason']}")
         for o in r["outcomes"]:
-            if o["class"] == "not_applicable":
+            if o["class"] == "not_applicable" and o["source"] != "applicability":
                 L.append(f"- {o['id']}: {(o.get('interpretation') or {}).get('text', '')} ({o['source']})")
+        L.append("")
+    if r.get("applicability"):
+        L += ["## Applicability facts", "",
+              "Settled deterministically or declared by the reviewer (`--context`). Assessors can challenge these, "
+              "not override them.", ""]
+        for k, v in r["applicability"].items():
+            val = "unknown" if v["value"] is None else str(v["value"]).lower()
+            L.append(f"- `{k}` = **{val}** ({v['strength'] or 'unsettled'}) — {v['basis']}"
+                     + (f" **Conflict:** {v['conflict']}" if v.get("conflict") else ""))
+        L.append("")
+    if r.get("distinct_findings") is not None:
+        L += ["## Distinct findings", "",
+              f"{len(r['distinct_findings'])} distinct finding(s) behind {len(r['findings'])} discipline finding(s); "
+              "a finding seen through several disciplines' lenses is one finding.", ""]
+        L += [f"- {g['owner']} {g['title']} [{g['severity']}{', gate' if g['gate'] else ''}]: {', '.join(g['outcomes'])}"
+              for g in r["distinct_findings"] if len(g["outcomes"]) > 1]
+        L.append("")
+    if r.get("inconsistencies"):
+        L += ["## Inconsistencies", ""] + [f"- {x['outcome']} vs {x['capability']}: {x['problem']}"
+                                           for x in r["inconsistencies"]] + [""]
+    if r.get("challenges") or r.get("applicability_challenges"):
+        L += ["## Challenges to the criteria", "",
+              "Raised by assessors. Recorded for the standard's owner; they change nothing in this run.", ""]
+        L += [f"- {c['assessor']} on {c['criterion']} ({c['kind']}): {c['rationale']}" for c in r.get("challenges", [])]
+        L += [f"- {c['assessor']} on {c['criterion']} (applicability): marked not applicable — {c['assessor_reason']}; "
+              f"rule: {c['rule']}" for c in r.get("applicability_challenges", [])]
         L.append("")
     if r["rejected_assessment_outcomes"]:
         L += ["## Rejected assessment outcomes", ""]
@@ -188,6 +225,12 @@ def compare_md(c: dict) -> str:
         L += [f"- {x['id']} {x['title']} [{x['severity']}{', gate' if x['gate'] else ''}]: {x['old']} → {x['new']}"
               + (f" (gap: {x['new_gap_reason']})" if x.get("new_gap_reason") else "") for x in rows]
         L.append("")
+    if c.get("retired"):
+        L += [f"## Retired criteria ({len(c['retired'])})", ""]
+        for r in c["retired"]:
+            repl = ", ".join(f"{x['id']} {x['new']} ({x['new_class']})" for x in r["replaced_by"]) or "no replacement evaluated"
+            L.append(f"- {r['id']} was {r['old']} ({r['old_class']}) → {repl}. {r['reason']}")
+        L.append("")
     if c["only_in_old"] or c["only_in_new"]:
         L += ["## Criteria present in only one run", "",
               f"- Only in old: {', '.join(c['only_in_old']) or 'none'}",
@@ -211,6 +254,14 @@ def replay_md(r: dict) -> str:
     return "\n".join(L)
 
 
+def _acc_cells(acc: dict | None) -> str:
+    if not acc or not acc["scored"]:
+        return " — | — | — | — | — |"
+    return (f" {_pct(acc['class_accuracy'])} ({acc['scored']}) | {', '.join(acc['missed_material_findings']) or '—'} "
+            f"| {', '.join(acc['false_positives']) or '—'} | {', '.join(acc['false_negatives']) or '—'} "
+            f"| {', '.join(acc['false_passes']) or '—'} |")
+
+
 def agreement_md(a: dict) -> str:
     names = list(a["assessors"])
     L = [f"# Assessor agreement — {a['target']['ref']}", "",
@@ -218,39 +269,60 @@ def agreement_md(a: dict) -> str:
          f"(calibration: {a['library']['calibration']})", "",
          f"- Same class (pass/finding/gap/n.a.) from all assessors: {_pct(a['overall']['class_agreement_all'])}",
          f"- Same status from all assessors: {_pct(a['overall']['status_agreement_all'])}",
-         f"- Material findings found by all, of those found by any: {_pct(a['overall']['material_finding_agreement'])}", ""]
-    if a.get("expectations"):
-        L += [f"Expectations labelled by: {a['expectations'].get('labelled_by', 'unstated')}", ""]
+         f"- Material findings found by all, of those found by any: {_pct(a['overall']['material_finding_agreement'])}", "",
+         "Agreement is not accuracy: assessors can agree and both be wrong.", ""]
+    exp = a.get("expectations")
+    if exp:
+        lab = a.get("labels") or {}
+        L += [f"Expectations labelled by: {exp.get('labelled_by', 'unstated')}",
+              f"Labels: {lab.get('adjudicated', 0)} adjudicated · {lab.get('draft', 0)} draft · "
+              f"{lab.get('disputed', 0)} disputed. Accuracy is scored only against adjudicated labels; "
+              "draft-label accuracy is shown separately and is provisional.", ""]
     L += ["## Assessors", "",
-          "| Assessor | Addressed | Evidence kept | Over-claims capped | Pass | Finding | Gap | N/A | Decision |"
-          + (" Class acc. | Missed material | False findings | False passes |" if a.get("expectations") else ""),
-          "|---|---|---|---|---|---|---|---|---|" + ("---|---|---|---|" if a.get("expectations") else "")]
-    b = a.get("baseline")
-    if b and b.get("accuracy"):
-        acc, c = b["accuracy"], b["classes"]
-        L.append(f"| *checks only (baseline)* | — | — | — | {c['pass']} | {c['finding']} | {c['gap']} | {c['not_applicable']} | — "
-                 f"| {_pct(acc['class_accuracy'])} | {', '.join(acc['missed_material_findings']) or '—'} "
-                 f"| {', '.join(acc['false_findings']) or '—'} | {', '.join(acc['false_passes']) or '—'} |")
+          "| Assessor | Addressed | Evidence rejected | Over-claims capped | Pass | Finding | Gap | N/A | Decision | Challenges |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
     for n, s in a["assessors"].items():
         c = s["classes"]
-        row = (f"| {n} | {s['addressed']} | {_pct(s['evidence_survival'])} of {s['evidence_submitted']} | {s['over_claims_capped']} "
-               f"| {c['pass']} | {c['finding']} | {c['gap']} | {c['not_applicable']} | {s['decision']} |")
-        if "accuracy" in s:
-            acc = s["accuracy"]
-            row += (f" {_pct(acc['class_accuracy'])} | {', '.join(acc['missed_material_findings']) or '—'} "
-                    f"| {', '.join(acc['false_findings']) or '—'} | {', '.join(acc['false_passes']) or '—'} |")
-        L.append(row)
+        L.append(f"| {n} | {s['addressed']} | {_pct(s.get('evidence_rejection_rate'))} of {s['evidence_submitted']} "
+                 f"| {s['over_claims_capped']} | {c['pass']} | {c['finding']} | {c['gap']} | {c['not_applicable']} "
+                 f"| {s['decision']} | {len(s.get('challenges') or [])} |")
+    if exp:
+        b = a.get("baseline") or {}
+        for key, title in (("accuracy", "Accuracy against adjudicated labels"),
+                           ("accuracy_unadjudicated", "Against draft labels (provisional)")):
+            L += ["", f"## {title}", "",
+                  "| Assessor | Class acc. (n) | Missed material | False positives | False negatives | False passes |",
+                  "|---|---|---|---|---|---|",
+                  f"| *checks only (baseline)* |" + _acc_cells(b.get(key))]
+            L += [f"| {n} |" + _acc_cells(s.get(key)) for n, s in a["assessors"].items()]
     L += ["", "## Pairwise", "", "| A | B | Class agreement | Cohen's κ | Finding overlap (Jaccard) |", "|---|---|---|---|---|"]
     for p in a["pairwise"]:
         L.append(f"| {p['a']} | {p['b']} | {_pct(p['class_agreement'])} | {p['cohens_kappa_class']} | {p['finding_jaccard']} |")
-    L += ["", f"## Disagreements ({len(a['disagreements'])})", "", "Preserved as found; not resolved.", ""]
+    unresolved = set(a.get("unresolved_disagreements") or [])
+    L += ["", f"## Disagreements ({len(a['disagreements'])}; unresolved {len(unresolved)})", "",
+          "Preserved as found. A disagreement is resolved only by an adjudicated label, never by vote.", ""]
     for d in a["disagreements"]:
-        L.append(f"### {d['id']}")
+        L.append(f"### {d['id']}" + (" (unresolved)" if d["criterion"] in unresolved else ""))
         for n, c in d["assessors"].items():
             claim = f" (claimed {c['claimed']})" if c["claimed"] and c["claimed"] != c["status"] else ""
             gap = f" [{c['gap_reason']}]" if c["gap_reason"] else ""
             L.append(f"- {n}: **{c['class']}** / {c['status']}{claim}{gap} — {c['interpretation'] or ('not addressed' if not c['addressed'] else '')}")
         L.append("")
+    if a.get("status_disagreements"):
+        L += ["## Same class, different status", ""]
+        L += [f"- {x['criterion']} ({x['class']}): " + ", ".join(f"{n}={v}" for n, v in x["statuses"].items())
+              for x in a["status_disagreements"]]
+        L.append("")
+    if a.get("severity_disagreements"):
+        L += ["## Severity opinions that differ from the criterion or each other", ""]
+        L += [f"- {x['criterion']} (criterion: {x['criterion_severity']}): "
+              + ", ".join(f"{n}={v}" for n, v in x["opinions"].items()) for x in a["severity_disagreements"]]
+        L.append("")
+    if a.get("disputed_labels"):
+        L += ["## Disputed labels (not scored)", ""] + [f"- {x['criterion']}: {x['dispute']}" for x in a["disputed_labels"]] + [""]
+    ch = [(n, c) for n, s in a["assessors"].items() for c in s.get("challenges") or []]
+    if ch:
+        L += ["## Challenges to the criteria", ""] + [f"- {n} on {c['criterion']} ({c['kind']}): {c['rationale']}" for n, c in ch] + [""]
     uniq = {n: s["unique_findings"] for n, s in a["assessors"].items() if s["unique_findings"]}
     if uniq:
         L += ["## Findings only one assessor reached", ""]

@@ -64,7 +64,8 @@ def replay(store, run_ref: str, *, source: str | None = None, allow_exec: bool =
         try:
             ids = [d["id"] for d in orig["disciplines"]]
             new = evaluate(lib, lib.select(ids), target, Inputs(assessments=assessments, allow_exec=allow_exec,
-                                                                    as_of=_ts(orig.get("as_of") or orig["created_at"])))
+                                                                    as_of=_ts(orig.get("as_of") or orig["created_at"]),
+                                                                    context=orig["options"].get("context") or {}))
         finally:
             if keep is not None:
                 keep.cleanup()

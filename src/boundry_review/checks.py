@@ -338,6 +338,106 @@ def git_tags(target, chk, ctx) -> CheckResult:
     return CheckResult(chk.get("absent", "unverified"), "no tags", "low", gap_reason="insufficient_evidence")
 
 
+# --- Check types added with library 2.0. Released check types are immutable:
+# changing what an existing type concludes would change the result of old runs
+# on replay, so improved behavior ships as a new type. ---
+
+_TEST_RUNNER = re.compile(
+    r"\b(pytest|python3? -m (pytest|unittest)|tox|nox|(npm|yarn|pnpm|bun)( run)? test|go test|cargo (test|nextest)|"
+    r"make (test|check)|mvn (test|verify)|gradlew? (test|check)|jest|vitest|mocha|rspec|phpunit|dotnet test|ctest|"
+    r"bundle exec rake)\b")
+_RUNS_SCRIPT = re.compile(r"(\./[\w./-]+\.sh|\bbash [\w./-]+|\bsh [\w./-]+|\bmake\b|\bjust\b|\btask\b)")
+
+
+def ci_runs_tests(target, chk, ctx) -> CheckResult:
+    """CI exists AND invokes a test runner. A CI file alone is not a tested change."""
+    if target.kind != "repository":
+        return CheckResult("unverified", "not a repository", "low", gap_reason="outside_target_scope")
+    ci = [f for f in target.files if target.kind_of(f) == "ci"]
+    if not ci:
+        return CheckResult(chk.get("absent", "missing"), "no CI configuration in the repository", "medium")
+    hits, scripts = [], []
+    for f in ci:
+        text = target.read(f) or ""
+        m = _TEST_RUNNER.search(text)
+        if m:
+            line = text[: m.start()].count("\n") + 1
+            excerpt = text.splitlines()[line - 1].strip()
+            hits.append(_file_ev(target, f, excerpt=excerpt) | {"locator": f"{f}:{line}"})
+        elif _RUNS_SCRIPT.search(text):
+            scripts.append(f)
+    if hits:
+        return CheckResult(chk.get("found", "implemented"), f"CI invokes a test runner ({len(hits)} file(s))", "medium",
+                           hits[:EVIDENCE_LIMIT])
+    if scripts:
+        return CheckResult("unverified", "CI calls scripts or make targets; whether they run tests needs inspection",
+                           "low", [_file_ev(target, f, note="calls a script") for f in scripts[:EVIDENCE_LIMIT]],
+                           gap_reason="insufficient_evidence")
+    return CheckResult("partial", "CI exists but invokes no test runner", "medium",
+                       [_file_ev(target, f, note="no test command found") for f in ci[:EVIDENCE_LIMIT]])
+
+
+_PINNED = re.compile(r"===?\s*[\w.*+!-]+|--hash=|@\s*[0-9a-f]{40}\b")
+
+
+def dependency_pinning(target, chk, ctx) -> CheckResult:
+    """Like dependency_lock, but also reads requirements*.txt and checks that every entry is pinned."""
+    if target.kind != "repository":
+        return CheckResult("unverified", "not a repository", "low", gap_reason="outside_target_scope")
+    from .applicability import requirement_lines
+    files = set(target.files)
+    pinned, unpinned, nodeps = [], [], []
+    req_files = sorted(f for f in files if re.fullmatch(r"requirements[^/]*\.txt", f.rsplit("/", 1)[-1]))
+    fully_pinned_reqs = set()
+    for f in req_files:
+        text = target.read(f) or ""
+        lines = requirement_lines(text)
+        if not lines:
+            nodeps.append(f)
+            continue
+        loose = [l for l in lines if not _PINNED.search(l)]
+        if loose:
+            all_lines = text.splitlines()
+            for l in loose[:EVIDENCE_LIMIT]:
+                n = next((i for i, raw in enumerate(all_lines, 1) if raw.strip().startswith(l)), None)
+                unpinned.append(_file_ev(target, f, excerpt=l, note="version not pinned")
+                                | ({"locator": f"{f}:{n}"} if n else {}))
+        else:
+            fully_pinned_reqs.add(f)
+            pinned.append(_file_ev(target, f, note=f"{len(lines)} requirement(s), all pinned"))
+    for f in sorted(files):
+        name = f.rsplit("/", 1)[-1]
+        if name not in LOCKS:
+            continue
+        d = f[: -len(name)]
+        if not _declares_dependencies(name, target.read(f) or ""):
+            nodeps.append(f)
+            continue
+        locks = [d + lk for lk in LOCKS[name] if d + lk in files]
+        if not locks and name == "pyproject.toml":
+            locks = [p for p in fully_pinned_reqs if p.startswith(d)]
+        if locks:
+            pinned.append(_file_ev(target, locks[0], note=f"lockfile for {f}"))
+        else:
+            unpinned.append(_file_ev(target, f, note="declares dependencies; no lockfile or fully pinned requirements"))
+    # requirements*.txt is a dependency manifest; the path classifier calls every .txt a document, and
+    # changing the classifier would change evidence caps in recorded runs, so the check labels its own evidence.
+    for ev in (*unpinned, *pinned, ):
+        if re.fullmatch(r"requirements[^/]*\.txt", ev["locator"].split(":", 1)[0].rsplit("/", 1)[-1]):
+            ev["kind"] = "config"
+    if unpinned:
+        status = "partial" if pinned else "missing"
+        return CheckResult(status, f"{len(unpinned)} unpinned dependency declaration(s)", "high",
+                           unpinned[:EVIDENCE_LIMIT] + pinned[:2])
+    if pinned:
+        return CheckResult("implemented", f"{len(pinned)} dependency set(s), all pinned or locked", "high",
+                           pinned[:EVIDENCE_LIMIT])
+    if nodeps:
+        return CheckResult("implemented", "no third-party dependencies declared; nothing to pin", "high",
+                           [_file_ev(target, f, note="declares no third-party dependencies") for f in nodeps[:EVIDENCE_LIMIT]])
+    return CheckResult("unverified", "no recognised dependency manifest", "low", gap_reason="insufficient_evidence")
+
+
 CHECKS: dict[str, CheckSpec] = {
     "path_exists": CheckSpec(path_exists, ("globs", "kinds")),
     "content_match": CheckSpec(content_match, ("globs", "kinds", "pattern"), ("pattern",)),
@@ -347,6 +447,8 @@ CHECKS: dict[str, CheckSpec] = {
     "git_recent_activity": CheckSpec(git_recent_activity, ("days",)),
     "git_contributors": CheckSpec(git_contributors, ("minimum",)),
     "git_tags": CheckSpec(git_tags),
+    "ci_runs_tests": CheckSpec(ci_runs_tests),
+    "dependency_pinning": CheckSpec(dependency_pinning),
 }
 
 

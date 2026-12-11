@@ -7,7 +7,7 @@ import pytest
 from boundry_review.cli import main
 from boundry_review.library import LibraryError, library_path, load_library
 
-from conftest import GOOD_REPO, make_repo
+from conftest import GOOD_REPO, V11, make_repo
 
 
 def test_library_rejects_bad_criteria(tmp_path):
@@ -55,7 +55,8 @@ def test_run_history_compare(tmp_path, capsys):
     repo = make_repo(tmp_path / "r", {k: v for k, v in GOOD_REPO.items() if k != "LICENSE"})
     store = str(tmp_path / "store")
     # undetermined: the README gate exists but its quickstart has not been demonstrated
-    assert main(["run", "dx", str(repo), "--store", store]) == 3
+    # History/compare mechanics, pinned to 1.1.0 (where a missing license is a finding).
+    assert main(["run", "dx", str(repo), "--store", store, "--library", V11]) == 3
     first = capsys.readouterr().out
     assert "DX-05" in first  # license missing
 
@@ -63,7 +64,7 @@ def test_run_history_compare(tmp_path, capsys):
     import subprocess
     subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
     subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@x.invalid", "commit", "-qm", "license"], check=True)
-    main(["run", "dx", str(repo), "--store", store])
+    main(["run", "dx", str(repo), "--store", store, "--library", V11])
     capsys.readouterr()
 
     assert main(["history", str(repo), "--store", store]) == 0

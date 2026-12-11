@@ -42,6 +42,17 @@ class Criterion:
     document_is_subject: bool
     checks: tuple[dict, ...]
     scope: dict  # target kind -> "full" | "partial"; unlisted kinds are "full"
+    # --- Optional fields introduced with library 2.0. Absent in 1.x libraries,
+    # where they keep their defaults and change nothing. ---
+    capability: str | None = None       # capability this criterion is the authoritative owner of
+    ref: str | None = None              # this is a lens on the owner criterion `ref`, evaluated once there
+    lens: str = ""                      # what this discipline cares about in the referenced capability
+    builds_on: tuple[str, ...] = ()     # traceability: criteria whose result this one depends on
+    kind: str = "capability"            # "capability": does it exist? "outcome": does it achieve its effect?
+    outcome_of: tuple[str, ...] = ()    # for outcome criteria: the capability criteria they measure
+    applies_when: tuple[str, ...] = ()  # applicability predicates that must all hold
+    applies_unless: tuple[str, ...] = ()  # applicability predicates any of which makes it not applicable
+    status_labels: dict = field(default_factory=dict)  # criterion-specific words for statuses (display only)
 
     def scope_for(self, kind: str) -> str:
         return self.scope.get(kind, "full")
@@ -59,6 +70,8 @@ class Discipline:
     criteria: tuple[Criterion, ...]
     sha256: str
     calibration: str
+    applies_when: tuple[str, ...] = ()
+    retired: tuple[dict, ...] = ()  # {id, replaced_by: [...], reason}
 
 
 @dataclass(frozen=True)
@@ -81,6 +94,11 @@ class Standard:
     decision_order: tuple[str, ...]
     sha256: str
     raw: dict = field(repr=False, default_factory=dict)
+    # [semantics] flags (library 2.0+); all off in 1.x so old runs replay unchanged.
+    semantics: dict = field(default_factory=dict)
+
+    def rule(self, name: str) -> bool:
+        return bool(self.semantics.get(name, False))
 
 
 @dataclass(frozen=True)
@@ -114,6 +132,20 @@ class Library:
                 if c.id == criterion_id:
                     return c
         return None
+
+    def owner(self, c: Criterion) -> Criterion:
+        """The criterion that actually carries the evaluation (itself unless it is a reference)."""
+        return self.criterion(c.ref) if c.ref else c
+
+    def retired(self, criterion_id: str) -> dict | None:
+        for d in self.disciplines.values():
+            for r in d.retired:
+                if r["id"] == criterion_id:
+                    return r | {"discipline": d.id}
+        return None
+
+    def lenses(self, owner_id: str) -> list[Criterion]:
+        return [c for d in self.disciplines.values() for c in d.criteria if c.ref == owner_id]
 
 
 DEFAULT_LIBRARY = "durable-representation"
@@ -192,12 +224,66 @@ def load_library(path: Path | None = None) -> Library:
             seen_criteria[c.id] = f.name
         disciplines[d.id] = d
 
+    _validate_references(disciplines, standard, problems)
     if problems:
         raise LibraryError(problems)
     h = hashlib.sha256()
     for name in sorted(loaded):
         h.update(f"{name}\0{_sha(loaded[name])}\n".encode())
     return Library(root=root, standard=standard, disciplines=disciplines, files=loaded, digest=h.hexdigest())
+
+
+def _validate_references(disciplines: dict, std: Standard, problems: list[str]) -> None:
+    from .applicability import PREDICATES
+    by_id = {c.id: c for d in disciplines.values() for c in d.criteria}
+    capabilities: dict[str, str] = {}
+    retired_ids = {r["id"]: d.id for d in disciplines.values() for r in d.retired}
+    for d in disciplines.values():
+        for p in d.applies_when:
+            if p not in PREDICATES:
+                problems.append(f"{d.id}: unknown applicability predicate '{p}'")
+        for r in d.retired:
+            if r["id"] in by_id:
+                problems.append(f"{d.id}: retired id {r['id']} is still defined as a criterion")
+            for new in r.get("replaced_by", []):
+                if new not in by_id:
+                    problems.append(f"{d.id}: retired {r['id']} replaced_by unknown criterion {new}")
+        for c in d.criteria:
+            where = f"{d.id}:{c.id}"
+            if c.capability:
+                if c.ref:
+                    problems.append(f"{where}: a reference cannot also own a capability")
+                if c.capability in capabilities:
+                    problems.append(f"{where}: capability '{c.capability}' already owned by {capabilities[c.capability]}")
+                capabilities[c.capability] = c.id
+            if c.ref:
+                owner = by_id.get(c.ref)
+                if owner is None:
+                    problems.append(f"{where}: ref to unknown criterion {c.ref}")
+                elif owner.ref:
+                    problems.append(f"{where}: ref to {c.ref}, which is itself a reference (refs must point at the owner)")
+                elif c.targets and not set(c.targets) <= set(owner.targets):
+                    problems.append(f"{where}: evaluates target kinds its owner {c.ref} does not")
+                if c.checks:
+                    problems.append(f"{where}: a reference has no checks of its own; the owner's are used")
+            for other in (*c.builds_on, *c.outcome_of):
+                if other not in by_id:
+                    problems.append(f"{where}: references unknown criterion {other}")
+            if c.kind not in ("capability", "outcome"):
+                problems.append(f"{where}: kind must be 'capability' or 'outcome'")
+            if c.kind == "outcome" and not c.ref and c.pass_at != "verified":
+                problems.append(f"{where}: an outcome criterion must pass only at 'verified' (existence is not effect)")
+            if c.outcome_of and c.kind != "outcome":
+                problems.append(f"{where}: outcome_of is only meaningful on kind = 'outcome'")
+            for p in (*c.applies_when, *c.applies_unless):
+                if p not in PREDICATES:
+                    problems.append(f"{where}: unknown applicability predicate '{p}'")
+            if c.id in retired_ids:
+                problems.append(f"{where}: id was retired in {retired_ids[c.id]}; retired ids are never reused")
+    if (std.rule("applicability_unknown_is_gap") or any(
+            c.applies_when or c.applies_unless for d in disciplines.values() for c in d.criteria)) \
+            and "applicability_unknown" not in std.gap_reasons:
+        problems.append("standard.toml: applicability rules need the gap reason 'applicability_unknown'")
 
 
 def _load_standard(raw: dict, sha: str, problems: list[str]) -> Standard:
@@ -244,6 +330,7 @@ def _load_standard(raw: dict, sha: str, problems: list[str]) -> Standard:
         decision_order=tuple(dec.get("order", ["blocked", "undetermined", "conditional", "ready"])),
         sha256=sha,
         raw=raw,
+        semantics=dict(raw.get("semantics", {})),
     )
 
 
@@ -265,7 +352,9 @@ def _load_discipline(raw: dict, sha: str, std: Standard, fname: str, problems: l
     for c in raw.get("criteria", []):
         cid = c.get("id", "?")
         where = f"{fname}:{cid}"
-        for key in ("id", "title", "question", "dimension", "severity", "evidence", "procedure"):
+        required = ("id", "dimension", "severity", "lens") if c.get("ref") else \
+            ("id", "title", "question", "dimension", "severity", "evidence", "procedure")
+        for key in required:
             if not c.get(key):
                 problems.append(f"{where}: '{key}' is required")
         if c.get("dimension") not in dims:
@@ -310,7 +399,19 @@ def _load_discipline(raw: dict, sha: str, std: Standard, fname: str, problems: l
             document_is_subject=bool(c.get("document_is_subject", False)),
             checks=tuple(c.get("checks", [])),
             scope=scope,
+            capability=c.get("capability"),
+            ref=c.get("ref"),
+            lens=c.get("lens", ""),
+            builds_on=tuple(c.get("builds_on", [])),
+            kind=c.get("kind", "capability"),
+            outcome_of=tuple(c.get("outcome_of", [])),
+            applies_when=tuple(c.get("applies_when", [])),
+            applies_unless=tuple(c.get("applies_unless", [])),
+            status_labels=dict(c.get("status_labels", {})),
         ))
+        for st in c.get("status_labels", {}):
+            if st not in std.statuses:
+                problems.append(f"{where}: status_labels names unknown status '{st}'")
     if not criteria:
         problems.append(f"{fname}: discipline has no criteria")
     return Discipline(
@@ -324,4 +425,7 @@ def _load_discipline(raw: dict, sha: str, std: Standard, fname: str, problems: l
         criteria=tuple(criteria),
         sha256=sha,
         calibration=d.get("calibration", "draft"),
+        applies_when=tuple(d.get("applies_when", [])),
+        retired=tuple({"id": r.get("id"), "replaced_by": list(r.get("replaced_by", [])), "reason": r.get("reason", "")}
+                      for r in raw.get("retired", [])),
     )

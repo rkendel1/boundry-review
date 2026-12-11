@@ -217,7 +217,7 @@ def compare(old: dict, new: dict) -> dict:
     n = {x["id"]: x for x in new["outcomes"]}
     common = sorted(set(o) & set(n))
     entries = {k: [] for k in ("resolved", "regressed", "new_findings", "persisting", "status_changed",
-                               "newly_evaluated", "lost_evidence", "only_in_old", "only_in_new")}
+                               "newly_evaluated", "lost_evidence", "only_in_old", "only_in_new", "retired")}
     for k in common:
         a, b = o[k], n[k]
         ac, bc = a["class"], b["class"]
@@ -242,6 +242,20 @@ def compare(old: dict, new: dict) -> dict:
             entries["status_changed"].append(row)
     entries["only_in_old"] = sorted(set(o) - set(n))
     entries["only_in_new"] = sorted(set(n) - set(o))
+    # Criteria retired by a later library: show what replaced them rather than
+    # letting the old finding silently disappear.
+    retired = {(r["discipline"], r["id"]): r for r in new.get("retired_criteria", [])}
+    remapped = []
+    for k in entries["only_in_old"]:
+        disc, cid = k.split("/", 1)
+        r = retired.get((disc, cid))
+        if r is None:
+            continue
+        remapped.append({"id": k, "old": o[k]["status"], "old_class": o[k]["class"], "reason": r["reason"],
+                         "replaced_by": [{"id": f"{disc}/{x}", "new": n[f"{disc}/{x}"]["status"],
+                                          "new_class": n[f"{disc}/{x}"]["class"]}
+                                         for x in r["replaced_by"] if f"{disc}/{x}" in n]})
+    entries["retired"] = remapped
 
     warnings = []
     if old["target"]["key"] != new["target"]["key"]:

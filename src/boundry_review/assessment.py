@@ -175,6 +175,17 @@ def normalize(outcome: dict, criterion, target, std, assessor_id: str, stale: bo
     if status == "not_applicable" and not summary:
         notes.append("'not_applicable' downgraded to 'unverified': a reason (summary) is required")
         status, gap_reason = "unverified", "insufficient_evidence"
+    # Status semantics (standard [semantics], library 2.0+). Each rule only
+    # withholds a status the evidence does not support; none can raise one.
+    if status == "missing" and std.rule("missing_requires_adequate_inspection") and outcome.get("scope") != "complete":
+        notes.append("'missing' downgraded to 'unverified': absence is a conclusion only after adequate inspection; "
+                     "the assessor did not declare scope 'complete' for this criterion")
+        status, gap_reason = "unverified", "insufficient_evidence"
+    if status == "designed" and std.rule("designed_requires_documented_intent") and not any(
+            e["kind"] in ("document", "external") for e in kept):
+        notes.append("'designed' downgraded to 'unverified': 'designed' means documented intent, and no document "
+                     "or external evidence of that intent survived")
+        status, gap_reason = "unverified", "insufficient_evidence"
     if status == "unverified" and gap_reason is None:
         gap_reason = "insufficient_evidence"
     status, capnote = cap_status(status, kept, std, criterion.document_is_subject)

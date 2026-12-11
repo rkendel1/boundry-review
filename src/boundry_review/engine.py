@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 
 from . import __version__
 from . import assessment as asmt
+from .applicability import Resolver
 from .checks import CheckContext, run_check
 
 REPORT_SCHEMA = "boundry-review/report@2"
@@ -33,6 +34,7 @@ class Inputs:
     assessments: list[dict]
     allow_exec: bool = False
     as_of: float = field(default_factory=time.time)  # reference time for time-dependent checks
+    context: dict = field(default_factory=dict)       # reviewer-declared applicability facts (--context)
 
 
 def _iso(ts: float) -> str:
@@ -153,8 +155,11 @@ def _decision(outcomes: list[dict], coverage: float | None, std) -> tuple[str, l
     criticals = [o["criterion"] for o in outcomes if o["class"] == "finding" and o["severity"] == "critical"]
     gate_gaps = [o["criterion"] for o in outcomes if o["gate"] and o["class"] == "gap"]
     highs = [o["criterion"] for o in outcomes if o["class"] == "finding" and o["severity"] == "high"]
-    gate_na = [o["criterion"] for o in outcomes if o["gate"] and o["class"] == "not_applicable"]
+    gate_na = [o["criterion"] for o in outcomes if o["gate"] and o["class"] == "not_applicable"
+               and o["source"] != "applicability"]
+    gate_rule = [o["criterion"] for o in outcomes if o["gate"] and o["source"] == "applicability"]
     note = [f"gate(s) marked not applicable by an assessor: {', '.join(gate_na)}"] if gate_na else []
+    note += [f"gate(s) not applicable by deterministic rule: {', '.join(gate_rule)}"] if gate_rule else []
     if gate_findings or criticals:
         if gate_findings:
             why.append("gate(s) failed: " + ", ".join(gate_findings))
@@ -180,14 +185,32 @@ def _ratio(n: int, d: int) -> float | None:
     return round(n / d, 4) if d else None
 
 
+def _uses_applicability(library, disciplines) -> bool:
+    return any(d.applies_when for d in disciplines) or any(
+        library.owner(c).applies_when or library.owner(c).applies_unless or c.applies_when or c.applies_unless
+        for d in disciplines for c in d.criteria)
+
+
+CHALLENGE_KINDS = ("ambiguous", "compound", "unanswerable", "severity", "applicability", "missing_requirement",
+                   "status_definition")
+
+
 def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
     std = library.standard
     ctx = CheckContext(allow_exec=inputs.allow_exec, as_of=inputs.as_of)
-    selected_ids = {c.id: c for d in disciplines for c in d.criteria}
+    selected = [c for d in disciplines for c in d.criteria]
+    # Assessors answer the criterion that owns a capability. A lens (ref) is
+    # evaluated through its owner, even when the owner's discipline is not selected.
+    answerable = {}
+    for c in selected:
+        o = library.owner(c)
+        answerable[o.id] = o
+    lens_of = {c.id: c.ref for c in selected if c.ref}
+    resolver = Resolver(target, inputs.context) if _uses_applicability(library, disciplines) else None
 
     # Normalize assessments up front; reject outcomes for unknown/unselected or duplicated criteria.
     by_criterion: dict[str, list[dict]] = {}
-    rejected, providers = [], []
+    rejected, providers, challenges = [], [], []
     for a in inputs.assessments:
         aid = a["assessor"]["id"]
         stale = asmt.is_stale(a, target)
@@ -196,57 +219,141 @@ def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
                           "version": a["assessor"].get("version"), "produced_at": a.get("produced_at"),
                           "file": a["_source"]["path"], "sha256": a["_source"]["sha256"],
                           "standard_version": a.get("standard_version"), "stale": stale})
+        for ch in a.get("challenges") or []:
+            if not isinstance(ch, dict):
+                continue
+            challenges.append({"assessor": aid, "criterion": ch.get("criterion"),
+                               "kind": ch.get("kind") if ch.get("kind") in CHALLENGE_KINDS else "other",
+                               "rationale": str(ch.get("rationale") or "")[:2000],
+                               "proposed": ch.get("proposed")})
         for raw in a["outcomes"]:
             cid = raw.get("criterion") if isinstance(raw, dict) else None
-            crit = selected_ids.get(cid)
+            crit = answerable.get(cid)
             if cid in dups:
                 rejected.append({"assessor": aid, "criterion": cid,
                                  "reason": "assessor answered this criterion more than once; all its answers are void"})
                 continue
             if crit is None:
-                rejected.append({"assessor": aid, "criterion": cid, "reason": "criterion not in the reviewed disciplines"})
+                if cid in lens_of:
+                    reason = f"{cid} is a lens on {lens_of[cid]}; answer {lens_of[cid]}, which owns the capability"
+                elif (r := library.retired(cid)):
+                    reason = (f"{cid} was retired ({r['reason']}); answer "
+                              f"{', '.join(r['replaced_by']) or 'nothing: it has no replacement'}")
+                else:
+                    reason = "criterion not in the reviewed disciplines"
+                rejected.append({"assessor": aid, "criterion": cid, "reason": reason})
                 continue
             if target.kind not in crit.targets:
                 rejected.append({"assessor": aid, "criterion": cid,
                                  "reason": f"criterion does not apply to target kind '{target.kind}'"})
                 continue
-            by_criterion.setdefault(cid, []).append(asmt.normalize(raw, crit, target, std, aid, stale))
+            cand = asmt.normalize(raw, crit, target, std, aid, stale)
+            if isinstance(raw.get("severity_opinion"), str):
+                cand["severity_opinion"] = raw["severity_opinion"] if raw["severity_opinion"] in std.severity_rank else None
+            by_criterion.setdefault(cid, []).append(cand)
+
+    owner_cache: dict[tuple, dict] = {}   # owner + applicability -> result, shared by every lens
+    applicability_challenges = []
+
+    def owner_result(owner, when, unless):
+        key = (owner.id, when, unless)
+        if key in owner_cache:
+            return owner_cache[key]
+        state, reasons = ("applies", []) if resolver is None or not (when or unless) else resolver.evaluate(when, unless)
+        cands = by_criterion.get(owner.id, [])
+        if state == "not_applicable":
+            for cd in cands:
+                rejected.append({"assessor": cd["source"].split(":", 1)[1], "criterion": owner.id,
+                                 "reason": "not applicable by deterministic rule (" + "; ".join(reasons)
+                                 + "); an assessor can challenge this, not override it"})
+            res = {"applicability": (state, reasons), "merged": None}
+        else:
+            if state == "applies" and (when or unless):
+                for cd in [cd for cd in cands if cd["status"] == "not_applicable"]:
+                    applicability_challenges.append({"assessor": cd["source"].split(":", 1)[1], "criterion": owner.id,
+                                                     "assessor_reason": cd["summary"],
+                                                     "rule": "the applicability rules hold for this target"})
+                    rejected.append({"assessor": cd["source"].split(":", 1)[1], "criterion": owner.id,
+                                     "reason": "assessor marked not_applicable, but the deterministic applicability "
+                                               "rules hold; recorded as a challenge"})
+                cands = [cd for cd in cands if cd["status"] != "not_applicable"]
+            det = deterministic(owner, target, ctx, std)
+            res = {"applicability": (state, reasons), "merged": _merge(det, cands, std), "cands": cands}
+        owner_cache[key] = res
+        return res
 
     report_disciplines, all_outcomes, not_applicable = [], [], []
     for d in disciplines:
         outcomes = []
-        if target.kind not in d.targets:
-            not_applicable.append({"discipline": d.id, "criterion": None,
-                                   "reason": f"discipline does not evaluate target kind '{target.kind}' (supports {', '.join(d.targets)})"})
+        d_state, d_reasons = ("applies", [])
+        if target.kind in d.targets and d.applies_when and resolver is not None:
+            d_state, d_reasons = resolver.evaluate(d.applies_when, ())
+        if target.kind not in d.targets or d_state == "not_applicable":
+            why = (f"discipline does not evaluate target kind '{target.kind}' (supports {', '.join(d.targets)})"
+                   if target.kind not in d.targets else "discipline not applicable: " + "; ".join(d_reasons))
+            not_applicable.append({"discipline": d.id, "criterion": None, "reason": why})
             report_disciplines.append({"id": d.id, "version": d.version, "sha256": d.sha256, "title": d.title,
                                        "question": d.question, "calibration": d.calibration, "evaluable": False,
                                        "decision": None, "label": None,
-                                       "reasons": [f"target kind '{target.kind}' not supported"]})
+                                       "reasons": [f"target kind '{target.kind}' not supported"
+                                                   if target.kind not in d.targets else why]})
             continue
         for c in d.criteria:
             if target.kind not in c.targets:
                 not_applicable.append({"discipline": d.id, "criterion": c.id,
                                        "reason": f"criterion does not evaluate target kind '{target.kind}'"})
                 continue
-            det = deterministic(c, target, ctx, std)
-            merged = _merge(det, by_criterion.get(c.id, []), std)
-            scope = c.scope_for(target.kind)
-            cls, scope_reason = classify(merged["status"], c.pass_at, std, scope=scope, evidence=merged["evidence"])
+            owner = library.owner(c)
+            owner_d = library.disciplines.get(owner.discipline)
+            inherited = owner_d.applies_when if c.ref and owner_d else ()
+            when = tuple(dict.fromkeys((*d.applies_when, *inherited, *owner.applies_when, *c.applies_when)))
+            unless = tuple(dict.fromkeys((*owner.applies_unless, *c.applies_unless)))
+            res = owner_result(owner, when, unless)
+            state, reasons = res["applicability"]
+            scope = owner.scope_for(target.kind)
+            extra = {}
+            if c.ref:
+                extra |= {"owner": owner.id, "owner_discipline": owner.discipline, "lens": c.lens}
+            if owner.capability:
+                extra["capability"] = owner.capability
+            if owner.kind == "outcome":
+                extra |= {"kind": "outcome", "outcome_of": list(owner.outcome_of)}
+            if c.builds_on or owner.builds_on:
+                extra["builds_on"] = list(dict.fromkeys((*owner.builds_on, *c.builds_on)))
+            if owner.status_labels:
+                extra["status_labels"] = dict(owner.status_labels)
+            if when or unless:
+                extra["applicability"] = {"state": state, "reasons": reasons, "applies_when": list(when),
+                                          "applies_unless": list(unless)}
+            base = {"id": f"{d.id}/{c.id}", "discipline": d.id, "criterion": c.id,
+                    "title": c.title or owner.title, "question": c.question or owner.question,
+                    "dimension": c.dimension, "gate": c.gate, "severity": c.severity, "pass_at": owner.pass_at,
+                    "scope": scope}
+            if state == "not_applicable":
+                not_applicable.append({"discipline": d.id, "criterion": c.id, "reason": "; ".join(reasons)})
+                outcomes.append(base | {
+                    "status": "not_applicable", "class": "not_applicable", "gap_reason": None, "confidence": "high",
+                    "interpretation": {"by": "applicability", "text": "; ".join(reasons)}, "source": "applicability",
+                    "evidence": [e | {"provenance": "engine"} for p in (*when, *unless)
+                                 for e in resolver.fact(p)["evidence"]],
+                    "dissent": [], "notes": [], "recommendation": None, "required_evidence": owner.evidence} | extra)
+                continue
+            merged = res["merged"]
+            notes = list(merged["notes"])
+            cls, scope_reason = classify(merged["status"], owner.pass_at, std, scope=scope, evidence=merged["evidence"])
             gap_reason = (scope_reason or merged["gap_reason"] or "insufficient_evidence") if cls == "gap" else None
             if scope_reason == "outside_target_scope":
-                merged["notes"].append(f"from a {target.kind}, this criterion can only be partly established; "
-                                       "a conclusion needs observation or external evidence")
-            outcomes.append({
-                "id": f"{d.id}/{c.id}",
-                "discipline": d.id,
-                "criterion": c.id,
-                "title": c.title,
-                "question": c.question,
-                "dimension": c.dimension,
-                "gate": c.gate,
-                "severity": c.severity,
-                "pass_at": c.pass_at,
-                "scope": scope,
+                notes.append(f"from a {target.kind}, this criterion can only be partly established; "
+                             "a conclusion needs observation or external evidence")
+            if state == "unknown" and cls != "pass":
+                notes.append("applicability unknown (" + "; ".join(reasons) + "); not counted as a finding. "
+                             "Declare the fact with --context to settle it.")
+                cls, gap_reason = "gap", "applicability_unknown"
+            opinions = [{"by": cd["source"], "severity": cd["severity_opinion"]}
+                        for cd in res.get("cands", []) if cd.get("severity_opinion")]
+            if opinions:
+                extra["severity_opinions"] = opinions
+            outcomes.append(base | {
                 "status": merged["status"],
                 "class": cls,
                 "gap_reason": gap_reason,
@@ -255,10 +362,10 @@ def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
                 "source": merged["source"],
                 "evidence": merged["evidence"],
                 "dissent": merged["dissent"],
-                "notes": merged["notes"],
-                "recommendation": merged["recommendation"] or (c.recommendation if cls in ("finding", "gap") else None),
-                "required_evidence": c.evidence,
-            })
+                "notes": notes,
+                "recommendation": merged["recommendation"] or (owner.recommendation if cls in ("finding", "gap") else None),
+                "required_evidence": owner.evidence,
+            } | extra)
         applicable = [o for o in outcomes if o["class"] != "not_applicable"]
         evaluated = [o for o in applicable if o["class"] in ("pass", "finding")]
         coverage = _ratio(len(evaluated), len(applicable))
@@ -308,7 +415,8 @@ def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
                     "calibration_note": std.calibration_note},
         "environment": environment(),
         "target": target.describe(),
-        "options": {"allow_exec": inputs.allow_exec, "exclude": list(target.exclude)},
+        "options": {"allow_exec": inputs.allow_exec, "exclude": list(target.exclude)}
+                   | ({"context": dict(inputs.context)} if inputs.context else {}),
         "providers": providers,
         "previous_run": None,
         "overall": {
@@ -323,4 +431,49 @@ def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
         "outcomes": all_outcomes,
         "not_applicable": not_applicable,
         "rejected_assessment_outcomes": rejected,
-    }
+    } | _v2_sections(library, disciplines, all_outcomes, findings, resolver, inputs, challenges,
+                     applicability_challenges)
+
+
+def _v2_sections(library, disciplines, outcomes, findings, resolver, inputs, challenges,
+                 applicability_challenges) -> dict:
+    """Report sections that exist only when a library or an assessment uses them.
+
+    Reports from 1.x libraries keep exactly their earlier shape."""
+    out = {}
+    if any(o.get("owner") for o in outcomes):
+        groups: dict[str, dict] = {}
+        rank = library.standard.severity_rank
+        for o in findings:
+            key = o.get("owner") or o["criterion"]
+            g = groups.setdefault(key, {"owner": key, "title": o["title"], "severity": o["severity"],
+                                        "gate": False, "outcomes": []})
+            g["outcomes"].append(o["id"])
+            g["gate"] = g["gate"] or o["gate"]
+            if rank[o["severity"]] > rank[g["severity"]]:
+                g["severity"] = o["severity"]
+        out["distinct_findings"] = list(groups.values())
+    if resolver is not None:
+        out["applicability"] = resolver.facts
+        out["context"] = dict(inputs.context)
+    by_crit = {o["criterion"]: o for o in outcomes}
+    inconsistencies = []
+    for o in outcomes:
+        if o.get("kind") != "outcome" or o["class"] != "pass":
+            continue
+        for cap in o.get("outcome_of", []):
+            other = by_crit.get(cap)
+            if other and other["status"] in ("missing", "designed", "contradicted"):
+                inconsistencies.append({"outcome": o["id"], "capability": other["id"],
+                                        "problem": f"outcome demonstrated while the capability it depends on is "
+                                                   f"'{other['status']}'; one of the two is wrong"})
+    if inconsistencies:
+        out["inconsistencies"] = inconsistencies
+    retired = [r | {"discipline": d.id} for d in disciplines for r in d.retired]
+    if retired:
+        out["retired_criteria"] = retired  # lets `compare` map old ids without the library at hand
+    if challenges:
+        out["challenges"] = challenges
+    if applicability_challenges:
+        out["applicability_challenges"] = applicability_challenges
+    return out

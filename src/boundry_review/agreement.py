@@ -17,6 +17,13 @@ Expectations file (TOML), optional:
   statuses = ["missing", "contradicted"]    # optional: acceptable statuses
   material = true                           # a finding that must not be missed
   why = "..."
+  label_status = "adjudicated"              # draft (default) | disputed | adjudicated
+  adjudicated_by = "..."                    # who settled it; required for adjudicated
+  dispute = "..."                           # for disputed: what is contested and why
+
+Accuracy is computed only against adjudicated labels. Draft labels are scored
+separately and reported as provisional; disputed labels are not scored. A label
+written by the engine's author is a draft, whatever it says.
 """
 
 from __future__ import annotations
@@ -30,9 +37,22 @@ from .engine import Inputs, evaluate
 CLASSES = ("pass", "finding", "gap", "not_applicable")
 
 
+LABEL_STATUSES = ("draft", "disputed", "adjudicated")
+
+
 def load_expectations(path: Path) -> dict:
     data = tomllib.loads(Path(path).read_text())
-    return {"meta": data.get("meta", {}), "expect": {e["criterion"]: e for e in data.get("expect", [])}}
+    expect = {}
+    for e in data.get("expect", []):
+        e.setdefault("label_status", "draft")
+        if e["label_status"] not in LABEL_STATUSES:
+            raise ValueError(f"{path}: {e['criterion']}: label_status must be one of {', '.join(LABEL_STATUSES)}")
+        if e["label_status"] == "adjudicated" and not e.get("adjudicated_by"):
+            raise ValueError(f"{path}: {e['criterion']}: an adjudicated label must name adjudicated_by")
+        if e["label_status"] == "disputed" and not e.get("dispute"):
+            raise ValueError(f"{path}: {e['criterion']}: a disputed label must say what is disputed (dispute)")
+        expect[e["criterion"]] = e
+    return {"meta": data.get("meta", {}), "expect": expect}
 
 
 def _kappa(a: list[str], b: list[str]) -> float | None:
@@ -44,16 +64,23 @@ def _kappa(a: list[str], b: list[str]) -> float | None:
     return None if pe == 1 else round((po - pe) / (1 - pe), 3)
 
 
-def agreement(library, disciplines, target, assessments: list[dict], expectations: dict | None = None) -> dict:
-    baseline = evaluate(library, disciplines, target, Inputs(assessments=[]))
-    ids = [o["id"] for o in baseline["outcomes"]]
-    crit_of = {o["id"]: o["criterion"] for o in baseline["outcomes"]}
+def agreement(library, disciplines, target, assessments: list[dict], expectations: dict | None = None,
+              context: dict | None = None) -> dict:
+    context = context or {}
+    baseline = evaluate(library, disciplines, target, Inputs(assessments=[], context=context))
+    # One row per capability: a lens shares its owner's evaluation, so scoring it again would double count.
+    ids, crit_of = [], {}
+    for o in baseline["outcomes"]:
+        key = o.get("owner") or o["criterion"]
+        if key not in crit_of.values():
+            ids.append(o["id"])
+            crit_of[o["id"]] = key
     per = {}
     for a in assessments:
         aid = a["assessor"]["id"]
         if aid in per:
             raise ValueError(f"two assessments share assessor id '{aid}'; give each a distinct id")
-        rep = evaluate(library, disciplines, target, Inputs(assessments=[a]))
+        rep = evaluate(library, disciplines, target, Inputs(assessments=[a], context=context))
         raw = {o.get("criterion"): o for o in a["outcomes"] if isinstance(o, dict)}
         per[aid] = {"report": rep, "by_id": {o["id"]: o for o in rep["outcomes"]}, "raw": raw,
                     "rejected": rep["rejected_assessment_outcomes"]}
@@ -69,10 +96,16 @@ def agreement(library, disciplines, target, assessments: list[dict], expectation
             cells[name] = {"addressed": r is not None, "claimed": r.get("status") if r else None,
                            "status": o["status"], "class": o["class"], "gap_reason": o["gap_reason"],
                            "interpretation": o["interpretation"]["text"] if o["source"].startswith("assessment:") else None}
+            sev = next((x["severity"] for x in per[name]["by_id"][oid].get("severity_opinions", [])), None)
+            cells[name]["severity_opinion"] = sev
         classes = {c["class"] for c in cells.values()}
         statuses = {c["status"] for c in cells.values()}
+        label = (expectations or {}).get("expect", {}).get(cid)
         row = {"id": oid, "criterion": cid, "baseline": baseline_class(baseline, oid),
-               "class_agree": len(classes) == 1, "status_agree": len(statuses) == 1, "assessors": cells}
+               "severity": per[names[0]]["by_id"][oid]["severity"] if names else None,
+               "class_agree": len(classes) == 1, "status_agree": len(statuses) == 1,
+               "label": None if not label else {"class": label["class"], "label_status": label["label_status"]},
+               "assessors": cells}
         rows.append(row)
         if len(classes) > 1:
             disagreements.append(row)
@@ -100,14 +133,31 @@ def agreement(library, disciplines, target, assessments: list[dict], expectation
         s = {"addressed": sum(c in raw for c in crit_of.values()),
              "evidence_submitted": submitted, "evidence_discarded": discarded,
              "evidence_survival": round(1 - discarded / submitted, 3) if submitted else None,
+             "evidence_rejection_rate": round(discarded / submitted, 3) if submitted else None,
+             "challenges": per[n]["report"].get("challenges", []),
              "over_claims_capped": capped,
              "rejected_outcomes": len(per[n]["rejected"]),
              "classes": {c: sum(by[i]["class"] == c for i in ids) for c in CLASSES},
              "unique_findings": sorted(findings_of[n] - others),
              "decision": per[n]["report"]["overall"]["decision"]}
         if expectations:
-            s["accuracy"] = _accuracy(by, crit_of, expectations["expect"])
+            s["accuracy"] = _accuracy(by, crit_of, expectations["expect"], "adjudicated")
+            s["accuracy_unadjudicated"] = _accuracy(by, crit_of, expectations["expect"], "draft")
         assessors[n] = s
+
+    # Disagreements an adjudicated label settles are resolved (someone was wrong);
+    # the rest stay open until a person decides. Nothing here picks a winner.
+    exp = (expectations or {}).get("expect", {})
+    unresolved = [r["criterion"] for r in disagreements
+                  if not exp.get(r["criterion"]) or exp[r["criterion"]]["label_status"] != "adjudicated"]
+    status_only = [{"criterion": r["criterion"], "class": next(iter(r["assessors"].values()))["class"],
+                    "statuses": {n: c["status"] for n, c in r["assessors"].items()}}
+                   for r in rows if r["class_agree"] and not r["status_agree"]]
+    severity = []
+    for r in rows:
+        ops = {n: c["severity_opinion"] for n, c in r["assessors"].items() if c["severity_opinion"]}
+        if ops and (len(set(ops.values())) > 1 or set(ops.values()) != {r["severity"]}):
+            severity.append({"criterion": r["criterion"], "criterion_severity": r["severity"], "opinions": ops})
 
     return {
         "schema": "boundry-review/agreement@1",
@@ -123,12 +173,22 @@ def agreement(library, disciplines, target, assessments: list[dict], expectation
         },
         "pairwise": pairwise,
         "disagreements": disagreements,
+        "unresolved_disagreements": unresolved,
+        "status_disagreements": status_only,
+        "severity_disagreements": severity,
+        "labels": None if not expectations else {
+            k: sum(e["label_status"] == k for c, e in exp.items() if c in crit_of.values()) for k in LABEL_STATUSES},
+        "disputed_labels": [{"criterion": c, "dispute": e["dispute"]} for c, e in exp.items()
+                            if e["label_status"] == "disputed" and c in crit_of.values()],
+        "context": context,
         "rows": rows,
         "expectations": expectations["meta"] if expectations else None,
         "baseline": {"description": "engine with deterministic checks only, no assessor",
                      "classes": {c: sum(o["class"] == c for o in baseline["outcomes"]) for c in CLASSES},
-                     "accuracy": _accuracy({o["id"]: o for o in baseline["outcomes"]}, crit_of, expectations["expect"])
-                     if expectations else None},
+                     "accuracy": _accuracy({o["id"]: o for o in baseline["outcomes"]}, crit_of, expectations["expect"],
+                                           "adjudicated") if expectations else None,
+                     "accuracy_unadjudicated": _accuracy({o["id"]: o for o in baseline["outcomes"]}, crit_of,
+                                                         expectations["expect"], "draft") if expectations else None},
     }
 
 
@@ -144,11 +204,14 @@ def _material_agreement(rows) -> float | None:
     return round(sum(all(c["class"] == "finding" for c in r["assessors"].values()) for r in any_f) / len(any_f), 3)
 
 
-def _accuracy(by_id, crit_of, expect) -> dict:
+def _accuracy(by_id, crit_of, expect, label_status: str) -> dict:
+    """Score against labels of one status. False positive: a finding the label does not allow.
+    False negative: no finding where the label requires one. False pass: a pass the label does not allow."""
     scored, correct, missed, false_f, false_p, status_ok, status_n = 0, 0, [], [], [], 0, 0
+    fp, fn = [], []
     for oid, cid in crit_of.items():
         e = expect.get(cid)
-        if not e:
+        if not e or e.get("label_status", "draft") != label_status:
             continue
         o = by_id[oid]
         scored += 1
@@ -160,9 +223,15 @@ def _accuracy(by_id, crit_of, expect) -> dict:
             false_f.append(cid)
         if "pass" not in ok and o["class"] == "pass":
             false_p.append(cid)
+        if o["class"] == "finding" and "finding" not in ok:
+            fp.append(cid)
+        if ok == ["finding"] and o["class"] != "finding":
+            fn.append(cid)
         if e.get("statuses"):
             status_n += 1
             status_ok += o["status"] in e["statuses"]
-    return {"scored": scored, "class_accuracy": round(correct / scored, 3) if scored else None,
+    return {"labels": label_status, "scored": scored,
+            "class_accuracy": round(correct / scored, 3) if scored else None,
             "status_accuracy": round(status_ok / status_n, 3) if status_n else None,
-            "missed_material_findings": missed, "false_findings": false_f, "false_passes": false_p}
+            "missed_material_findings": missed, "false_findings": false_f, "false_passes": false_p,
+            "false_positives": fp, "false_negatives": fn}
