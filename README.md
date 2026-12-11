@@ -69,6 +69,57 @@ store, and exits `0` ready · `1` conditional · `2` blocked · `3` undetermined
    `$BOUNDRY_REVIEW_STORE` (default `~/.boundry-review/runs/`), with a link
    to the target's previous run.
 
+## Reproducibility
+
+A review means something only relative to what was reviewed, so each run
+records enough to re-check it after the target, the criteria or the assessors
+have moved on:
+
+- **What was reviewed:** the commit (or document hash), whether the tree had
+  uncommitted changes, and a content digest over every file the review could
+  see. Plain directories can be checked too.
+- **What it relied on:** every cited file, every assessment file, the exact
+  review library and any reviewed document, stored by content hash in the store.
+  Each evidence item carries the hash of the file it cites.
+- **Who and how:** assessor id, kind, model and version; engine version;
+  Python, platform and git versions; the time the run took as "now".
+- **Observation vs. interpretation:** evidence items (with provenance
+  `engine`, `confirmed`, `located` or `attested`) are kept separate from each
+  outcome's interpretation and who made it.
+- **Integrity:** each run file carries a hash over its own content.
+
+```bash
+boundry-review verify
+```
+
+```bash
+boundry-review replay <run-id>
+```
+
+`verify` checks every run and every stored artifact; use it after a backup or
+restore. `replay` re-evaluates a run from its stored library and assessments
+against the recovered target (the recorded commit is cloned into a temporary
+directory; the source repository is not touched). It reports whether the result
+reproduces, and separates expected differences, such as tests not being
+re-executed, from unexpected ones.
+
+## Scope
+
+A review states what it could not see:
+
+- **Every gap has a reason:** `inaccessible` (could not reach the evidence),
+  `outside_target_scope` (this kind of target cannot establish it),
+  `verification_required` (exists, not demonstrated), `insufficient_evidence`
+  (examined, not enough) or `not_examined`.
+- **Criteria declare partial scope.** For example, a repository cannot show
+  that deployed alerting works (`scope = { repository = "partial" }`). From such
+  a target, a pass, an absence or a mere claim stays a gap unless an assessor
+  brings observation or external evidence. Positive evidence of a weakness is
+  still a finding.
+- **The report's scope section** lists files visible and unreadable, shallow
+  history, uninitialised submodules, links leaving the target, and paths the
+  reviewer excluded with `--exclude`.
+
 ## The standard
 
 `src/boundry_review/library/standard.toml` holds the rules every discipline
@@ -84,6 +135,9 @@ and each principle states how it is enforced:
 | Products outlive models | Assessors are interchangeable and recorded per outcome; criteria live in the library |
 | Say what was not evaluated | Unverified criteria are *gaps*, never passes; unsupported targets are listed |
 | Gates are not averages | The decision comes from gates and severities; coverage and satisfaction are reported separately |
+| Scope is part of the finding | Every gap carries a reason; partial-scope criteria need outside evidence |
+| Observation is not interpretation | Evidence and interpretation are recorded separately and attributed |
+| Disagreement is preserved | The most conservative status decides; every dissent is kept on the outcome |
 
 Statuses: `verified` › `implemented` › `partial` › `designed` › `missing` ›
 `contradicted`, plus `unverified` and `not_applicable`. The engine also
@@ -100,6 +154,11 @@ required), *not_applicable*.
 - `undetermined`: a gate is a gap, or evidence coverage is below 70%
 - `conditional`: any open high finding
 - `ready`: otherwise
+
+**Calibration.** The standard and each discipline carry `calibration = "draft"`
+or `"calibrated"`. While anything in a run is draft, the decision is marked
+*provisional*. The current criteria are **draft**: see
+`docs/calibration/criteria-review-v1.1.md`.
 
 **Merging sources.** A deterministic `contradicted` (for example a secret
 found) cannot be overridden by an assessor. Otherwise an assessor's
@@ -138,6 +197,13 @@ against a different library, for example an organization's own standard.
 | `history [target]` | List recorded runs |
 | `compare <old> <new>` / `compare --target T` | Resolved, regressed, new, persisting, newly evaluated, lost evidence |
 | `report <run>` | Re-render a recorded run |
+| `verify` | Check every stored run's integrity and the artifacts it relied on |
+| `replay <run>` | Re-run a recorded review from its stored artifacts; `--source DIR`, `--allow-exec` |
+| `agreement <d> <target> --assessment A --assessment B` | Compare assessors; `--expected F` scores them against labelled expectations |
+| `lint` | Structural warnings about the criteria: double counting, weak gates, judgment-only share |
+
+`run`, `brief` and `agreement` accept `--exclude GLOB` (repeatable). Exclusions
+are the reviewer's choice and are recorded in the report's scope.
 
 ## Trust boundaries
 
@@ -151,8 +217,19 @@ against a different library, for example an organization's own standard.
 - The secret scan covers the current tree with known patterns. A clean scan is
   `implemented` at medium confidence, not a guarantee. It does not scan history.
 
+## Calibration
+
+`calibration/` holds fixture targets with seeded defects, labelled
+expectations kept apart from them, and recorded pilot experiments.
+`calibration/README.md` is the protocol for comparing assessors (for example
+Claude, an OpenAI model and a human). `docs/calibration/pilot-2026-12.md`
+reports the first pilot. It used two Claude assessors, so it is not the
+cross-family experiment.
+
 ## Not built yet
 
+- Criterion references (one fact owned by one criterion, shown in several
+  disciplines) and `applies_when` conditions. Both are proposed in the criteria review.
 - Adapters for websites, running applications, business data and organizations.
 - An execution provider that calls a model API directly. The brief/assessment
   contract is deliberately the only coupling, so any agent can do this today.
@@ -169,10 +246,15 @@ src/boundry_review/
   library.py   load + validate the library
   targets.py   evidence adapters (repository, document, github)
   checks.py    deterministic checks
-  assessment.py  verify assessor output: provenance, kind, caps
-  engine.py    evaluate, merge, classify, decide
+  assessment.py  verify assessor output: paths, excerpts, provenance, kind, caps
+  engine.py    evaluate, merge, classify (with scope), decide
   brief.py     assessor hand-off
-  store.py     history + comparison
-  render.py    Markdown views of reports and comparisons
+  store.py     history, content-addressed artifacts, integrity, migration, comparison
+  replay.py    reproduce a recorded run
+  agreement.py compare assessors, score against expectations
+  lint.py      structural warnings about the library
+  render.py    Markdown views
 schema/assessment.schema.json  the assessor contract
+calibration/                   fixtures, expectations, pilot data
+docs/calibration/              criteria review, pilot write-ups
 ```

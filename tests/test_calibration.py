@@ -120,3 +120,17 @@ def test_calibrated_library_is_not_provisional(tmp_path, capsys):
     main(["run", "dx", str(repo), "--library", str(lib), "--store", str(tmp_path / "s"), "--format", "json"])
     r = json.loads(capsys.readouterr().out)
     assert r["overall"]["provisional"] is False
+
+
+PILOT = ROOT / "calibration" / "pilots" / "2026-12-claims-gap"
+
+
+def test_pilot_assessments_still_agree(lib, claims_gap):
+    """Regression on the recorded pilot: engine changes must not silently change its result."""
+    assessments = [asmt.load(PILOT / f"assessor-{x}.json") for x in "ab"]
+    a = agreement(lib, lib.select(["production-readiness", "security"]), claims_gap, assessments, load_expectations(EXPECT))
+    assert a["overall"]["class_agreement_all"] >= 0.95
+    for s in a["assessors"].values():
+        assert s["evidence_discarded"] == 0
+        assert s["accuracy"]["missed_material_findings"] == []
+    assert [r["criterion"] for r in a["disagreements"]] == ["SE-06"]

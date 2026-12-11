@@ -4,26 +4,64 @@
   "title": "Boundry Review assessment",
   "description": "Judgment outcomes from any assessor (agent, model, person, tool). The engine verifies evidence against the target and caps statuses; nothing here is trusted as-is.",
   "type": "object",
-  "required": ["schema", "assessor", "outcomes"],
+  "required": [
+    "schema",
+    "assessor",
+    "outcomes"
+  ],
   "properties": {
-    "schema": { "const": "boundry-review/assessment@1" },
+    "schema": {
+      "const": "boundry-review/assessment@1"
+    },
     "assessor": {
       "type": "object",
-      "required": ["id"],
+      "required": [
+        "id"
+      ],
       "properties": {
-        "id": { "type": "string", "minLength": 1, "description": "Who or what produced these judgments." },
-        "kind": { "enum": ["agent", "human", "tool"] },
-        "model": { "type": ["string", "null"], "description": "Model identifier, if any. Recorded for provenance only." }
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who or what produced these judgments."
+        },
+        "kind": {
+          "enum": [
+            "agent",
+            "human",
+            "tool"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Model identifier, if any. Recorded for provenance only."
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Version of the assessor (agent build, prompt version, reviewer's checklist). Recorded for provenance."
+        }
       }
     },
-    "standard_version": { "type": "string" },
+    "standard_version": {
+      "type": "string"
+    },
     "target": {
       "type": "object",
       "properties": {
-        "ref": { "type": "string" },
+        "ref": {
+          "type": "string"
+        },
         "fingerprint": {
-          "type": ["string", "null"],
-          "description": "Commit or sha256 the assessment was made against. A mismatch marks the assessment stale (confidence low)."
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Commit, document sha256 or content digest the assessment was made against. A mismatch marks it stale (confidence low)."
         }
       }
     },
@@ -31,33 +69,107 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["criterion", "status"],
+        "required": [
+          "criterion",
+          "status"
+        ],
         "properties": {
-          "criterion": { "type": "string", "description": "Criterion id, e.g. PR-08." },
-          "status": {
-            "enum": ["verified", "implemented", "partial", "designed", "missing", "contradicted", "unverified", "not_applicable"]
+          "criterion": {
+            "type": "string",
+            "description": "Criterion id, e.g. PR-08."
           },
-          "confidence": { "enum": ["high", "medium", "low"] },
-          "summary": { "type": "string", "description": "One sentence. Required for not_applicable." },
-          "recommendation": { "type": "string" },
+          "status": {
+            "enum": [
+              "verified",
+              "implemented",
+              "partial",
+              "designed",
+              "missing",
+              "contradicted",
+              "unverified",
+              "not_applicable"
+            ]
+          },
+          "confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "description": "Your interpretation, in one sentence. Recorded separately from evidence. Required for not_applicable."
+          },
+          "recommendation": {
+            "type": "string"
+          },
           "evidence": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["kind", "locator"],
+              "required": [
+                "kind",
+                "locator"
+              ],
               "properties": {
-                "kind": { "enum": ["execution", "observation", "external", "source", "test", "config", "ci", "document"] },
+                "kind": {
+                  "enum": [
+                    "execution",
+                    "observation",
+                    "external",
+                    "source",
+                    "test",
+                    "config",
+                    "ci",
+                    "document"
+                  ]
+                },
                 "locator": {
                   "type": "string",
-                  "description": "File kinds: a path in the target, optionally path:line or path:start-end. Other kinds: command, URL or record id."
+                  "description": "File kinds: a path relative to the target root, optionally path:line or path:start-end. Must stay inside the target. Other kinds: command, URL or record id."
                 },
-                "excerpt": { "type": "string", "description": "For file kinds, must appear verbatim (whitespace-insensitive) in the file." },
-                "note": { "type": "string" }
+                "excerpt": {
+                  "type": "string",
+                  "description": "For file kinds: copied verbatim (whitespace-insensitive) from the cited lines (\u00b13). Excerpts under 12 non-space characters only locate, they do not confirm."
+                },
+                "note": {
+                  "type": "string",
+                  "description": "What was observed. Keep conclusions in the outcome summary."
+                }
               }
             }
+          },
+          "gap_reason": {
+            "enum": [
+              "not_examined",
+              "inaccessible",
+              "outside_target_scope",
+              "insufficient_evidence",
+              "verification_required"
+            ],
+            "description": "Why the outcome is unverified."
+          },
+          "scope": {
+            "enum": [
+              "complete",
+              "partial"
+            ],
+            "description": "How much of the relevant system the assessor examined. 'partial' limits confidence to medium."
+          },
+          "limitations": {
+            "type": "string",
+            "description": "What the assessor could not see or access."
           }
         }
       }
+    },
+    "produced_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "When the assessment was produced (ISO 8601)."
     }
   }
 }

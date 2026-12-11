@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "boundry-review"
-version = "0.1.0"
+version = "0.2.0"
 description = "Model-agnostic, evidence-backed review engine: one standard, many audit disciplines, any target."
 readme = "README.md"
 requires-python = ">=3.11"
