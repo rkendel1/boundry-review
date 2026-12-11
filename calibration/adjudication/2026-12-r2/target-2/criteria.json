@@ -1,0 +1,365 @@
+[
+  {
+    "criterion": "AI-20",
+    "discipline": "ai-systems",
+    "title": "Model-dependent behavior has evaluation cases with pass criteria",
+    "question": "Are there evaluation cases for the core model-dependent behavior, each with an explicit pass criterion (expected result, grader or threshold)?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Evaluation cases and their expected results, graders or thresholds.",
+    "procedure": "Find evaluation datasets and graders. Unit tests that mock the model do not evaluate model behavior. Cases without any pass criterion are 'designed' at most: they cannot fail. Some core behaviors covered and others not is 'partial'; name which.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "AI-21",
+    "discipline": "ai-systems",
+    "title": "Evaluations run when the model-dependent configuration changes",
+    "question": "Is the evaluation run automatically, or by an enforced release step, whenever prompts, models or tools change?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "medium",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components"
+    ],
+    "applies_unless": [],
+    "required_evidence": "The trigger: a CI step or enforced release check that runs the evaluation, and what it watches.",
+    "procedure": "Find what runs the evaluation and when. A trigger that runs cases without pass criteria is 'partial'. A checklist item nobody enforces is 'designed'.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "AI-02",
+    "discipline": "ai-systems",
+    "title": "The current system meets its evaluation criteria",
+    "question": "Has the current prompt/model/tool configuration been run against the evaluation suite and met its pass criteria?",
+    "kind": "outcome",
+    "pass_at": "verified",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Evaluation run output for the current configuration (execution), with the pass criteria.",
+    "procedure": "Find or run the latest evaluation for the configuration under review. Record scores against the pass criteria. A suite that exists is not a suite that passes. With no pass criteria (AI-20 not met) this cannot pass as built: 'missing'. With pass criteria but no visible run: 'unverified'.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "AI-03",
+    "discipline": "ai-systems",
+    "title": "Outputs are grounded",
+    "question": "Are factual outputs grounded in retrieved or owned sources, with unsupported content detected, flagged or withheld?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Retrieval/grounding design, citation or verification of outputs against sources, handling of answers with no support.",
+    "procedure": "Find how outputs that state facts are tied to sources. Note where model output is presented as fact without a check. Mark not_applicable with evidence if the AI produces no factual claims (e.g. pure classification into fixed labels).",
+    "also_read_by": []
+  },
+  {
+    "criterion": "AI-04",
+    "discipline": "ai-systems",
+    "title": "Untrusted content cannot change instructions or authority",
+    "question": "Is untrusted content (user input, documents, web pages, tool results, other agents' output) kept from changing the system's instructions, tools or permissions?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components"
+    ],
+    "applies_unless": [],
+    "required_evidence": "How untrusted content enters prompts; separation of instructions from data; what an injected instruction could reach.",
+    "procedure": "Trace each untrusted source into the model context. For each, state what an injected instruction could cause (data exfiltration, tool calls, policy changes). Content concatenated into instructions with tools available is a finding.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "AI-05",
+    "discipline": "ai-systems",
+    "title": "Consequential actions are authorized by the system, not the model",
+    "question": "Is model output treated as a proposal, with the system, not the model, authorizing and executing actions that have side effects?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": true,
+    "gate_status": "established",
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components",
+      "has_agent_tools"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Every path from model output to a side effect, and the authorization step on it.",
+    "procedure": "Enumerate tools and actions the model can trigger. For each, find the authorization step enforced in code between the model's proposal and the side effect (allow-list, policy check, confirmation). An action executed directly from model output is 'missing' or 'partial'. Whether a human is that step is AI-10; whether the agent's overall authority is declared and bounded is AI-14; a documented claim of approval that the code refutes is reported under AI-10 (or PR-11), not here.",
+    "also_read_by": [
+      {
+        "criterion": "SE-07",
+        "discipline": "security",
+        "lens": "Security reads this as: can model output cause a side effect nobody authorized?"
+      }
+    ]
+  },
+  {
+    "criterion": "AI-17",
+    "discipline": "ai-systems",
+    "title": "Delegated results are verified before they are used",
+    "question": "Where work is delegated to sub-agents, other models or external agents, is each returned result validated before the system acts on it?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components",
+      "delegates_work"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Delegation points and the validation applied to each returned result before it is acted on.",
+    "procedure": "Find each delegation point (hand-off, supervisor, sub-agent call, call to another agent's API). For each, find the check on the returned result (schema validation, allow-listed actions, verification against sources) before it is acted on. Results acted on unchecked are 'missing'; some checked, others not, 'partial'. The authority a delegate holds is AI-14. If nothing is delegated, answer not_applicable citing the code paths that show it (model calls that go to no other agent).",
+    "also_read_by": []
+  },
+  {
+    "criterion": "AI-07",
+    "discipline": "ai-systems",
+    "title": "Model usage and spend are bounded",
+    "question": "Are model calls, tokens, tool invocations and spend limited per task and per period, with the limit enforced by the system?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Enforced limits (max steps, token caps, budgets, rate limits) and what happens when one is reached.",
+    "procedure": "Find each loop or fan-out that calls models or tools. For each, find the bound. Unbounded loops and limits stated only in prompts are findings.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "AR-04",
+    "discipline": "architecture",
+    "title": "Models and vendors are replaceable",
+    "question": "Are AI models and third-party providers behind interfaces the system owns, so they can be swapped?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [],
+    "applies_unless": [],
+    "required_evidence": "Where provider SDKs are called and whether those calls are isolated behind an owned interface.",
+    "procedure": "Find every provider SDK import. If they are spread through business logic, it is a finding. Mark not_applicable with evidence if there are no such providers.",
+    "also_read_by": [
+      {
+        "criterion": "AI-08",
+        "discipline": "ai-systems",
+        "lens": "AI assurance reads this as: can the model or provider be changed without rewriting the product, and is the change evaluated (AI-02)?"
+      }
+    ]
+  },
+  {
+    "criterion": "AI-09",
+    "discipline": "ai-systems",
+    "title": "AI decisions are traceable",
+    "question": "Is each consequential AI output recorded with its inputs, prompt and model version, tool calls and the resulting action?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "medium",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Logged or stored provenance for model calls and the actions they led to.",
+    "procedure": "Pick a consequential output. Determine whether its prompt, model version, inputs and resulting actions can be reconstructed.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "AI-10",
+    "discipline": "ai-systems",
+    "title": "Humans can see, confirm and stop consequential AI actions",
+    "question": "Are consequential or irreversible AI actions shown to a human, with the ability to confirm, stop or reverse them?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Confirmation steps, review queues, stop controls and reversal paths for AI actions.",
+    "procedure": "List the consequential things the AI does (sends, pays, deletes, publishes, changes data). For each, find the human checkpoint or reversal path. A documented claim of human approval that the code does not implement is 'contradicted' here, citing both (or under PR-11 when the claim is in the README's opening or feature list). Mark not_applicable with evidence if the AI takes no consequential action.",
+    "also_read_by": [
+      {
+        "criterion": "CX-12",
+        "discipline": "cx",
+        "lens": "Customer experience reads this as: does the customer see and confirm what the AI does on their behalf before it happens?"
+      }
+    ]
+  },
+  {
+    "criterion": "AI-11",
+    "discipline": "ai-systems",
+    "title": "Model failure is handled",
+    "question": "When the model is unavailable, slow, refuses, or returns malformed or low-quality output, does the system behave predictably?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Handling of provider errors, timeouts, refusals and invalid output (schema validation, retries, fallbacks).",
+    "procedure": "For each model call, find what happens on error, timeout, refusal and invalid output. Output used without validation is a finding.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "AI-18",
+    "discipline": "ai-systems",
+    "title": "Data sent to models is restricted in code",
+    "question": "Is it defined which data may be sent to which model provider, and is that enforced where prompts are built (redaction, field allow-lists), including what is logged?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components"
+    ],
+    "applies_unless": [],
+    "required_evidence": "The rule for what may reach each provider and the code that enforces it where prompts and model logs are built.",
+    "procedure": "List the data that reaches model prompts and model logs. Compare with what the data classification allows. Untrusted or sensitive fields concatenated into prompts without a rule or redaction are 'missing'; some fields restricted, others not, 'partial'.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "AI-19",
+    "discipline": "ai-systems",
+    "title": "Provider data retention is configured as required",
+    "question": "Where data sent to model providers must not be retained or used for training, is the provider configured that way?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "medium",
+    "gate": false,
+    "gate_status": null,
+    "scope": "external",
+    "applies_when": [
+      "has_ai_components"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Provider account or contract settings for retention and training use (external), or request options that set them, visible in code.",
+    "procedure": "Find the retention and training-use settings for each provider. They are usually account settings or contract terms outside the repository: report what the target shows; absence from it is a gap, not a finding.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "AI-13",
+    "discipline": "ai-systems",
+    "title": "Behavior is consistent in practice",
+    "question": "Is output quality consistent across repeated runs and representative real inputs, measured rather than assumed?",
+    "kind": "outcome",
+    "pass_at": "verified",
+    "severity": "medium",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Measured variance across repeated runs or production sampling (execution, observation).",
+    "procedure": "Find measurements of repeatability and quality on real inputs. A single demo is not consistency.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "AI-14",
+    "discipline": "ai-systems",
+    "title": "Agent authority is declared and enforced",
+    "question": "Is what each agent may do (tools, data, targets, spend, duration) declared in configuration that the system enforces, not only stated in its prompt?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components",
+      "has_agent_tools"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Agent permission/configuration definitions and the code that enforces them.",
+    "procedure": "For each agent, list its tools, data access and limits. Find where each limit is enforced. A limit that exists only in a prompt is not enforced.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "AI-15",
+    "discipline": "ai-systems",
+    "title": "Autonomous execution is contained",
+    "question": "Can a running agent be stopped, and is its blast radius limited (sandboxing, scoped credentials, rate limits, no self-escalation of authority)?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": true,
+    "gate_status": "established",
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components",
+      "has_agent_tools"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Stop/kill controls, sandbox or isolation, credential scope, and whether an agent can grant itself tools or permissions.",
+    "procedure": "Determine how a misbehaving agent is stopped and what the worst action within its current authority is. An agent able to widen its own authority is a finding.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "AI-16",
+    "discipline": "ai-systems",
+    "title": "The autonomy envelope has been tested as a whole",
+    "question": "Has it been demonstrated that an agent attempting to exceed its bounds (an unauthorized tool, excess spend, a target outside scope, self-escalation) is stopped?",
+    "kind": "outcome",
+    "pass_at": "verified",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components",
+      "has_agent_tools"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Tests or exercises in which an agent tries to exceed each bound, and the observed result (execution, observation).",
+    "procedure": "Find adversarial tests of the agent's bounds. Capability, authority, execution, resource consumption and containment must be exercised together: separate unit tests of each do not show the combination holds.",
+    "also_read_by": []
+  }
+]

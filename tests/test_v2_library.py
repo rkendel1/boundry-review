@@ -35,8 +35,8 @@ def run(lib, target, names, *assessments, context=None):
 
 def test_both_versions_ship_and_default_is_latest():
     versions = [v for n, v, _ in available_libraries() if n == "durable-representation"]
-    assert versions == ["1.1.0", "2.0.0", "2.1.0"]
-    assert load_library().standard.version == "2.1.0"
+    assert versions == ["1.1.0", "2.0.0", "2.1.0", "2.2.0"]
+    assert load_library().standard.version == "2.2.0"
     assert load_library(library_path(V2)).standard.version == "2.0.0"
     assert load_library(library_path(V11)).standard.version == "1.1.0"
     with pytest.raises(LibraryError):

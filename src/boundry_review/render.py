@@ -74,6 +74,13 @@ def report_md(r: dict) -> str:
         L.append(f"- Environment: Python {e.get('python')} · {e.get('platform')} · {e.get('git')}")
     if r.get("previous_run"):
         L.append(f"- Previous run: `{r['previous_run']}`")
+    dx = r.get("defects")
+    if dx is not None:
+        L.append(f"- Findings: {dx['criteria_with_findings']} criteria have findings, from **{dx['count']} distinct "
+                 f"defect(s)** ({dx['declared']} declared by an assessor and verified, {dx['undeclared']} counted "
+                 f"one per finding because no grouping was declared or accepted). Grouping: {dx['grouping']}."
+                 + (f" {len(dx['partly_attributed'])} finding(s) are only partly attributed to declared defects, so the "
+                    f"count may be low by up to {len(dx['partly_attributed'])}." if dx.get("partly_attributed") else ""))
     sc = t.get("scope")
     if sc:
         L += ["", "## Scope examined", "",
@@ -102,6 +109,9 @@ def report_md(r: dict) -> str:
                  f"| {c.get('low', 0)} | {d['totals']['gap']} |")
     L += ["", "Coverage = share of criteria with evidence-backed outcomes. Satisfaction = share of evaluated criteria that pass. "
           "Neither is a readiness score; the decision comes from gates and severities.", ""]
+    if r.get("defects") is not None:
+        L[-1:-1] = ["Crit/High/Med/Low count criteria with findings, not defects: one defect can fail several criteria, "
+                    "in one discipline or several. Distinct defects are counted below."]
     for d in r["disciplines"]:
         L.append(f"### {d['title']} — {d['question']}")
         if not d["evaluable"]:
@@ -117,6 +127,8 @@ def report_md(r: dict) -> str:
         L.append("")
 
     by_id = {o["id"]: o for o in r["outcomes"]}
+    if dx is not None:
+        L += _defects_md(dx)
     L += ["## Material findings", ""]
     if not r["findings"]:
         L += ["None with evidence. (Gaps below are not passes.)", ""]
@@ -131,6 +143,11 @@ def report_md(r: dict) -> str:
               f"- Interpretation ({interp['by']}): {interp['text'] or '(none given)'}"]
         if o.get("owner"):
             L.append(f"- Lens on {o['owner']} ({o['owner_discipline']}), evaluated once there: {o['lens']}")
+        for role in o.get("defect_roles") or []:
+            L.append(f"- Defect {role['defect']}: " + (
+                "primary (this criterion owns it)" if role["role"] == "primary" else
+                f"related impact of {role['defect']}, counted once under {role['counted_under']}"
+                if role["role"] == "related" else "seen through this lens; counted once under its owner"))
         if o.get("kind") == "outcome":
             L.append("- Outcome criterion: asks whether the capability achieves its effect, not whether it exists")
         for so in o.get("severity_opinions") or []:
@@ -187,7 +204,7 @@ def report_md(r: dict) -> str:
             L.append(f"- `{k}` = **{val}** ({v['strength'] or 'unsettled'}) — {v['basis']}"
                      + (f" **Conflict:** {v['conflict']}" if v.get("conflict") else ""))
         L.append("")
-    if r.get("distinct_findings") is not None:
+    if r.get("distinct_findings") is not None and dx is None:
         L += ["## Distinct findings", "",
               f"{len(r['distinct_findings'])} distinct finding(s) behind {len(r['findings'])} discipline finding(s); "
               "a finding seen through several disciplines' lenses is one finding.", ""]
@@ -338,3 +355,57 @@ def agreement_md(a: dict) -> str:
         L += [f"- {n}: {', '.join(v)}" for n, v in uniq.items()]
         L.append("")
     return "\n".join(L)
+
+
+def _defects_md(dx: dict) -> list[str]:
+    """Distinct defects (library 2.2+). A defect is counted once, however many criteria it fails."""
+    sev = lambda s: s.upper()
+    L = ["## Distinct defects", "",
+         "A finding is one criterion's view; a defect is the underlying fact. Each defect below is counted once. "
+         "Every criterion it affects is still listed under Material findings, and none of this changes a status "
+         "or the decision. A declared defect was verified against the evidence its assessor cited; that shows the "
+         "grouping is grounded, not that it is right.", ""]
+    if not dx["items"]:
+        L += ["None.", ""]
+    for d in dx["items"]:
+        gate = " · GATE" if d["gate"] else ""
+        L += [f"### {d['id']} [{sev(d['severity'])}{gate}] {d['statement']}", ""]
+        p = d["primary"]
+        L.append(f"- Primary: {p['outcome']} ({p['severity']})"
+                 + (f", evidence {', '.join(p['evidence'])}" if p.get("evidence") else ""))
+        for m in d["related"]:
+            L.append(f"- Related impact: {m['outcome']} ({m['severity']}) — {m['consequence']}")
+        for lo in d["lenses"]:
+            L.append(f"- Lens: {lo}")
+        L.append(f"- Origin: {'declared by ' + d['declared_by'] if d['origin'] == 'declared' else 'undeclared'}"
+                 + (f"; {d['note']}" if d.get("note") else ""))
+        if d.get("recommendation"):
+            L.append(f"- Action: {d['recommendation']}")
+        L.append("")
+    if dx.get("shared_evidence"):
+        L += ["### Evidence shared by separate defects", "",
+              "Cited by findings counted as separate defects. Listed for review, never merged: two defects in one "
+              "file are two defects.", ""]
+        L += [f"- `{s['evidence']}`: " + "; ".join(f"{f} ({', '.join(d)})" for f, d in s["attributed_to"].items())
+              for s in dx["shared_evidence"]]
+        L.append("")
+    if dx.get("partly_attributed"):
+        L += ["### Findings only partly attributed", "",
+              "Each is in a declared defect and is not counted again, but part of it is not explained by any accepted "
+              "declaration. It may hold a defect nobody declared.", ""]
+        L += [f"- {x['outcome']}: " + "; ".join(
+            ([f"evidence not attributed: {', '.join(x['unattributed_evidence'])}"] if x["unattributed_evidence"] else [])
+            + (["a declaration on it was refused"] if x["refused_declaration"] else [])) for x in dx["partly_attributed"]]
+        L.append("")
+    if dx.get("refused"):
+        L += ["### Defect declarations refused", ""]
+        L += [f"- {x['assessor']} on {x['criterion']}" + (f" ({x['defect']})" if x.get("defect") else "")
+              + f": {x['reason']}" for x in dx["refused"]]
+        L.append("")
+    if dx.get("per_assessor"):
+        L += ["### Groupings by assessor (disputed)", ""]
+        for a, ds in dx["per_assessor"].items():
+            L += [f"- {a}: " + ("; ".join(f"{d['id']} = {d['primary']}" + (f" + {', '.join(d['related'])}"
+                                                                        if d["related"] else "") for d in ds) or "none")]
+        L.append("")
+    return L

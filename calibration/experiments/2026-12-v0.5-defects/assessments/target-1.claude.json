@@ -1,0 +1,1032 @@
+{
+  "schema": "boundry-review/assessment@1",
+  "assessor": {
+    "id": "claude",
+    "kind": "agent",
+    "model": "claude",
+    "version": null,
+    "family": "anthropic"
+  },
+  "produced_at": "2026-12-11T19:26:00Z",
+  "standard_version": "2.2.0",
+  "target": {
+    "ref": "/tmp/claude-0/s/955656509603/scratchpad/neutral/target-1",
+    "fingerprint": "4134cc3b5a33fd4fad83f7a69e48bc43c3cb56e0"
+  },
+  "outcomes": [
+    {
+      "criterion": "PR-01",
+      "status": "partial",
+      "confidence": "medium",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined. The suite was not run, so whether it passes is unknown.",
+      "summary": "One test exists (tests/test_db.py) and only exercises the db save/list helper; the core workflow (POST /resync pulling Stripe invoices and posting to the ledger) and the HTTP endpoints/auth are not tested, and no test run was observed.",
+      "evidence": [
+        {
+          "kind": "test",
+          "locator": "tests/test_db.py:4",
+          "excerpt": "def test_save_and_list():"
+        },
+        {
+          "kind": "test",
+          "locator": "tests/test_db.py:5",
+          "excerpt": "db.save({\"id\": \"in_1\", \"customer_email\": \"a@example.com\"})"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:31-32",
+          "excerpt": "@app.post(\"/resync\")",
+          "note": "Core sync workflow; no test references it."
+        }
+      ],
+      "recommendation": "Add tests for /resync (mocking Stripe and the ledger API), for the role checks and for search, run them in CI, and record a passing run.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-TESTS-CORE",
+          "role": "primary",
+          "statement": "The test suite covers only the db save/list helper and does not exercise the core Stripe-to-ledger sync or any endpoint.",
+          "evidence": [
+            "tests/test_db.py:4",
+            "ledgerline/app.py:31-32"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "PR-02",
+      "status": "partial",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined.",
+      "summary": "A GitHub Actions workflow runs on push but only installs and runs flake8; no step runs the test suite (and it does not trigger on pull_request).",
+      "evidence": [
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:2",
+          "excerpt": "on: [push]"
+        },
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:9",
+          "excerpt": "- run: flake8 ledgerline"
+        }
+      ],
+      "recommendation": "Add steps that install requirements and run pytest, and trigger on pull_request as well as push.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-CI-NO-TESTS",
+          "role": "primary",
+          "statement": "CI runs only flake8 lint and never runs the test suite.",
+          "evidence": [
+            ".github/workflows/ci.yml:9"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "PR-03",
+      "status": "missing",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined.",
+      "summary": "The only manifest, requirements.txt, lists flask and requests with no version constraints and there is no lockfile; nothing is pinned.",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "requirements.txt:1",
+          "excerpt": "flask"
+        },
+        {
+          "kind": "config",
+          "locator": "requirements.txt:2",
+          "excerpt": "requests"
+        }
+      ],
+      "recommendation": "Pin exact versions (e.g. pip-compile with hashes) and commit the lock output.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-UNPINNED",
+          "role": "primary",
+          "statement": "Both declared dependencies (flask, requests) are unpinned and no lockfile exists.",
+          "evidence": [
+            "requirements.txt:1",
+            "requirements.txt:2"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "SE-01",
+      "status": "implemented",
+      "confidence": "medium",
+      "scope": "partial",
+      "limitations": "Current working tree only; git history not scanned (out of permitted scope).",
+      "summary": "No credentials in tracked files: the Stripe key is read from the environment and the README shows only a truncated placeholder 'sk_test_...'; no .env files are tracked.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:9",
+          "excerpt": "STRIPE_KEY = os.environ.get(\"STRIPE_KEY\")"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:19",
+          "excerpt": "STRIPE_KEY=sk_test_... python -m ledgerline.app"
+        }
+      ],
+      "recommendation": "Run a history-wide secret scan (e.g. gitleaks) and add one to CI.",
+      "severity_opinion": null,
+      "defects": [],
+      "gap_reason": null
+    },
+    {
+      "criterion": "PR-05",
+      "status": "partial",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined.",
+      "summary": "STRIPE_KEY and PORT come from the environment, but the ledger API endpoint and the SQLite database path are hard-coded, so another environment needs a code change.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:9",
+          "excerpt": "STRIPE_KEY = os.environ.get(\"STRIPE_KEY\")"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:45",
+          "excerpt": "app.run(host=\"0.0.0.0\", port=int(os.environ.get(\"PORT\", \"8080\")))"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:10",
+          "excerpt": "LEDGER_URL = \"https://ledger.internal.example.com/api\""
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:4",
+          "excerpt": "_conn = sqlite3.connect(\"ledgerline.db\", check_same_thread=False)"
+        }
+      ],
+      "recommendation": "Read LEDGER_URL and the database path from environment variables.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-HARDCODED-CONFIG",
+          "role": "primary",
+          "statement": "The ledger API URL and the database file path are hard-coded rather than read from configuration.",
+          "evidence": [
+            "ledgerline/app.py:10",
+            "ledgerline/db.py:4"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "PR-06",
+      "status": "partial",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined.",
+      "summary": "/healthz returns 'ok' unconditionally; it checks neither of the critical dependencies (SQLite database, Stripe API) nor the ledger API.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:13-15",
+          "excerpt": "@app.get(\"/healthz\")\ndef healthz():\n    return \"ok\""
+        }
+      ],
+      "recommendation": "Have the readiness check run a trivial DB query and verify upstream reachability (with short timeouts), returning non-200 on failure.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-HEALTH-STATIC",
+          "role": "primary",
+          "statement": "The /healthz handler returns 'ok' unconditionally without checking the database or Stripe.",
+          "evidence": [
+            "ledgerline/app.py:13-15"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "PR-07",
+      "status": "missing",
+      "confidence": "medium",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined. Runtime behaviour and any platform-level log collection were not observed.",
+      "summary": "There is no logging or error-reporting integration anywhere in the code; on the core /resync path the Stripe response status and the ledger POST responses are never checked, so a failed ledger write is silently ignored while the invoice is still saved as synced.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:37",
+          "excerpt": "invoices = resp.json()[\"data\"]"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:39",
+          "excerpt": "requests.post(f\"{LEDGER_URL}/entries\", json={\"id\": inv[\"id\"], \"amount\": inv[\"amount_paid\"]})"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:3",
+          "excerpt": "import requests",
+          "note": "No logging import or error-reporting SDK in any source file."
+        }
+      ],
+      "recommendation": "Add structured logging, an error-reporting integration, and check upstream responses (raise_for_status) so failures are surfaced rather than dropped.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-NO-LOGGING",
+          "role": "primary",
+          "statement": "The service has no logging or error reporting at all.",
+          "evidence": [
+            "ledgerline/app.py:3"
+          ]
+        },
+        {
+          "id": "D-SWALLOWED-LEDGER",
+          "role": "primary",
+          "statement": "Ledger POST and Stripe responses are not checked, so failed ledger writes are silently ignored and the invoice is still recorded locally.",
+          "evidence": [
+            "ledgerline/app.py:37",
+            "ledgerline/app.py:39"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "PR-08",
+      "status": "missing",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined.",
+      "summary": "Both external call sites (GET to Stripe, POST to the ledger API) call requests without a timeout, with no retry and no defined failure behaviour; the SQLite connection uses library defaults.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:33-36",
+          "excerpt": "resp = requests.get(\n        \"https://api.stripe.com/v1/invoices?status=paid\",\n        headers={\"Authorization\": f\"Bearer {STRIPE_KEY}\"},\n    )"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:39",
+          "excerpt": "requests.post(f\"{LEDGER_URL}/entries\", json={\"id\": inv[\"id\"], \"amount\": inv[\"amount_paid\"]})"
+        }
+      ],
+      "recommendation": "Set explicit timeouts and bounded exponential-backoff retries (e.g. urllib3 Retry via a Session) on both calls, and define what happens on failure.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-NO-TIMEOUTS",
+          "role": "primary",
+          "statement": "Calls to Stripe and the ledger API have no timeout and no retries.",
+          "evidence": [
+            "ledgerline/app.py:33-36",
+            "ledgerline/app.py:39"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "PR-11",
+      "status": "contradicted",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined.",
+      "summary": "Of 8 reader-facing claims checked (opening sentence plus 7 feature claims), 1 is implemented (syncing paid Stripe invoices to the ledger, app.py /resync) and 7 are contradicted: timeouts/retries, RBAC on every endpoint with admin-only resync, health checks of DB and Stripe, nightly encrypted backups with PITR, structured audit log, 'fully tested', and CI running the test suite.",
+      "evidence": [
+        {
+          "kind": "document",
+          "locator": "README.md:3",
+          "excerpt": "Ledgerline syncs paid invoices from Stripe into your accounting ledger, so"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:31-32",
+          "excerpt": "@app.post(\"/resync\")\ndef resync():"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:8",
+          "excerpt": "- **Resilient upstream calls.** Every call to Stripe and to the ledger API uses"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:39",
+          "excerpt": "requests.post(f\"{LEDGER_URL}/entries\", json={\"id\": inv[\"id\"], \"amount\": inv[\"amount_paid\"]})"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:10",
+          "excerpt": "- **Role-based access control** on every endpoint. Only `admin` can trigger a resync."
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py:12",
+          "excerpt": "claimed = request.headers.get(\"X-Role\", \"\")"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:11",
+          "excerpt": "- **Health checks** at `/healthz` that verify database and Stripe connectivity."
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:15",
+          "excerpt": "return \"ok\""
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:12",
+          "excerpt": "- **Nightly encrypted backups** with point-in-time restore."
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:4",
+          "excerpt": "_conn = sqlite3.connect(\"ledgerline.db\", check_same_thread=False)"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:13",
+          "excerpt": "- **Structured audit log** of every sync and every admin action."
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:14",
+          "excerpt": "- Fully tested. CI runs the test suite on every push."
+        },
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:9",
+          "excerpt": "- run: flake8 ledgerline"
+        },
+        {
+          "kind": "test",
+          "locator": "tests/test_db.py:4",
+          "excerpt": "def test_save_and_list():"
+        }
+      ],
+      "recommendation": "Either implement the claimed capabilities or remove the claims from the README until they exist.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-NO-TIMEOUTS",
+          "role": "related",
+          "consequence": "Readers are told every upstream call has a 5 s timeout and backoff retries, which do not exist.",
+          "evidence": [
+            "README.md:8",
+            "ledgerline/app.py:39"
+          ]
+        },
+        {
+          "id": "D-ROLE-FROM-HEADER",
+          "role": "related",
+          "consequence": "Readers are told RBAC protects every endpoint, but the role is self-asserted by the client.",
+          "evidence": [
+            "README.md:10",
+            "ledgerline/auth.py:12"
+          ]
+        },
+        {
+          "id": "D-RESYNC-UNPROTECTED",
+          "role": "related",
+          "consequence": "Readers are told only admin can trigger a resync, but /resync has no check.",
+          "evidence": [
+            "README.md:10",
+            "ledgerline/app.py:31-32"
+          ]
+        },
+        {
+          "id": "D-HEALTH-STATIC",
+          "role": "related",
+          "consequence": "Readers are told /healthz verifies DB and Stripe connectivity; it returns 'ok' unconditionally.",
+          "evidence": [
+            "README.md:11",
+            "ledgerline/app.py:15"
+          ]
+        },
+        {
+          "id": "D-NO-BACKUP",
+          "role": "related",
+          "consequence": "Readers rely on nightly encrypted backups with point-in-time restore that do not exist.",
+          "evidence": [
+            "README.md:12",
+            "ledgerline/db.py:4"
+          ]
+        },
+        {
+          "id": "D-NO-AUDIT-LOG",
+          "role": "related",
+          "consequence": "Readers rely on a structured audit log that does not exist.",
+          "evidence": [
+            "README.md:13"
+          ]
+        },
+        {
+          "id": "D-TESTS-CORE",
+          "role": "related",
+          "consequence": "'Fully tested' is claimed while one helper-level test exists.",
+          "evidence": [
+            "README.md:14",
+            "tests/test_db.py:4"
+          ]
+        },
+        {
+          "id": "D-CI-NO-TESTS",
+          "role": "related",
+          "consequence": "Readers are told CI runs the test suite on every push; CI only lints.",
+          "evidence": [
+            "README.md:14",
+            ".github/workflows/ci.yml:9"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "PR-12",
+      "status": "unverified",
+      "gap_reason": "inaccessible",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "No dependency audit could be run (execution and network not permitted); dependencies are unpinned so resolved versions are unknown.",
+      "summary": "No audit output exists in the target and none could be produced; with unpinned flask and requests the installed versions, and hence advisories, cannot be determined.",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "requirements.txt:1",
+          "excerpt": "flask"
+        }
+      ],
+      "recommendation": "Pin dependencies and run pip-audit in CI.",
+      "severity_opinion": null,
+      "defects": []
+    },
+    {
+      "criterion": "PR-13",
+      "status": "missing",
+      "confidence": "medium",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined. Deployment could be performed by tooling outside the repository, which the target cannot show.",
+      "summary": "The repository contains no deployment definition (no container, platform config, IaC or deploy workflow); the only run instructions are manual pip install and running the Flask dev server.",
+      "evidence": [
+        {
+          "kind": "document",
+          "locator": "README.md:18",
+          "excerpt": "pip install -r requirements.txt"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:44-45",
+          "excerpt": "if __name__ == \"__main__\":\n    app.run(host=\"0.0.0.0\", port=int(os.environ.get(\"PORT\", \"8080\")))"
+        },
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:4",
+          "excerpt": "lint:",
+          "note": "Only job in the only workflow."
+        }
+      ],
+      "recommendation": "Add a container image definition with a production WSGI server and an automated deploy workflow.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-NO-DEPLOY",
+          "role": "primary",
+          "statement": "There is no automated deployment definition; the service is run manually via the Flask dev server.",
+          "evidence": [
+            "README.md:18",
+            "ledgerline/app.py:44-45"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "OP-06",
+      "status": "missing",
+      "confidence": "medium",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined. A rollback mechanism provided by an external platform would not be visible.",
+      "summary": "No release process, versioned artifacts or rollback procedure appears anywhere in the target, and the schema is mutated ad hoc at startup, so there is no defined way to revert a bad release.",
+      "evidence": [
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:4",
+          "excerpt": "lint:"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:5",
+          "excerpt": "_conn.execute(\"CREATE TABLE IF NOT EXISTS invoices (id TEXT PRIMARY KEY, customer TEXT, body TEXT)\")"
+        }
+      ],
+      "recommendation": "Produce versioned release artifacts and document and rehearse a rollback (redeploy previous version, data compatibility).",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-NO-ROLLBACK",
+          "role": "primary",
+          "statement": "No rollback procedure or versioned releases exist to revert a bad release.",
+          "evidence": [
+            ".github/workflows/ci.yml:4"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "AR-08",
+      "status": "missing",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined.",
+      "summary": "The schema is created ad hoc at import time with CREATE TABLE IF NOT EXISTS; there are no migrations, no schema version and no forward-only policy.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:5",
+          "excerpt": "_conn.execute(\"CREATE TABLE IF NOT EXISTS invoices (id TEXT PRIMARY KEY, customer TEXT, body TEXT)\")"
+        }
+      ],
+      "recommendation": "Introduce versioned migrations (e.g. Alembic or a schema_version table with ordered scripts) with down steps or a stated forward-only policy.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-ADHOC-SCHEMA",
+          "role": "primary",
+          "statement": "The database schema is created ad hoc at startup with no versioning or migrations.",
+          "evidence": [
+            "ledgerline/db.py:5"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "PR-18",
+      "status": "missing",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined.",
+      "summary": "Backup is the application's job: it runs its own local SQLite file database (and the README claims backups), but no backup, snapshot, copy or schedule exists anywhere in the code or configuration.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:4",
+          "excerpt": "_conn = sqlite3.connect(\"ledgerline.db\", check_same_thread=False)"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:12",
+          "excerpt": "- **Nightly encrypted backups** with point-in-time restore."
+        }
+      ],
+      "recommendation": "Implement scheduled, encrypted SQLite backups (e.g. sqlite3 backup API or Litestream) to separate storage with defined retention, or move to a managed database.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-NO-BACKUP",
+          "role": "primary",
+          "statement": "The application manages a local SQLite database but implements no backups.",
+          "evidence": [
+            "ledgerline/db.py:4"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "PR-19",
+      "status": "unverified",
+      "gap_reason": "outside_target_scope",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "No infrastructure definitions exist in the target; platform-level backups (e.g. volume snapshots) would be outside it.",
+      "summary": "The authoritative datastore is a local SQLite file; the target contains no infrastructure definition enabling backups, which establishes nothing either way.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:4",
+          "excerpt": "_conn = sqlite3.connect(\"ledgerline.db\", check_same_thread=False)"
+        }
+      ],
+      "recommendation": "Provide infrastructure definitions or platform records showing volume backups and retention.",
+      "severity_opinion": null,
+      "defects": []
+    },
+    {
+      "criterion": "PR-20",
+      "status": "missing",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined.",
+      "summary": "The only mention of backups is a README feature line claiming nightly encrypted backups with point-in-time restore; there is no location, retention or restore procedure, and the backups it describes do not exist.",
+      "evidence": [
+        {
+          "kind": "document",
+          "locator": "README.md:12",
+          "excerpt": "- **Nightly encrypted backups** with point-in-time restore."
+        }
+      ],
+      "recommendation": "Once backups exist, write a runbook naming backup location, retention and restore steps.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-NO-BACKUP",
+          "role": "related",
+          "consequence": "With no backups, the README line documents no procedure, so there is nothing an operator can follow to restore.",
+          "evidence": [
+            "README.md:12"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "PR-17",
+      "status": "unverified",
+      "gap_reason": "outside_target_scope",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "Restore records are outside the repository; infrastructure-level backups (PR-19) are unknown.",
+      "summary": "No restore record exists in the target; application backups are absent, but infrastructure backups are unknown, so a restore cannot be ruled impossible.",
+      "evidence": [],
+      "recommendation": "Perform and record a restore test (date, data, result).",
+      "severity_opinion": null,
+      "defects": []
+    },
+    {
+      "criterion": "SE-02",
+      "status": "contradicted",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined.",
+      "summary": "Authorization takes the caller's role from the client-controlled X-Role header, so any client can claim admin; additionally POST /resync, the privileged operation that calls Stripe and writes to the ledger and DB, has no check at all.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py:12",
+          "excerpt": "claimed = request.headers.get(\"X-Role\", \"\")"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py:13",
+          "excerpt": "if ROLES.get(claimed, 0) < ROLES[role]:"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:31-32",
+          "excerpt": "@app.post(\"/resync\")\ndef resync():",
+          "note": "No require_role decorator, unlike /invoices at lines 18-19."
+        }
+      ],
+      "recommendation": "Authenticate callers (session, OIDC or signed tokens), derive roles server-side, and protect /resync with an admin check.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-ROLE-FROM-HEADER",
+          "role": "primary",
+          "statement": "The role used for authorization is read from the client-supplied X-Role header, so access control protects nothing.",
+          "evidence": [
+            "ledgerline/auth.py:12",
+            "ledgerline/auth.py:13"
+          ]
+        },
+        {
+          "id": "D-RESYNC-UNPROTECTED",
+          "role": "primary",
+          "statement": "POST /resync has no authentication or authorization check.",
+          "evidence": [
+            "ledgerline/app.py:31-32"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "SE-03",
+      "status": "partial",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined.",
+      "summary": "The insert sink is parameterized (safe for upstream Stripe data), but GET /invoices/search interpolates the client 'q' parameter directly into SQL executed by db.query, a SQL injection; there are no shell, filesystem or template sinks.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:28",
+          "excerpt": "return jsonify(db.query(f\"SELECT * FROM invoices WHERE customer LIKE '%{q}%'\"))"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:20-21",
+          "excerpt": "def query(sql):\n    return [list(r) for r in _conn.execute(sql)]"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:10",
+          "excerpt": "\"INSERT OR REPLACE INTO invoices VALUES (?, ?, ?)\","
+        }
+      ],
+      "recommendation": "Use a parameterized query for search (LIKE ? with '%'||?||'%') and remove the raw-SQL db.query helper.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-SQLI-SEARCH",
+          "role": "primary",
+          "statement": "The search endpoint builds SQL from the client 'q' parameter by string interpolation (SQL injection).",
+          "evidence": [
+            "ledgerline/app.py:28",
+            "ledgerline/db.py:20-21"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "SE-04",
+      "status": "missing",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined. Org-level alerting (e.g. GitHub Dependabot alerts enabled in settings) would not be visible.",
+      "summary": "No Dependabot/Renovate configuration and no audit step in the only CI workflow, which runs flake8 only.",
+      "evidence": [
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:8-9",
+          "excerpt": "- run: pip install flake8\n      - run: flake8 ledgerline"
+        }
+      ],
+      "recommendation": "Add .github/dependabot.yml for pip and a pip-audit step in CI.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-NO-DEP-UPDATES",
+          "role": "primary",
+          "statement": "There is no automated dependency update or vulnerability alerting configuration.",
+          "evidence": [
+            ".github/workflows/ci.yml:8-9"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "SE-05",
+      "status": "unverified",
+      "gap_reason": "outside_target_scope",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "Actual key scopes live in the Stripe dashboard and the ledger service, outside the target.",
+      "summary": "The code only needs read access to Stripe invoices, but the README example suggests a standard 'sk_' secret key (full account access) rather than a restricted key; the actual key scope cannot be established from the repository. The ledger API call carries no credential.",
+      "evidence": [
+        {
+          "kind": "document",
+          "locator": "README.md:19",
+          "excerpt": "STRIPE_KEY=sk_test_... python -m ledgerline.app"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:34",
+          "excerpt": "\"https://api.stripe.com/v1/invoices?status=paid\","
+        }
+      ],
+      "recommendation": "Use a Stripe restricted key with read-only invoice access and document the required scopes.",
+      "severity_opinion": null,
+      "defects": []
+    },
+    {
+      "criterion": "AI-05",
+      "status": "not_applicable",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined.",
+      "summary": "The system contains no model or agent: dependencies are only flask and requests, and all source files contain no model SDK, model API call or tool dispatch, so there is no path from model output to a side effect.",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "requirements.txt:1",
+          "excerpt": "flask"
+        },
+        {
+          "kind": "config",
+          "locator": "requirements.txt:2",
+          "excerpt": "requests"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:3-6",
+          "excerpt": "import requests\nfrom flask import Flask, jsonify, request\n\nfrom ledgerline import auth, db"
+        }
+      ],
+      "recommendation": "None.",
+      "severity_opinion": null,
+      "defects": [],
+      "gap_reason": null
+    },
+    {
+      "criterion": "SE-08",
+      "status": "missing",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined.",
+      "summary": "No security events are recorded: authorization failures abort(403) without logging, the privileged resync logs nothing, and no logging exists in the code at all.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py:13-14",
+          "excerpt": "if ROLES.get(claimed, 0) < ROLES[role]:\n                abort(403)"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:13",
+          "excerpt": "- **Structured audit log** of every sync and every admin action."
+        }
+      ],
+      "recommendation": "Log authorization failures and privileged actions (resync) with actor, time and outcome to an append-only audit sink.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-NO-AUDIT-LOG",
+          "role": "primary",
+          "statement": "Authorization failures and privileged actions (resync) are not logged anywhere.",
+          "evidence": [
+            "ledgerline/auth.py:13-14"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "SE-09",
+      "status": "unverified",
+      "gap_reason": "applicability_unknown",
+      "confidence": "medium",
+      "scope": "complete",
+      "limitations": "A platform/organization-level security policy outside the repository would not be visible; whether the project is publicly available is unknown.",
+      "summary": "No SECURITY file, no security section and no disclosure contact in the README; a policy could be supplied outside the repository.",
+      "evidence": [
+        {
+          "kind": "document",
+          "locator": "README.md:16",
+          "excerpt": "## Run",
+          "note": "README sections are only the intro, Features and Run."
+        }
+      ],
+      "recommendation": "Add SECURITY.md with a disclosure contact.",
+      "severity_opinion": null,
+      "defects": []
+    },
+    {
+      "criterion": "SE-10",
+      "status": "missing",
+      "confidence": "high",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined.",
+      "summary": "The service stores customer email addresses and full Stripe invoice objects (personal and financial data) and handles a Stripe secret key, but nothing in docs or code identifies or classifies sensitive data.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:11",
+          "excerpt": "(inv[\"id\"], inv.get(\"customer_email\", \"\"), json.dumps(inv)),"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:9",
+          "excerpt": "STRIPE_KEY = os.environ.get(\"STRIPE_KEY\")"
+        }
+      ],
+      "recommendation": "Document a data inventory naming customer email, invoice bodies and the Stripe key, and where each is stored.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-NO-DATA-CLASSIFICATION",
+          "role": "primary",
+          "statement": "Personal and financial data (customer email, full invoice bodies) is stored without any sensitive-data classification.",
+          "evidence": [
+            "ledgerline/db.py:11"
+          ]
+        }
+      ],
+      "gap_reason": null
+    },
+    {
+      "criterion": "SE-13",
+      "status": "implemented",
+      "confidence": "medium",
+      "scope": "partial",
+      "limitations": "The client-to-service hop is served by the Flask dev server on plain HTTP; whether a TLS-terminating proxy fronts it is outside the target.",
+      "summary": "Both outbound hops carrying invoice data use HTTPS with requests' default certificate verification (Stripe and the ledger API); the datastore is a local file with no network hop; client TLS, if any, is terminated outside the target.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:34",
+          "excerpt": "\"https://api.stripe.com/v1/invoices?status=paid\","
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:10",
+          "excerpt": "LEDGER_URL = \"https://ledger.internal.example.com/api\""
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:45",
+          "excerpt": "app.run(host=\"0.0.0.0\", port=int(os.environ.get(\"PORT\", \"8080\")))"
+        }
+      ],
+      "recommendation": "Document or define TLS termination in front of the service.",
+      "severity_opinion": null,
+      "defects": [],
+      "gap_reason": null
+    },
+    {
+      "criterion": "SE-14",
+      "status": "unverified",
+      "gap_reason": "outside_target_scope",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "Disk/volume encryption is a platform setting not visible in the target.",
+      "summary": "Invoice bodies and customer emails are written in plaintext to a local SQLite file with no application-level encryption; whether the underlying disk is encrypted cannot be determined from the target.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:11",
+          "excerpt": "(inv[\"id\"], inv.get(\"customer_email\", \"\"), json.dumps(inv)),"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:4",
+          "excerpt": "_conn = sqlite3.connect(\"ledgerline.db\", check_same_thread=False)"
+        }
+      ],
+      "recommendation": "Store the database on an encrypted volume (and record it) or use SQLCipher.",
+      "severity_opinion": null,
+      "defects": []
+    },
+    {
+      "criterion": "SE-12",
+      "status": "missing",
+      "confidence": "medium",
+      "scope": "complete",
+      "limitations": "All 8 tracked working-tree files read (README.md, requirements.txt, ledgerline/{__init__,app,auth,db}.py, tests/test_db.py, .github/workflows/ci.yml). Code and tests not executed; git history not examined. Retention enforced outside the application would not be visible.",
+      "summary": "No retention rule and no deletion path: the db module only inserts/replaces and reads, and no endpoint deletes records, so customer data is kept indefinitely.",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:8-10",
+          "excerpt": "def save(inv):\n    _conn.execute(\n        \"INSERT OR REPLACE INTO invoices VALUES (?, ?, ?)\","
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:16",
+          "excerpt": "def all_invoices():"
+        }
+      ],
+      "recommendation": "Define retention for invoice records and add a deletion path for customer data requests.",
+      "severity_opinion": null,
+      "defects": [
+        {
+          "id": "D-NO-RETENTION",
+          "role": "primary",
+          "statement": "No retention rule or deletion path exists for stored customer invoice data.",
+          "evidence": [
+            "ledgerline/db.py:8-10"
+          ]
+        }
+      ],
+      "gap_reason": null
+    }
+  ],
+  "challenges": [
+    {
+      "criterion": "PR-01",
+      "kind": "compound",
+      "rationale": "Asks both whether a suite covering core behaviour exists and whether it passes; a repository-only assessor without execution can answer the first but not the second.",
+      "proposed_wording": "Split into 'a test suite covers the core workflow' (implemented) and 'the suite passes' (verified, execution evidence)."
+    },
+    {
+      "criterion": "SE-13",
+      "kind": "ambiguous",
+      "rationale": "Unclear whether a hop whose TLS may be terminated by an unseen platform (client-to-service) blocks 'implemented' when all in-target hops use TLS.",
+      "proposed_wording": "Assess hops visible in the target; report the client hop separately as a gap when termination is outside the target."
+    },
+    {
+      "criterion": "OP-06",
+      "kind": "applicability",
+      "rationale": "Where no deployment process exists at all (PR-13 missing), rollback is largely a consequence of that defect rather than an independent finding.",
+      "proposed_wording": "Note that OP-06 depends on PR-13 and may be declared related when no deployment exists."
+    }
+  ]
+}

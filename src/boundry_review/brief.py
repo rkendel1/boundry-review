@@ -68,7 +68,12 @@ def build(library, disciplines, target, allow_exec: bool, context: dict | None =
             seen[owner.id] = item
             items.append(item)
     fp = target.fingerprint
-    return {
+    declare = std.rule("defect_identity")  # library 2.2+: outcomes may declare defects
+    outcome_form = {"status": "unverified", "gap_reason": "not_examined", "confidence": "low", "scope": "partial",
+                    "limitations": "", "summary": "", "evidence": [], "recommendation": "", "severity_opinion": None}
+    if declare:
+        outcome_form["defects"] = []
+    brief = {
         "schema": "boundry-review/brief@1",
         "standard": {"id": std.id, "version": std.version},
         "target": target.describe(),
@@ -91,13 +96,13 @@ def build(library, disciplines, target, allow_exec: bool, context: dict | None =
             "produced_at": None,
             "standard_version": std.version,
             "target": {"ref": target.ref, "fingerprint": fp.get("commit") or fp.get("sha256")},
-            "outcomes": [{"criterion": i["criterion"], "status": "unverified", "gap_reason": "not_examined",
-                          "confidence": "low", "scope": "partial", "limitations": "",
-                          "summary": "", "evidence": [], "recommendation": "", "severity_opinion": None}
-                         for i in items],
+            "outcomes": [{"criterion": i["criterion"]} | outcome_form for i in items],
             "challenges": [],
         },
     }
+    if declare:
+        brief["defect_identity"] = True
+    return brief
 
 
 def to_markdown(b: dict) -> str:
@@ -174,6 +179,16 @@ def to_markdown(b: dict) -> str:
           "Optionally give `severity_opinion` per outcome if you think the criterion's fixed severity is wrong for "
           "this target (recorded, never applied), and list `challenges` to the criteria themselves: "
           "`{criterion, kind, rationale}` with kind one of " + ", ".join(f"`{k}`" for k in CHALLENGE_KINDS)
-          + ". A criterion you cannot answer as written is worth a challenge, not a guess.", "",
+          + ". A criterion you cannot answer as written is worth a challenge, not a guess.", ""]
+    if b.get("defect_identity"):
+        L += ["**Defects.** For each outcome that is a failure, list under `defects` the underlying defects it "
+              "shows: `{id, role, statement | consequence, evidence}`. Exactly one outcome per defect has role "
+              "`primary` and a one-sentence `statement`; every other outcome the same defect fails has role `related` "
+              "and a `consequence` (what that criterion adds). `evidence` lists locators from that outcome's own "
+              "evidence. List every defect a finding holds, and cite in each declaration all the evidence that shows "
+              "it: evidence you attribute to no declaration is reported as unattributed, and the defect count is "
+              "then marked as possibly low. Never group findings only because they cite the same file. "
+              "Declarations change no status and no decision; the engine refuses any it cannot ground.", ""]
+    L += [
           "Pass it back with: `boundry-review run <disciplines> <target> --assessment <file>`", ""]
     return "\n".join(L)

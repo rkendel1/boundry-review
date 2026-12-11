@@ -1,7 +1,10 @@
 # Running the OpenAI leg
 
-This could not be run from the environment that prepared the experiment,
-because it has no OpenAI credential. Whoever runs it needs an OpenAI account,
+Status, 2026-12-11: **not run.**
+
+- **What happened.** An OpenAI key was present in the preparing environment, but the API refused both requests for lack of credits (HTTP 429 `insufficient_quota`).
+- **What exists.** The exact requests are in `runs/`. `run_openai.py` re-sends them; see the "OpenAI leg: the exact invocation" section of `README.md`.
+- **Other routes.** The manual or agent-harness route below remains valid. Whoever runs it needs an OpenAI account,
 and must not show the model anything beyond the inputs below.
 
 1. Recreate both targets in neutrally named directories (`target-1`, `target-2`) with `tests/detrepo.py`, and check the commits against `README.md`.

@@ -156,7 +156,9 @@ def normalize(outcome: dict, criterion, target, std, assessor_id: str, stale: bo
         notes.append(f"unknown gap_reason '{gap_reason}' ignored")
         gap_reason = None
     base = {"summary": summary, "source": source, "recommendation": outcome.get("recommendation"),
-            "scope_declared": outcome.get("scope"), "limitations": outcome.get("limitations")}
+            "scope_declared": outcome.get("scope"), "limitations": outcome.get("limitations"),
+            # Defect declarations (library 2.2+): checked by the engine against the evidence kept below.
+            "defects": outcome.get("defects") if isinstance(outcome.get("defects"), list) else None}
     if status not in std.statuses:
         return base | {"status": "unverified", "confidence": "low", "evidence": [], "gap_reason": "insufficient_evidence",
                        "notes": [f"invalid status '{status}' rejected"]}

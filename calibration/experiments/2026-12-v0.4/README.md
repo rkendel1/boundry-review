@@ -1,10 +1,12 @@
 # Experiment 2026-12-v0.4: three independent assessors on library 2.1.0
 
-Status: **prepared. One of three assessor legs run (Claude). The OpenAI and
-human assessments have not been produced. No ground truth exists: the blinded
-adjudication packets are issued (`calibration/adjudication/2026-12/`), but no
-adjudication has been done.** So no accuracy figure exists. Claude's results
-below are not evidence of correctness.
+Status: **prepared. One of three assessor legs has run (Claude).**
+
+- **OpenAI leg: attempted on 2026-12-11 and refused by the API.** An OpenAI key was present, but its account had no credits (HTTP 429 `insufficient_quota`). No OpenAI assessment exists. The exact requests are kept in `runs/`; see the OpenAI section below.
+- **Human assessor leg: not run.**
+- **No ground truth exists.** The blinded adjudication packets are issued (`calibration/adjudication/2026-12-r2/`, superseding `2026-12/`), but no adjudication has been done.
+
+So no accuracy figure exists. Claude's results below are not evidence of correctness.
 
 ## Inputs (frozen; recorded in `calibration/ledger.jsonl`)
 
@@ -32,7 +34,7 @@ recreated directory and tell them that is the path.
 | Leg | Family | Instructions | State |
 |---|---|---|---|
 | Claude | anthropic | `assessor-prompt.md` | run (`assessments/target-*.claude.json`) |
-| OpenAI model | openai | `openai-instructions.md` | **not run**: no OpenAI credential in this environment |
+| OpenAI model | openai | `openai-instructions.md`, `run_openai.py` | **not run**: attempted 2026-12-11 on `gpt-5.5-2026-04-23`; the API refused it for lack of credits (`runs/target-*.openai.error.json`). Requests prepared (`runs/target-*.openai.request.json`) |
 | Person | human | `human-assessor-instructions.md` | **not run**: needs a reviewer who has not seen labels, results or this repository |
 
 The human *assessor* and the *adjudicator* must be different people. An
@@ -67,7 +69,7 @@ boundry-review agreement production-readiness,security /somewhere/target-1 \
   --assessment calibration/experiments/2026-12-v0.4/assessments/target-1.claude.json \
   --assessment calibration/experiments/2026-12-v0.4/assessments/target-1.openai.json \
   --assessment calibration/experiments/2026-12-v0.4/assessments/target-1.human.json \
-  --ground-truth calibration/adjudication/2026-12/records/target-1.<adjudicator>.json \
+  --ground-truth calibration/adjudication/2026-12-r2/records/target-1.<adjudicator>.json \
   --ledger calibration/ledger.jsonl --format json --out target-1.agreement.json
 ```
 
@@ -120,3 +122,58 @@ From `claude-results.json`. These are engine checks of the assessment, not accur
 
 The v0.3 Claude leg (2026-12-v2) and this one ran on different library
 versions and different criterion ids. They are not compared as scores.
+
+## OpenAI leg: the exact invocation
+
+`run_openai.py` (standard library only) sends each target as one request to the
+Responses API:
+
+- `assessor-prompt.md`, verbatim;
+- the assessor-fields line;
+- a harness note;
+- `brief.md`;
+- `skeleton.json`;
+- every target file, with its path and with line numbers in front of each line, as the Claude leg's file reader showed them.
+
+**How it differs from the Claude leg, and only in these ways:**
+
+- the files are in the message instead of on disk;
+- the form is returned as the reply instead of saved to a file;
+- `reasoning.effort` is `high`, and `text.format` is `json_object`.
+
+The request bodies are deterministic. Running it again on the same inputs produces these files, byte for byte:
+
+| Request | sha256 |
+|---|---|
+| `runs/target-1.openai.request.json` | `1a132f9e6c6fa35c14b982245c79aca280c6d3cd6fd7077c50a4d64fe3138bb2` |
+| `runs/target-2.openai.request.json` | `1e350181e3ed63eb38b93efec94a33202fcade487ac26c8f621060b51fcf9b4c` |
+
+To run the leg with a funded key, from the repository root, recreate the targets in neutral directories:
+
+```bash
+python tests/detrepo.py calibration/targets/claims-gap /somewhere/target-1
+```
+
+```bash
+python tests/detrepo.py calibration/targets/agent-overreach /somewhere/target-2
+```
+
+Then run each target:
+
+```bash
+python calibration/experiments/2026-12-v0.4/run_openai.py target-1 /somewhere/target-1 gpt-5.5-2026-04-23
+```
+
+```bash
+python calibration/experiments/2026-12-v0.4/run_openai.py target-2 /somewhere/target-2 gpt-5.5-2026-04-23
+```
+
+**Path check.** The briefs name the path they were generated from. If `/somewhere` differs, the first line of each request differs and so does its hash. The content shown to the model does not.
+
+**After the run:**
+
+1. The raw API response lands in `runs/`, unedited.
+2. A reply that parses as JSON is saved unedited as `assessments/target-N.openai.json`. A reply that does not parse is not repaired: rerun, and say so.
+3. Record each assessment in the ledger (`--kind assessment_recorded --actor-id openai`) before running any comparison.
+
+**What not to substitute.** A second Claude run, or another model of the same family, is not the independent leg, and the agreement report warns when assessors share a family.

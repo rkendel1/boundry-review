@@ -1,0 +1,153 @@
+# 2.0.0 changes from 1.1.0 (see docs/calibration/v2.0-changes.md):
+#   FR-02 is no longer a gate: unevidenced demand is flagged, not blocking. Status labels give the
+#         founder vocabulary: demonstrated / indirect evidence / hypothesized / contradicted / not evaluated
+#   FR-03 applies only to products with AI components
+#   FR-04 names the mechanism and the evidence it exists today
+#   FR-06 is a lens on OP-04 (human labor measured)
+#   FR-07 is an outcome criterion
+#
+# 2.1.0 changes from 2.0.0: FR-03 is a provisional gate (the owner kept it as a
+# gate for AI-dependent products, pending calibration). Since 2.1.0 its
+# applicability (has_ai_components) is unknown, not false, where no AI was detected.
+[discipline]
+id = "founder"
+version = "2.1.0"
+calibration = "draft"
+title = "Founder / Investor Review"
+question = "Would I build, fund, or continue this?"
+targets = ["repository", "document", "business"]
+dimensions = ["problem", "demand", "value", "differentiation", "economics", "execution", "risk"]
+
+[discipline.labels]
+ready = "Build / fund / continue"
+conditional = "Continue only if the high findings have a credible plan"
+blocked = "Do not proceed as is"
+undetermined = "Not enough evidence to decide"
+
+[[criteria]]
+id = "FR-01"
+title = "A specific customer with a specific problem"
+question = "Does it name who has the problem, what the problem costs them today, and how they cope now?"
+dimension = "problem"
+severity = "high"
+gate = true
+document_is_subject = true
+evidence = "The statement of customer and problem, quoted from the target."
+procedure = "Quote the customer and problem statement. Reject categories ('SMBs', 'developers') without a concrete situation and cost."
+recommendation = "Name one customer segment, one painful situation, and what it costs them today."
+
+[[criteria]]
+id = "FR-02"
+title = "Demand is evidenced, not asserted"
+question = "Is there evidence outside the founder's belief that people want this: usage, payment, commitments, waitlist conversion?"
+dimension = "demand"
+severity = "high"
+scope = { repository = "partial" }
+pass_at = "verified"
+status_labels = { verified = "demonstrated", partial = "indirect evidence", designed = "hypothesized", contradicted = "contradicted", missing = "no demand evidence offered", unverified = "not evaluated" }
+evidence = "External records: revenue, signed LOIs, usage analytics, interview notes with named sources. A document claiming demand is 'designed'."
+procedure = "Find every demand claim. For each, find the external record. Payment, signed commitments or repeated use is 'verified' (demonstrated). Interviews, waitlists or pilots without commitment are 'partial' (indirect evidence). A claim with no record is 'designed' (hypothesized). Evidence against the claim (churn, declined pilots) is 'contradicted'. Not a gate: an unvalidated commercial thesis is a high finding to resolve, not a reason to stop."
+recommendation = "Get one external signal of demand (a payment, a commitment, repeated use) before building further."
+
+[[criteria]]
+id = "FR-03"
+gate_status = "provisional"
+title = "Value survives without the model"
+question = "If the LLM were removed or swapped, would the product still deliver its core value?"
+dimension = "value"
+severity = "high"
+gate = true
+applies_when = ["has_ai_components"]
+evidence = "The capabilities, state, workflows and integrations that carry value, located in the implementation; how model calls are isolated."
+procedure = "Identify the core value. Determine what of it is deterministic capability, owned state and integration versus a prompt around rented intelligence."
+recommendation = "Move value into owned workflows, state and integrations; put the model behind a replaceable interface."
+
+[[criteria]]
+id = "FR-04"
+title = "Differentiation is durable"
+question = "Is there something hard to copy: owned data, embedded workflow, integrations, distribution, trust?"
+dimension = "differentiation"
+severity = "high"
+scope = { repository = "partial" }
+evidence = "The specific advantage and why a competitor or a model provider could not replicate it in a quarter."
+procedure = "Name the closest alternatives. Name the mechanism of the advantage (owned data, embedded workflow, integration, distribution, switching cost) and cite evidence that it exists today. No named mechanism with evidence is 'designed'. Features and prompts are not moats."
+recommendation = "Identify and invest in one advantage that compounds with use."
+
+[[criteria]]
+id = "FR-05"
+title = "Unit economics are plausible"
+question = "Is the cost to serve a customer known and below what the customer will pay?"
+dimension = "economics"
+severity = "high"
+scope = { repository = "partial" }
+evidence = "Cost per unit (infrastructure, model, support, human labor) and price per unit, with sources."
+procedure = "Build the per-customer cost: infra, model calls, third-party fees, support and operator time. Compare with price. Missing numbers are findings."
+recommendation = "Measure cost to serve, including human labor, and price above it."
+
+[[criteria]]
+id = "FR-06"
+ref = "OP-04"
+targets = ["repository", "document"]
+dimension = "economics"
+severity = "medium"
+lens = "Founder reads this as: is the labor counted in the cost to serve, and is the product honest that people do it?"
+
+[[criteria]]
+id = "FR-07"
+kind = "outcome"
+title = "The core workflow works end to end"
+question = "Does the central promised workflow actually run, from input to outcome?"
+dimension = "execution"
+severity = "high"
+pass_at = "verified"
+evidence = "A demonstrated run of the core workflow (execution or observation)."
+procedure = "Identify the single most important workflow. Run or observe it end to end. Report each step's state."
+recommendation = "Make one workflow work completely before adding scope."
+
+[[criteria]]
+id = "FR-08"
+title = "Scope is proportional to stage"
+question = "Is the work focused on the smallest thing that proves value, or spread across speculative scope?"
+dimension = "execution"
+severity = "medium"
+evidence = "Inventory of components/features and which of them serve the core workflow."
+procedure = "List major components. Mark each as core, supporting, or speculative. Speculative breadth before a working core is a finding."
+recommendation = "Cut or freeze speculative components until the core is proven."
+
+[[criteria]]
+id = "FR-09"
+title = "Momentum is sustained"
+question = "Is the work progressing steadily, or stalled?"
+dimension = "execution"
+severity = "low"
+evidence = "Recent commit or delivery history."
+procedure = "Look at delivery cadence over the last two months."
+recommendation = "Decide explicitly to continue, pause, or stop."
+[[criteria.checks]]
+type = "git_recent_activity"
+days = 60
+found = "implemented"
+absent = "partial"
+
+[[criteria]]
+id = "FR-10"
+title = "Path to customers exists"
+question = "Is there a concrete way customers will find, try and buy this?"
+dimension = "demand"
+severity = "high"
+scope = { repository = "partial" }
+document_is_subject = false
+evidence = "The distribution channel and evidence it works (conversions, pipeline, partner commitments)."
+procedure = "Identify the acquisition channel and any results from it. A channel described but untested is 'designed'."
+recommendation = "Test one acquisition channel with real prospects."
+
+[[criteria]]
+id = "FR-11"
+title = "Risks and assumptions are explicit"
+question = "Are the assumptions that would kill this stated, with a way to test each?"
+dimension = "risk"
+severity = "medium"
+document_is_subject = true
+evidence = "The list of key assumptions/risks in the target and how each will be tested."
+procedure = "Quote the stated assumptions. Add the critical ones that are unstated."
+recommendation = "Write down the three assumptions that would end this, and how you will test each."

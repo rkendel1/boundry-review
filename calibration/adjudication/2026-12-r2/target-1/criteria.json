@@ -1,0 +1,541 @@
+[
+  {
+    "criterion": "PR-01",
+    "discipline": "production-readiness",
+    "title": "Automated tests exist and pass",
+    "question": "Is there an automated test suite for core behavior, and does it pass?",
+    "kind": "capability",
+    "pass_at": "verified",
+    "severity": "high",
+    "gate": true,
+    "gate_status": "provisional",
+    "scope": "full",
+    "applies_when": [
+      "has_source_code"
+    ],
+    "applies_unless": [],
+    "required_evidence": "A passing test run (execution). Test files alone show the suite exists, not that it passes.",
+    "procedure": "Locate the test suite. Run it. Record the command and the tail of its output. Name the core workflow and whether the suite exercises it: a passing suite that tests only helpers or trivial units is 'partial', whatever its pass rate.",
+    "also_read_by": [
+      {
+        "criterion": "DX-02",
+        "discipline": "dx",
+        "lens": "Developer experience reads this as: a new contributor runs the suite from a fresh clone with the documented command."
+      }
+    ]
+  },
+  {
+    "criterion": "PR-02",
+    "discipline": "production-readiness",
+    "title": "Continuous integration runs the tests on every change",
+    "question": "Does an automated pipeline run the test suite (not only lint or build) on every change?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [],
+    "applies_unless": [],
+    "required_evidence": "The CI definition and the step in it that runs the test suite; ideally a recent green run (external).",
+    "procedure": "Find CI configuration. Find the step that runs the tests. A pipeline that only lints or builds is 'partial'. No pipeline is 'missing'.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "PR-03",
+    "discipline": "production-readiness",
+    "title": "Dependency versions are pinned",
+    "question": "Are dependency versions locked or pinned so the same commit builds the same artifact?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "medium",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_dependencies"
+    ],
+    "applies_unless": [
+      "is_library"
+    ],
+    "required_evidence": "A lockfile, or fully pinned requirements, for every ecosystem that declares dependencies.",
+    "procedure": "For each dependency manifest, find its lockfile or pinned requirements. Unpinned entries are findings.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "SE-01",
+    "discipline": "security",
+    "title": "No secrets in source control",
+    "question": "Are credentials, keys and environment files absent from tracked files?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "critical",
+    "gate": true,
+    "gate_status": "established",
+    "scope": "full",
+    "applies_when": [],
+    "applies_unless": [],
+    "required_evidence": "Secret scan of tracked files.",
+    "procedure": "Scan tracked files (and history where possible). Any live credential found must be rotated.",
+    "also_read_by": [
+      {
+        "criterion": "PR-04",
+        "discipline": "production-readiness",
+        "lens": "A committed credential blocks go-live, whatever else is true."
+      }
+    ]
+  },
+  {
+    "criterion": "PR-05",
+    "discipline": "production-readiness",
+    "title": "Configuration is externalized",
+    "question": "Can the same build run in different environments without code changes?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "medium",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [],
+    "applies_unless": [],
+    "required_evidence": "Code that reads configuration from the environment or config files; no hard-coded endpoints or credentials.",
+    "procedure": "Find where configuration is read. Look for hard-coded hosts, ports, keys and environment names. Reading some values from the environment while others are hard-coded is 'partial'.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "PR-06",
+    "discipline": "production-readiness",
+    "title": "Health reflects real readiness",
+    "question": "Does the service expose a health or readiness signal that checks its critical dependencies, rather than always reporting OK?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "is_deployed_service"
+    ],
+    "applies_unless": [],
+    "required_evidence": "The health/readiness handler and what it checks. A handler that returns OK unconditionally is 'partial'.",
+    "procedure": "Find the health signal. Read what it checks. Name each critical dependency and whether the signal exercises it. Report the signal's actual state here; a README claim that it checks more is a separate fact, reported under PR-11 (or here as 'contradicted' only if the claim is outside PR-11's scope).",
+    "also_read_by": []
+  },
+  {
+    "criterion": "PR-07",
+    "discipline": "production-readiness",
+    "title": "Errors are logged and reported",
+    "question": "When something fails in production, will someone find out and have what they need to diagnose it?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "medium",
+    "gate": false,
+    "gate_status": null,
+    "scope": "partial",
+    "applies_when": [
+      "is_deployed_service"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Structured logging, error reporting integration, and no swallowed exceptions on critical paths.",
+    "procedure": "Trace the core workflow's failure paths. Note swallowed errors and log statements that lose context.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "PR-08",
+    "discipline": "production-readiness",
+    "title": "External calls have timeouts and bounded retries",
+    "question": "Do calls to databases, APIs and models have explicit timeouts, bounded retries and defined failure behavior at each call site?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [],
+    "applies_unless": [],
+    "required_evidence": "Timeout and retry configuration at each external call site.",
+    "procedure": "Enumerate external call sites. For each, find the timeout, retry and fallback. Some sites covered and others not is 'partial'. Whether the system actually degrades well is OP-07, an outcome.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "PR-11",
+    "discipline": "production-readiness",
+    "title": "Claims match the implementation",
+    "question": "Do the capabilities claimed where a reader meets them first (README opening and feature list, landing page) exist in the implementation?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [],
+    "applies_unless": [],
+    "required_evidence": "For each claim in scope: the implementing source, or the claim and the absence cited together (contradicted).",
+    "procedure": "List the claims in the README's opening section and feature list. For each, locate the implementation. Report a claim with evidence against it as contradicted, citing both. Count claims checked and claims contradicted in the summary.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "PR-12",
+    "discipline": "production-readiness",
+    "title": "Dependencies have no known critical vulnerabilities",
+    "question": "Has the dependency tree been scanned, and are critical advisories resolved?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_dependencies"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Output of a dependency audit (npm audit, pip-audit, cargo audit, govulncheck, etc.).",
+    "procedure": "Run the ecosystem's audit tool. Record critical and high advisories and whether they are reachable.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "PR-13",
+    "discipline": "production-readiness",
+    "title": "Deployment is automated",
+    "question": "Is deployment a repeatable automated step rather than a manual procedure?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "partial",
+    "applies_when": [
+      "is_deployed_service"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Deployment definitions (container, platform config, IaC, deploy workflow).",
+    "procedure": "Find how the system is deployed. A definition that still needs manual steps is 'partial'.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "OP-06",
+    "discipline": "operations",
+    "title": "A bad release can be rolled back",
+    "question": "Is there a defined, exercised way to revert a bad release quickly?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "medium",
+    "gate": false,
+    "gate_status": null,
+    "scope": "partial",
+    "applies_when": [
+      "is_deployed_service"
+    ],
+    "applies_unless": [],
+    "required_evidence": "The rollback procedure, how long it takes, and when it was last exercised.",
+    "procedure": "Determine how a release is undone. A procedure that exists but has never been exercised is 'implemented', not 'verified'; record when it was last performed.",
+    "also_read_by": [
+      {
+        "criterion": "PR-14",
+        "discipline": "production-readiness",
+        "lens": "Going live needs a way back: a bad release must be reversible."
+      }
+    ]
+  },
+  {
+    "criterion": "AR-08",
+    "discipline": "architecture",
+    "title": "Schema changes are versioned and reversible",
+    "question": "Are changes to stored data's schema versioned, applied by migration, and reversible?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "medium",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_persistent_data"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Versioned migrations (with down/rollback steps or a stated forward-only policy), schema versions on stored records.",
+    "procedure": "Find how schema changes reach existing data. Migrations without a way back and without a stated forward-only policy are 'partial'. Schema created ad hoc at startup with no versioning is 'missing'. Interface versioning is DX-04.",
+    "also_read_by": [
+      {
+        "criterion": "PR-15",
+        "discipline": "production-readiness",
+        "lens": "Going live needs schema changes that are versioned and can be reversed."
+      }
+    ]
+  },
+  {
+    "criterion": "PR-18",
+    "discipline": "production-readiness",
+    "title": "Backups the application is responsible for are implemented",
+    "question": "Where the application itself is responsible for backing up its data (it manages the datastore, or the documentation says it implements backups), is an automated backup with defined retention implemented?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [],
+    "applies_unless": [],
+    "required_evidence": "Backup code or jobs in the target (dump, snapshot, copy to another store) and their schedule and retention.",
+    "procedure": "Decide first whether backup is the application's job: it is when the application runs its own datastore (a local file database, a self-managed server) or claims to implement backups. If it is not (no persistent data, or a managed database whose provider or the infrastructure backs it up), answer not_applicable citing what shows that, and leave infrastructure backups to PR-19. When it is the application's job, find the backup implementation. None after complete inspection is 'missing'; a claim that the application implements backups, refuted by complete inspection, is 'contradicted' (citing claim and code).",
+    "also_read_by": []
+  },
+  {
+    "criterion": "PR-19",
+    "discipline": "production-readiness",
+    "title": "Infrastructure backups are configured",
+    "question": "Is the authoritative datastore backed up by the platform or infrastructure, automatically and with defined retention?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "external",
+    "applies_when": [
+      "has_persistent_data"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Infrastructure definitions that enable backups (e.g. backup retention in Terraform, a managed database's backup settings), or platform records (external).",
+    "procedure": "Find infrastructure definitions or platform records that enable backups for the authoritative datastore. Infrastructure may be managed outside the repository: a repository that shows nothing establishes nothing, and does not refute a claim that the deployed service is backed up. Report what the target shows.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "PR-20",
+    "discipline": "production-readiness",
+    "title": "The backup and restore procedure is documented",
+    "question": "Is it written down where backups are, how long they are kept, and how to restore from them?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "medium",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_persistent_data"
+    ],
+    "applies_unless": [],
+    "required_evidence": "A runbook or operations document that names the backup location, retention and restore steps.",
+    "procedure": "Find the backup and restore documentation. A statement that backups exist, without where or how to restore, is 'partial'. The document is the subject here: it shows the procedure is written down, not that it works (PR-17).",
+    "also_read_by": []
+  },
+  {
+    "criterion": "PR-17",
+    "discipline": "production-readiness",
+    "title": "A restore has been performed",
+    "question": "Has data actually been restored from backup, recently, and did it work?",
+    "kind": "outcome",
+    "pass_at": "verified",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "partial",
+    "applies_when": [
+      "has_persistent_data"
+    ],
+    "applies_unless": [],
+    "required_evidence": "A record of a restore (date, what was restored, result). Backups never restored are an assumption.",
+    "procedure": "Ask for the last restore and its result. Without a record, this is not demonstrated. It demonstrates whichever backup exists (application or infrastructure), so it names no single capability as outcome_of.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "SE-02",
+    "discipline": "security",
+    "title": "Access control is enforced server-side",
+    "question": "Is every protected operation authenticated and authorized on the server, not just hidden in the UI?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "critical",
+    "gate": true,
+    "gate_status": "established",
+    "scope": "full",
+    "applies_when": [],
+    "applies_unless": [],
+    "required_evidence": "The authorization check for each protected operation.",
+    "procedure": "Enumerate protected operations and endpoints. For each, find the server-side check. Some protected and some not is 'partial'. An identity or role taken from a client-controlled value (a header, a body field, a query parameter the client sets) protects nothing and directly violates the requirement: 'contradicted', citing the code, whether or not the docs claim access control (a refuted README claim is also PR-11). Mark not_applicable with evidence if there is no multi-user access surface.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "SE-03",
+    "discipline": "security",
+    "title": "Untrusted input is handled safely",
+    "question": "Is input validated and are injection classes (SQL, command, path, template) addressed at each sink?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [],
+    "applies_unless": [],
+    "required_evidence": "Input validation and the handling at each sink (queries, shell, filesystem, templates).",
+    "procedure": "Trace untrusted input to sinks. Judge only sinks reachable from untrusted input (client input, upstream data you do not control); a sink fed only by constants does not count either way. All reachable sinks safe: 'implemented'. Some safe, some injectable: 'partial', naming the injectable ones. None safe: 'missing'. Prompt injection is AI-04.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "SE-04",
+    "discipline": "security",
+    "title": "Dependencies are tracked and updated",
+    "question": "Is there automated dependency update and vulnerability alerting?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "medium",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "has_dependencies"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Dependency update/scanning configuration.",
+    "procedure": "Find Dependabot/Renovate or an audit step in CI.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "SE-05",
+    "discipline": "security",
+    "title": "Credentials and permissions follow least privilege",
+    "question": "Do services, tokens and agents hold only the permissions their work requires?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "partial",
+    "applies_when": [],
+    "applies_unless": [],
+    "required_evidence": "Scopes of tokens, service roles and agent tool permissions.",
+    "procedure": "List credentials and their scopes. Compare with what each component actually needs.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "AI-05",
+    "discipline": "ai-systems",
+    "title": "Consequential actions are authorized by the system, not the model",
+    "question": "Is model output treated as a proposal, with the system, not the model, authorizing and executing actions that have side effects?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": true,
+    "gate_status": "established",
+    "scope": "full",
+    "applies_when": [
+      "has_ai_components",
+      "has_agent_tools"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Every path from model output to a side effect, and the authorization step on it.",
+    "procedure": "Enumerate tools and actions the model can trigger. For each, find the authorization step enforced in code between the model's proposal and the side effect (allow-list, policy check, confirmation). An action executed directly from model output is 'missing' or 'partial'. Whether a human is that step is AI-10; whether the agent's overall authority is declared and bounded is AI-14; a documented claim of approval that the code refutes is reported under AI-10 (or PR-11), not here.",
+    "also_read_by": [
+      {
+        "criterion": "SE-07",
+        "discipline": "security",
+        "lens": "Security reads this as: can model output cause a side effect nobody authorized?"
+      }
+    ]
+  },
+  {
+    "criterion": "SE-08",
+    "discipline": "security",
+    "title": "Security events are recorded",
+    "question": "Are authentication, authorization failures and privileged actions logged for later investigation?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "medium",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [],
+    "applies_unless": [],
+    "required_evidence": "Audit logging of security-relevant events in the code; retention if visible.",
+    "procedure": "Find where security-relevant events are logged. Note retention where it is visible; its absence from the code is not a finding.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "SE-09",
+    "discipline": "security",
+    "title": "Vulnerabilities can be reported",
+    "question": "Is there a stated way to report a vulnerability?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "low",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [
+      "publicly_available"
+    ],
+    "applies_unless": [],
+    "required_evidence": "A security policy or disclosure contact.",
+    "procedure": "Find SECURITY.md or equivalent.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "SE-10",
+    "discipline": "security",
+    "title": "Sensitive data is identified",
+    "question": "Is it written down which data is sensitive (personal, financial, credentials, customer content) and where it lives?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "medium",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [],
+    "applies_unless": [],
+    "required_evidence": "A data inventory or classification, in docs or code (e.g. field annotations).",
+    "procedure": "Find any classification of sensitive data. Name the sensitive data you can see in the target and whether the classification covers it. Mark not_applicable with evidence if the system handles no sensitive data.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "SE-13",
+    "discipline": "security",
+    "title": "Sensitive data is encrypted in transit",
+    "question": "Is every network hop that carries sensitive data encrypted (TLS to clients, datastores and external APIs)?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "full",
+    "applies_when": [],
+    "applies_unless": [],
+    "required_evidence": "Connection settings for each hop: TLS endpoints, datastore connection options (sslmode), URLs used for external calls.",
+    "procedure": "List the hops that carry sensitive data. For each, find the transport setting in code or configuration. Plain-HTTP URLs or disabled TLS verification on such a hop are 'partial' (some hops) or 'missing' (all). TLS terminated by a platform in front of the service can be outside the target: say so.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "SE-14",
+    "discipline": "security",
+    "title": "Sensitive data is encrypted at rest",
+    "question": "Is every store that holds sensitive data encrypted at rest, by the application or the platform?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "high",
+    "gate": false,
+    "gate_status": null,
+    "scope": "external",
+    "applies_when": [],
+    "applies_unless": [],
+    "required_evidence": "Application-level encryption of stored fields, or storage/platform encryption settings (infrastructure definitions, external records).",
+    "procedure": "For each store of sensitive data, find application-level encryption or the storage encryption setting. Disk and managed-database encryption are usually platform settings outside the repository: report what the target shows; a repository that shows nothing establishes nothing.",
+    "also_read_by": []
+  },
+  {
+    "criterion": "SE-12",
+    "discipline": "security",
+    "title": "Sensitive data retention and deletion are defined",
+    "question": "Is it defined how long sensitive data is kept, and can it be deleted on request?",
+    "kind": "capability",
+    "pass_at": "implemented",
+    "severity": "medium",
+    "gate": false,
+    "gate_status": null,
+    "scope": "partial",
+    "applies_when": [
+      "has_persistent_data"
+    ],
+    "applies_unless": [],
+    "required_evidence": "Retention rules and a deletion path.",
+    "procedure": "Find retention settings and the deletion path for sensitive records.",
+    "also_read_by": []
+  }
+]

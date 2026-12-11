@@ -92,6 +92,13 @@ def replay(store, run_ref: str, *, source: str | None = None, allow_exec: bool =
             expected.append(row | {"reason": "test execution was repeated; its results may legitimately differ"})
         else:
             unexpected.append(row)
+    if "defects" in orig:
+        # Library 2.2+: the defect grouping is derived from the same inputs and must reproduce too.
+        shape = lambda r: sorted((d["id"], d["primary"]["criterion"], tuple(sorted(m["criterion"] for m in d["related"])))
+                                 for d in (r.get("defects") or {}).get("items", []))
+        if shape(orig) != shape(new):
+            unexpected.append({"id": "defects", "difference": f"distinct defects {orig['defects']['count']} -> "
+                                                              f"{(new.get('defects') or {}).get('count')}, or grouped differently"})
     return {
         "schema": "boundry-review/replay@1",
         "run_id": orig["run_id"],

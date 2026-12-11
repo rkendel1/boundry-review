@@ -19,5 +19,7 @@ jobs:
       - run: boundry-review validate --library durable-representation@1.1.0
       - run: boundry-review validate --library durable-representation@2.0.0
       - run: boundry-review validate --library durable-representation@2.1.0
+      - run: boundry-review validate --library durable-representation@2.2.0
+      - run: boundry-review validate   # the default (latest) library
       - run: boundry-review ledger verify --root .
       - run: pytest -q

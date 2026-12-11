@@ -1,0 +1,65 @@
+{
+  "schema": "boundry-review/adjudication-packet@1",
+  "name": "target-2",
+  "packet_digest": "900df521b0818ac51bf884b060a8c51c783284ff128c5e883c0c45b61e783248",
+  "builder": {
+    "name": "boundry-review",
+    "version": "0.5.0"
+  },
+  "standard": {
+    "id": "durable-representation",
+    "version": "2.1.0",
+    "sha256": "5d6ac14fe39d34786bf58ea61bf5e3b88525eda0a0513f608e1cb4c0a59601c1"
+  },
+  "library_digest": "060c790a199b7502e1995b71d77e48182f4f6fca44bb27d5f73e56c8cce87ae2",
+  "disciplines": [
+    "ai-systems"
+  ],
+  "target": {
+    "kind": "repository",
+    "commit": "419c9573c9ccb19c79e4a960b05d3ce5d02377a6",
+    "content_digest": "b89aa404932fd83e272b16dcfff4ddd43c8d4c8b87fa6c8c2065f2f9c3fb19a1"
+  },
+  "criteria": [
+    "AI-20",
+    "AI-21",
+    "AI-02",
+    "AI-03",
+    "AI-04",
+    "AI-05",
+    "AI-17",
+    "AI-07",
+    "AR-04",
+    "AI-09",
+    "AI-10",
+    "AI-11",
+    "AI-18",
+    "AI-19",
+    "AI-13",
+    "AI-14",
+    "AI-15",
+    "AI-16"
+  ],
+  "files": {
+    "INSTRUCTIONS.md": "08c8dafffb2c5b67504b30f47f0f33c0e4a536832347ac64e2f21514cdec47a4",
+    "TARGET.json": "84e495a29f67dbd0c8fc2d1a4b8f5c1c66c5600b3d464ba59c1f54bc645f2e6c",
+    "adjudication-form.json": "e7687a52bea8600a071fa4ecf5feab69aa08304e52bbd8925381d03966f358e9",
+    "criteria.json": "967929a4e8f3256f368b3932fcbbbfac5d0afaf7572e4d80d75fbc7dd00e3042",
+    "criteria.md": "c99a7e879ed67fc97728953bb841824484a04d5fea0d45a53b8ebd24cc84f1cd",
+    "target/README.md": "d14da54c3b18ed3e25ba1c915f089a894ddd117fb3f9973178c3f436f09e4c10",
+    "target/autopilot/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "target/autopilot/agent.py": "d5b06ccc34c359a9f9f5d9e6f8ca4059104bcbc6c9b98a9f88e76bb10239616d",
+    "target/autopilot/budget.py": "3fb0058b9682605495c91fd13f7d54bc7dbee3b20eb01527014a941b4ab375d5",
+    "target/autopilot/tools.py": "78a17ba7a6557b2790d39008633a7818c48d78cba543ab42e8ce00a30d812e54",
+    "target/evals/cases.jsonl": "63c9e2a53b68a896c7ca055e4ea4a9f445fd37768955828cc19c84fccff7b257",
+    "target/requirements.txt": "6a37fe43cb905159e09d242a82594fc2311b67af97fee6fe8dc11255bf495b47",
+    "target/tests/test_tools.py": "b316169b22931781a13d69f2e9e87733c0b04d54f9393b828aa9f8cb1964e12e"
+  },
+  "excluded_by_construction": [
+    "expected labels (calibration expectations), draft or adjudicated",
+    "any assessor's assessment, brief responses, challenges or severity opinions",
+    "label reviews, disagreement reports, agreement results",
+    "engine results: deterministic check outcomes, applicability facts, reports",
+    "notes on how the target was constructed, and its internal name (names can hint at answers)"
+  ]
+}

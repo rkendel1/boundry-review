@@ -58,8 +58,10 @@ EXCLUDED = [
     "notes on how the target was constructed, and its internal name (names can hint at answers)",
 ]
 
-INDEPENDENCE = ("not_target_author", "not_engine_author", "has_not_seen_labels", "has_not_seen_assessments",
-                "has_not_seen_results")
+INDEPENDENCE = ("not_target_author", "not_engine_author", "not_standards_author", "has_not_seen_labels",
+                "has_not_seen_assessments", "has_not_seen_results")
+# v0.5: an author of the criteria being adjudicated validates their own assumptions, as a fixture author
+# would. Records for forms issued before v0.5 lack this attestation and are refused until it is given.
 
 QUESTIONS = [
     "applies: Does this criterion apply to the target? 'yes', 'no', or 'undeterminable' from the packet.",
@@ -72,6 +74,8 @@ QUESTIONS = [
     "evidence: The file:line locations, with verbatim excerpts, that your answer rests on.",
     "rationale: Why, in your words. Say what you looked for and did not find, if absence matters.",
     "criterion_problem: Optional. Is the criterion itself ambiguous, compound, or wrong for this target? Say how.",
+    "same_defect_as: Optional. If this criterion fails, list the other criteria whose failure comes from the same "
+    "underlying fact (one defect seen by several criteria). Leave empty if its failure is independent.",
 ]
 
 
@@ -154,9 +158,11 @@ def _instructions(fixture: str, n: int) -> str:
         "Do not run the target's code. Work from the files.", "",
         "## For each criterion", ""] + [f"- {q}" for q in QUESTIONS] + [
         "", "## When you are done", "",
-        "Fill in `adjudicator`, every attestation in `adjudicator.independence`, `completed_at`, and every "
-        "criterion in `adjudication-form.json`. 'undeterminable' and `determinable = false` are honest answers; "
-        "a guess is not. Return the form unchanged in structure. Do not edit any other file in this packet; the "
+        "Fill in `adjudicator`, every attestation in `adjudicator.independence`, `conflicts_of_interest` (write "
+        "'none' if there are none), `completed_at`, and every criterion in `adjudication-form.json`. Give a "
+        "rationale for every criterion, and evidence for every answer except 'undeterminable', including 'no'. "
+        "'undeterminable' and `determinable = false` are honest answers; a guess is not. If you wrote any of the "
+        "criteria, the engine, or the target, you cannot adjudicate this packet. Return the form unchanged in structure. Do not edit any other file in this packet; the "
         "manifest records their hashes.", ""])
 
 
@@ -179,11 +185,12 @@ def build_packet(library, disciplines, target, out: Path, name: str) -> dict:
     form = {"schema": ADJUDICATION_SCHEMA, "name": name, "packet": None,
             "standard": {"id": std.id, "version": std.version}, "library_digest": library.digest,
             "adjudicator": {"name": "", "kind": "human", "affiliation": "", "contact": "",
-                            "independence": {k: None for k in INDEPENDENCE}, "statement": "", "time_spent_minutes": None},
+                            "independence": {k: None for k in INDEPENDENCE}, "conflicts_of_interest": "",
+                            "limitations": "", "statement": "", "time_spent_minutes": None},
             "completed_at": "",
             "criteria": [{"criterion": c["criterion"], "applies": "", "status": "", "acceptable_statuses": [],
                           "determinable": None, "material": None, "evidence": [], "rationale": "",
-                          "criterion_problem": ""} for c in crits]}
+                          "criterion_problem": "", "same_defect_as": []} for c in crits]}
     fp = target.fingerprint
     content_digest = target.content_digest()
     files["TARGET.json"] = json.dumps({"kind": target.kind, "commit": fp.get("commit"),
@@ -253,6 +260,8 @@ def load_adjudication(path: Path, library=None, manifest: dict | None = None) ->
     for k in INDEPENDENCE:
         if ind.get(k) is not True:
             problems.append(f"independence attestation '{k}' is not true; the record cannot be ground truth")
+    if not str(adj.get("conflicts_of_interest") or "").strip():
+        problems.append("adjudicator.conflicts_of_interest is required (write 'none' if there are none)")
     if not rec.get("completed_at"):
         problems.append("completed_at is required")
     if manifest is not None and rec.get("packet") != manifest["packet_digest"]:
@@ -263,6 +272,16 @@ def load_adjudication(path: Path, library=None, manifest: dict | None = None) ->
         if c.get("applies") not in ("yes", "no", "undeterminable"):
             problems.append(f"{cid}: applies must be yes, no or undeterminable")
             continue
+        # Every label carries its reasoning; every answer but 'undeterminable' carries its evidence.
+        if not str(c.get("rationale") or "").strip():
+            problems.append(f"{cid}: a rationale is required for every criterion")
+        if c["applies"] == "no" and not c.get("evidence"):
+            problems.append(f"{cid}: 'applies: no' needs evidence of what makes it inapplicable")
+        sda = c.get("same_defect_as") or []
+        if not isinstance(sda, list) or any(not isinstance(x, str) for x in sda):
+            problems.append(f"{cid}: same_defect_as must be a list of criterion ids")
+        elif manifest is not None and (unknown := [x for x in sda if x not in manifest["criteria"]]):
+            problems.append(f"{cid}: same_defect_as names criteria not in this packet: {', '.join(unknown)}")
         if c["applies"] != "yes":
             continue
         if c.get("determinable") not in (True, False):
@@ -272,8 +291,6 @@ def load_adjudication(path: Path, library=None, manifest: dict | None = None) ->
                 problems.append(f"{cid}: status '{c.get('status')}' is not a status of the standard")
             if statuses is not None and any(s not in statuses for s in c.get("acceptable_statuses") or []):
                 problems.append(f"{cid}: acceptable_statuses has an unknown status")
-            if not str(c.get("rationale") or "").strip():
-                problems.append(f"{cid}: a rationale is required")
             if c.get("status") not in ("not_applicable",) and not c.get("evidence"):
                 problems.append(f"{cid}: evidence is required")
     if manifest is not None:
@@ -292,6 +309,8 @@ def _label(library, target_kind: str, c: dict, who: str) -> dict:
     owner = library.owner(crit) if crit else None
     base = {"criterion": c["criterion"], "label_status": "adjudicated", "adjudicated_by": who,
             "why": c.get("rationale", ""), "adjudicated_status": c.get("status") or None}
+    if c.get("same_defect_as"):
+        base["same_defect_as"] = list(c["same_defect_as"])
     if c["applies"] == "no":
         return base | {"class": "not_applicable", "statuses": ["not_applicable"]}
     if c["applies"] == "undeterminable":

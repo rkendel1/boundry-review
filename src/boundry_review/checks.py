@@ -134,7 +134,14 @@ def content_match(target, chk, ctx) -> CheckResult:
             evidence=[_file_ev(target, f"{f}", excerpt=line, note=f"line {i}") | {"locator": f"{f}:{i}"} for f, i, line in hits],
         )
     absent = chk.get("absent", "unverified")
-    return CheckResult(status=absent, summary="pattern not found", confidence="low", evidence=[],
+    # An absence the library treats as a conclusion records what was searched, as path_exists
+    # does. No library before 2.2.0 uses content_match with a concluding 'absent'.
+    searched = len(_select(target, chk))
+    evidence = [] if absent == "unverified" else [
+        {"kind": "source", "locator": ".",
+         "note": f"searched {searched} tracked file(s) matching {', '.join(chk.get('globs') or chk.get('kinds') or [])} "
+                 f"for /{chk['pattern']}/; no line matched"}]
+    return CheckResult(status=absent, summary="pattern not found", confidence="low", evidence=evidence,
                        gap_reason="insufficient_evidence")
 
 

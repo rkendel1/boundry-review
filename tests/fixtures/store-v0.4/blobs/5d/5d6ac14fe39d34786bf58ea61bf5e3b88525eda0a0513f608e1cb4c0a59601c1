@@ -1,0 +1,377 @@
+# Boundry Review — Universal Evaluation Standard
+#
+# This file holds the rules every discipline inherits. The engine reads its
+# statuses, evidence caps, severities and decision thresholds from here; they
+# are not hard-coded. Changing this file changes how every review behaves, so
+# bump `version` on any change that could alter a result.
+#
+# 2.0.0 (from 1.1.0): formal status definitions and status rules; applicability
+# (applies_when / applies_unless, gap reason applicability_unknown); one owner
+# per capability with lenses in other disciplines; capability vs outcome
+# criteria; assessor challenges; new principles. 1.1.0 is kept unchanged beside
+# this version and runs recorded with it replay against it.
+#
+# 2.1.0 (from 2.0.0), v0.4 "Calibration governance and standard integrity".
+# MINOR: it can change results, it changes no principle or structure.
+#   * [[path_kinds]]: requirements*.txt / constraints*.txt are configuration,
+#     not documents (2.0.0 capped pinned requirements at 'designed').
+#   * [semantics] undetected_is_unknown: a predicate that found nothing is
+#     unknown, not false. Nothing is not applicable because a search failed.
+#   * status rules: claim vs capability, outcomes that cannot pass,
+#     capabilities that may live outside the target.
+#   * criteria: AI-06 delegation fixed (delegates_work), compound criteria
+#     split with retired ids, backups split by who provides them, distribution
+#     split by kind, FR-03/PR-01/DX-01 marked provisional gates.
+# See docs/calibration/v2.1-changes.md. 2.0.0 is unchanged beside this version.
+
+[standard]
+id = "durable-representation"
+version = "2.1.0"
+title = "Durable Representation Review Standard"
+owner = "Randy"
+# Calibration state of the criteria. While 'draft', every report says its
+# decisions are provisional. Executable is not the same as authoritative.
+calibration = "draft"
+calibration_note = "2.1.0 applies the owner's v0.4 decisions to 2.0.0 (see docs/calibration/v2.1-changes.md). Not yet accepted by the owner, and no ground truth has been adjudicated by an independent reviewer. FR-03, PR-01 and DX-01 are provisional gates."
+
+# ---------------------------------------------------------------------------
+# Principles. `enforcement` says how the engine applies each one, so that it
+# is a rule rather than a slogan. "assessor contract" means it binds whoever
+# produces judgment outcomes and is stated in every brief.
+# ---------------------------------------------------------------------------
+
+[[principles]]
+id = "reality-before-representation"
+statement = "Never confuse documentation, plans, claims or generated output with implemented capability."
+enforcement = "Evidence of kind 'document' cannot support a status above 'designed' unless the criterion evaluates the document itself."
+
+[[principles]]
+id = "evidence-is-sacred"
+statement = "Every status other than 'unverified' requires evidence. Intuition presented as fact is rejected."
+enforcement = "Outcomes without evidence are downgraded to 'unverified'."
+
+[[principles]]
+id = "provenance-is-meaning"
+statement = "Every material finding identifies its source precisely enough to be re-checked."
+enforcement = "File evidence must name a path that exists in the target; quoted excerpts must appear in that file. Evidence that fails is discarded."
+
+[[principles]]
+id = "intent-is-not-execution"
+statement = "Designed, implemented, tested, deployed and verified are different states and are never merged."
+enforcement = "Status ladder below; 'verified' requires execution, observation or external evidence."
+
+[[principles]]
+id = "customer-labor-is-cost"
+statement = "A process is not automated if a customer or operator does the work. Count that labor as cost."
+enforcement = "assessor contract"
+
+[[principles]]
+id = "products-outlive-models"
+statement = "A product's value must not depend on the model used to build or evaluate it."
+enforcement = "Criteria are owned by this library; assessors (models, agents, people, checks) are replaceable and recorded per outcome."
+
+[[principles]]
+id = "say-what-was-not-evaluated"
+statement = "When a target or discipline cannot be evaluated, say so. Never manufacture an answer."
+enforcement = "Unverified criteria are reported as coverage gaps; criteria that do not apply to the target kind are listed separately."
+
+[[principles]]
+id = "scope-is-part-of-the-finding"
+statement = "Examined everything, examined part, could not access, found no evidence, and does not apply are different conclusions."
+enforcement = "Every gap carries a gap reason. Criteria declare which target kinds can only partially establish them; from those, neither a pass nor an absence is concluded without evidence from outside the target."
+
+[[principles]]
+id = "observation-is-not-interpretation"
+statement = "What was observed (evidence) is recorded separately from what it was taken to mean (interpretation), and each is attributed."
+enforcement = "Evidence items carry provenance and content hashes; summaries are recorded as the interpretation of a named source."
+
+[[principles]]
+id = "disagreement-is-preserved"
+statement = "When assessors disagree, the disagreement is recorded, not averaged away."
+enforcement = "The most conservative status is used for the decision, and every dissenting outcome is kept in the outcome's notes and in agreement reports."
+
+[[principles]]
+id = "gates-are-not-averages"
+statement = "A high score never implies readiness when a non-negotiable requirement fails."
+enforcement = "Decision is computed from gates and severities; coverage and satisfaction are reported separately and never blended into it."
+
+[[principles]]
+id = "standards-can-be-inadequate"
+statement = "An evaluation system must be capable of finding its own standards inadequate."
+enforcement = "Assessors may file challenges (ambiguous, compound, unanswerable, severity, applicability, missing requirement, status definition) and severity opinions. They are recorded in every report and agreement result and never applied automatically. Criteria are versioned; retired ids are never reused; every run replays against the library it used."
+
+[[principles]]
+id = "one-fact-one-finding"
+statement = "A capability has one authoritative criterion. Other disciplines look at it through lenses; they do not count it again."
+enforcement = "Criteria with `ref` are evaluated through their owner; assessors answer the owner; reports list distinct findings."
+
+[[principles]]
+id = "applicability-is-a-conclusion"
+statement = "Applies, does not apply and unknown are different conclusions. Not applicable must be demonstrated; unknown is never a pass and never a finding. Not detecting something does not establish that it is absent."
+enforcement = "Deterministic applicability predicates with recorded basis; a predicate that found nothing is unknown, never false (semantics undetected_is_unknown); not applicable needs positive evidence or a reviewer declaration (--context); declarations never override positive evidence; assessors may challenge but not override applicability."
+
+[[principles]]
+id = "existence-is-not-effect"
+statement = "That a capability exists does not establish that it works or achieves its purpose."
+enforcement = "Criteria are marked capability or outcome. Outcome criteria pass only at 'verified', and an outcome demonstrated while its capability is missing is reported as an inconsistency."
+
+# ---------------------------------------------------------------------------
+# Status ladder. `rank` orders satisfied-ness; statuses without a rank are not
+# on the ladder.
+# ---------------------------------------------------------------------------
+
+[[statuses]]
+id = "verified"
+rank = 5
+meaning = "The capability exists and has been demonstrated to work: executed, observed, or externally recorded."
+definition = "The capability exists and has been demonstrated to work: executed, observed, or externally recorded."
+
+[[statuses]]
+id = "implemented"
+rank = 4
+meaning = "The capability exists in the implementation, but it has not been demonstrated to work."
+definition = "The capability exists in the implementation, but it has not been demonstrated to work."
+
+[[statuses]]
+id = "partial"
+rank = 3
+meaning = "The capability exists but does not satisfy the complete requirement."
+definition = "The capability exists but does not satisfy the complete requirement."
+
+[[statuses]]
+id = "designed"
+rank = 2
+meaning = "Documented intent or specification, but no demonstrated implementation."
+definition = "Documented intent or specification, but no demonstrated implementation."
+
+[[statuses]]
+id = "missing"
+rank = 1
+meaning = "The required capability does not exist, based on adequate inspection."
+definition = "The required capability does not exist, based on adequate inspection."
+
+[[statuses]]
+id = "contradicted"
+rank = 0
+meaning = "Available evidence directly conflicts with the claim."
+definition = "Available evidence directly conflicts with the claim."
+
+[[statuses]]
+id = "unverified"
+meaning = "Not enough evidence to determine the actual state. Reported as a coverage gap, never as a pass or a failure."
+definition = "Not enough evidence to determine the actual state. Reported as a coverage gap, never as a pass or a failure."
+
+[[statuses]]
+id = "not_applicable"
+meaning = "The requirement demonstrably does not apply."
+definition = "The requirement demonstrably does not apply."
+
+# How the statuses are applied. Text is shown in every brief; the flags in
+# [semantics] are enforced by the engine. A status says what state the
+# capability is in; a gap reason says why no conclusion was reached. They are
+# never combined: 'missing' is a conclusion, 'not_examined' is not.
+
+[semantics]
+missing_requires_adequate_inspection = true   # assessor 'missing' needs scope = "complete"
+designed_requires_documented_intent = true    # assessor 'designed' needs document or external evidence
+undetected_is_unknown = true                  # a predicate that found nothing is unknown, not false (2.1.0)
+assessed_not_applicable_settles_unknown = true  # where the rules cannot settle applicability, an assessor's
+                                                # not_applicable with evidence and scope "complete" is applied (2.1.0)
+
+[[status_rules]]
+text = "missing vs partial: 'partial' means some required part exists (one protection of three, CI that runs only lint). 'missing' means none does."
+
+[[status_rules]]
+text = "missing vs unverified: 'missing' is a conclusion about the target and needs adequate inspection. Declare scope 'complete' for the criterion; otherwise the engine records 'unverified'. Not finding something in the part you looked at is 'unverified'."
+
+[[status_rules]]
+text = "designed vs missing: 'designed' needs documented intent (a document or external record of the plan). No plan and no implementation is 'missing'."
+
+[[status_rules]]
+text = "contradicted vs missing: 'contradicted' needs a claim and evidence against it, both cited. An absence nobody claimed otherwise is 'missing'."
+
+[[status_rules]]
+text = "Ambiguous or conflicting evidence: when the evidence supports more than one status, report the lower one, cite both pieces of evidence, and say why in the summary. When you cannot choose, answer 'unverified' with gap_reason 'insufficient_evidence'."
+
+[[status_rules]]
+text = "Claim versus capability: a refuted claim and an absent capability are two facts. A capability criterion reports what exists ('missing', 'partial', ...) whether or not anything claims it. The claim is reported once, as 'contradicted', under PR-11 when it is a reader-facing claim (README opening, feature list, landing page); a refuted claim elsewhere is reported as 'contradicted' under the criterion that owns the claimed capability. 'contradicted' is also used when evidence directly violates the requirement (a committed secret, an identity taken from the client)."
+
+[[status_rules]]
+text = "Outcomes that cannot pass: an outcome criterion is 'missing' when the capability it measures is established as missing or cannot produce a pass as built (an evaluation suite with no pass criteria). It is 'unverified' when the capability could pass but no result is visible."
+
+[[status_rules]]
+text = "Capabilities that may be provided elsewhere (criteria with scope 'external': infrastructure backups, provider retention, encryption at rest): report what the target shows. Positive evidence (infrastructure definitions, configuration) can establish it; absence from the target cannot establish absence, and no claim about it is refuted by the target alone. The engine records anything short of a pass as a gap unless observation or external evidence is cited."
+
+[[status_rules]]
+text = "Partial for multi-part criteria: when a criterion names several parts of one capability (limits per task and per period; timeouts, retries and failure behaviour), 'partial' means some parts are present. Name in the summary which parts are present and which are not."
+
+[[status_rules]]
+text = "not_applicable: where the engine's applicability rules establish that a criterion applies, your 'not_applicable' is recorded as a challenge, not applied. Where they establish that it does not apply, the criterion is not in your brief. Where applicability is unknown, or the criterion has no rules, 'not_applicable' needs a reason, evidence of what makes it inapplicable (not only that you did not find the thing) and scope 'complete'; the report shows it was settled by your judgment."
+
+# ---------------------------------------------------------------------------
+# Why a criterion is a gap. Every gap carries exactly one.
+# ---------------------------------------------------------------------------
+
+[[gap_reasons]]
+id = "not_examined"
+meaning = "No check and no assessor addressed the criterion."
+
+[[gap_reasons]]
+id = "inaccessible"
+meaning = "Relevant evidence could not be reached: execution not permitted, dependencies absent, shallow history, or the assessor reports no access."
+
+[[gap_reasons]]
+id = "outside_target_scope"
+meaning = "This kind of target cannot establish the criterion (e.g. a repository cannot show deployed alerting). Evidence from outside the target is required."
+
+[[gap_reasons]]
+id = "insufficient_evidence"
+meaning = "The criterion was examined but the evidence found, or the evidence that survived verification, does not support a conclusion."
+
+[[gap_reasons]]
+id = "applicability_unknown"
+meaning = "Whether the criterion applies could not be established from the target and was not declared. A passing result is kept; anything else is a gap with this reason."
+
+[[gap_reasons]]
+id = "verification_required"
+meaning = "The capability exists but the criterion requires it to be demonstrated."
+
+# ---------------------------------------------------------------------------
+# Criterion scope per target kind (criteria declare `scope = { kind = "partial" }`).
+#   full     the target can establish the criterion either way
+#   partial  the target shows part of the picture. Without evidence of a kind
+#            marked outside_target (observation, external: running code in a
+#            checkout says nothing about the deployed system), a passing
+#            status, 'missing' or 'designed' becomes a gap (outside_target_scope):
+#            the capability may live outside the target. Positive evidence of a
+#            weakness (contradicted, partial) remains a finding.
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Evidence kinds and the highest status each can support on its own.
+# ---------------------------------------------------------------------------
+
+# File classification overrides, consulted before the built-in classifier
+# (2.1.0). Without them a requirements file (.txt) was a 'document'.
+[[path_kinds]]
+glob = "requirements*.txt"
+kind = "config"
+
+[[path_kinds]]
+glob = "constraints*.txt"
+kind = "config"
+
+[[evidence_kinds]]
+id = "execution"
+max_status = "verified"
+locator = "free"
+meaning = "Output of running something: a test run, a command, a build. Excerpt should hold the output."
+
+[[evidence_kinds]]
+id = "observation"
+max_status = "verified"
+locator = "free"
+outside_target = true
+meaning = "Direct observation of a running system or real use: a session, a screenshot, a measured timing."
+
+[[evidence_kinds]]
+id = "external"
+max_status = "verified"
+locator = "free"
+outside_target = true
+meaning = "Records from outside the target: revenue, usage analytics, signed contracts, market data, third-party reports."
+
+[[evidence_kinds]]
+id = "source"
+max_status = "implemented"
+locator = "file"
+meaning = "Implementation code in the target."
+
+[[evidence_kinds]]
+id = "test"
+max_status = "implemented"
+locator = "file"
+meaning = "Test code in the target. Test code that exists is not a test that passes."
+
+[[evidence_kinds]]
+id = "config"
+max_status = "implemented"
+locator = "file"
+meaning = "Configuration, manifests, infrastructure definitions."
+
+[[evidence_kinds]]
+id = "ci"
+max_status = "implemented"
+locator = "file"
+meaning = "Continuous integration definitions."
+
+[[evidence_kinds]]
+id = "document"
+max_status = "designed"
+locator = "file"
+meaning = "Prose: README, docs, proposals, plans. Describes intent; does not demonstrate it."
+
+# ---------------------------------------------------------------------------
+# Severity of a finding if a criterion is not satisfied.
+# ---------------------------------------------------------------------------
+
+[[severities]]
+id = "critical"
+rank = 4
+meaning = "Blocks the decision outright regardless of anything else."
+
+[[severities]]
+id = "high"
+rank = 3
+meaning = "Material risk to safety, viability or trust. Must be resolved or explicitly accepted."
+
+[[severities]]
+id = "medium"
+rank = 2
+meaning = "Real weakness that will cost time, money or trust if left."
+
+[[severities]]
+id = "low"
+rank = 1
+meaning = "Worth fixing; does not change the decision."
+
+# ---------------------------------------------------------------------------
+# Target kinds the standard recognises. A kind without an evidence adapter in
+# the engine is reported as not evaluable rather than guessed at.
+# ---------------------------------------------------------------------------
+
+[[target_kinds]]
+id = "repository"
+meaning = "Source repository: local directory or github:owner/repo."
+
+[[target_kinds]]
+id = "document"
+meaning = "A single document: proposal, plan, business case, architecture write-up."
+
+[[target_kinds]]
+id = "website"
+meaning = "A public website."
+
+[[target_kinds]]
+id = "application"
+meaning = "A running application or service."
+
+[[target_kinds]]
+id = "business"
+meaning = "A business as a whole: market, pricing, costs, model."
+
+[[target_kinds]]
+id = "organization"
+meaning = "An organization's processes, responsibilities and controls."
+
+# ---------------------------------------------------------------------------
+# Decision rules (applied per discipline, then the worst across disciplines):
+#   blocked       a gate criterion has a finding, or any critical finding
+#   undetermined  a gate criterion is a gap, or coverage < minimum_coverage
+#   conditional   any open high finding
+#   ready         otherwise
+# ---------------------------------------------------------------------------
+
+[decision]
+minimum_coverage = 0.7
+order = ["blocked", "undetermined", "conditional", "ready"]

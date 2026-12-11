@@ -1,0 +1,4708 @@
+{
+  "schema": "boundry-review/report@2",
+  "run_id": "20261211T192304941682Z-4afa33",
+  "created_at": "2026-12-11T19:23:04Z",
+  "as_of": "2026-12-11T19:23:04Z",
+  "engine": {
+    "name": "boundry-review",
+    "version": "0.4.0"
+  },
+  "standard": {
+    "id": "durable-representation",
+    "version": "2.1.0",
+    "sha256": "5d6ac14fe39d34786bf58ea61bf5e3b88525eda0a0513f608e1cb4c0a59601c1"
+  },
+  "library": {
+    "digest": "060c790a199b7502e1995b71d77e48182f4f6fca44bb27d5f73e56c8cce87ae2",
+    "calibration": "draft",
+    "calibration_note": "2.1.0 applies the owner's v0.4 decisions to 2.0.0 (see docs/calibration/v2.1-changes.md). Not yet accepted by the owner, and no ground truth has been adjudicated by an independent reviewer. FR-03, PR-01 and DX-01 are provisional gates."
+  },
+  "environment": {
+    "python": "3.13.18",
+    "implementation": "CPython",
+    "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+    "git": "git version 2.43.0"
+  },
+  "target": {
+    "kind": "repository",
+    "ref": "/tmp/claude-0/s/955656509603/scratchpad/neutral/target-1",
+    "key": "path:/tmp/claude-0/s/955656509603/scratchpad/neutral/target-1",
+    "fingerprint": {
+      "type": "git",
+      "commit": "4134cc3b5a33fd4fad83f7a69e48bc43c3cb56e0",
+      "dirty": false,
+      "content_digest": "69bd558bb158bd7ccf9b5b4b6b91cdae0c861dd62d75af80e24775979c240da2"
+    },
+    "snapshot": {
+      "recoverable": true,
+      "how": "git commit 4134cc3b5a33fd4fad83f7a69e48bc43c3cb56e0; cited files are also stored by hash"
+    },
+    "scope": {
+      "files_visible": 8,
+      "files_unreadable": 0,
+      "unreadable_examples": [],
+      "links_leaving_target": [],
+      "file_listing": "git tracked files",
+      "history": "complete",
+      "uninitialised_submodules": [],
+      "read_limit_bytes": 2000000,
+      "excluded_by_reviewer": {
+        "patterns": [],
+        "files": 0
+      }
+    }
+  },
+  "options": {
+    "allow_exec": false,
+    "exclude": [],
+    "context": {
+      "public_source": true
+    }
+  },
+  "providers": [],
+  "previous_run": "20261211T192304590863Z-498715",
+  "overall": {
+    "decision": "undetermined",
+    "provisional": true,
+    "evaluable_disciplines": 8,
+    "not_evaluable_disciplines": []
+  },
+  "disciplines": [
+    {
+      "id": "ai-systems",
+      "version": "1.1.0",
+      "sha256": "2224329d9078fb5d61a3de15f2097e810904dd0c4708f6527b62ab2361f45b8e",
+      "title": "AI Systems Assurance",
+      "question": "Does the AI behave reliably, stay within its authority, and fail safely?",
+      "calibration": "draft",
+      "evaluable": true,
+      "decision": "undetermined",
+      "label": "AI behavior not demonstrated",
+      "reasons": [
+        "gate(s) not demonstrated: AI-05, AI-15",
+        "evidence coverage 0% below the standard's minimum 70%",
+        "whether this discipline applies is unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))). Its criteria are gaps, not findings, until the fact is established; declare it with --context."
+      ],
+      "coverage": 0.0,
+      "satisfaction": null,
+      "dimensions": [
+        {
+          "id": "evaluation",
+          "criteria": 3,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "reliability",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "grounding",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "integrity",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "tools",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "delegation",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "resources",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "independence",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "observability",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "oversight",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "failure",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "data",
+          "criteria": 2,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "autonomy",
+          "criteria": 3,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        }
+      ],
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "gaps_by_reason": {
+        "applicability_unknown": 18
+      },
+      "gates": {
+        "pass": [],
+        "finding": [],
+        "gap": [
+          "AI-05",
+          "AI-15"
+        ],
+        "not_applicable": []
+      },
+      "totals": {
+        "pass": 0,
+        "finding": 0,
+        "gap": 18,
+        "not_applicable": 0
+      }
+    },
+    {
+      "id": "architecture",
+      "version": "2.1.0",
+      "sha256": "f55a1e5ea4ddca321c49505fab427973f77a3ec321e888c4abc2b7e7789d4ec9",
+      "title": "Architecture Review",
+      "question": "Is the underlying design durable and extensible?",
+      "calibration": "draft",
+      "evaluable": true,
+      "decision": "undetermined",
+      "label": "Design durability not established",
+      "reasons": [
+        "gate(s) not demonstrated: AR-01",
+        "evidence coverage 0% below the standard's minimum 70%"
+      ],
+      "coverage": 0.0,
+      "satisfaction": null,
+      "dimensions": [
+        {
+          "id": "state",
+          "criteria": 2,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "boundaries",
+          "criteria": 2,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "contracts",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "independence",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "simplicity",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "resilience",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "evolution",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "fidelity",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        }
+      ],
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "gaps_by_reason": {
+        "not_examined": 9,
+        "insufficient_evidence": 1
+      },
+      "gates": {
+        "pass": [],
+        "finding": [],
+        "gap": [
+          "AR-01"
+        ],
+        "not_applicable": []
+      },
+      "totals": {
+        "pass": 0,
+        "finding": 0,
+        "gap": 10,
+        "not_applicable": 0
+      }
+    },
+    {
+      "id": "cx",
+      "version": "2.0.0",
+      "sha256": "321c3b307e0f87b832473fe9e719aa0cf3cc2cba81391acde11d45b9acae8d41",
+      "title": "Customer Experience Review",
+      "question": "Would customers understand, trust, and enjoy it?",
+      "calibration": "draft",
+      "evaluable": true,
+      "decision": "undetermined",
+      "label": "Customer experience not demonstrated",
+      "reasons": [
+        "gate(s) not demonstrated: CX-02",
+        "evidence coverage 0% below the standard's minimum 70%"
+      ],
+      "coverage": 0.0,
+      "satisfaction": null,
+      "dimensions": [
+        {
+          "id": "clarity",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "onboarding",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "trust",
+          "criteria": 3,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "quality",
+          "criteria": 3,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "accessibility",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "competitiveness",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "exit",
+          "criteria": 3,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        }
+      ],
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "gaps_by_reason": {
+        "not_examined": 11,
+        "applicability_unknown": 2
+      },
+      "gates": {
+        "pass": [],
+        "finding": [],
+        "gap": [
+          "CX-02"
+        ],
+        "not_applicable": []
+      },
+      "totals": {
+        "pass": 0,
+        "finding": 0,
+        "gap": 13,
+        "not_applicable": 0
+      }
+    },
+    {
+      "id": "dx",
+      "version": "2.1.0",
+      "sha256": "74a8c42afd1c0a8bc21bab12e15e66ba69ecc82d502aa5dc06d35af9087983d5",
+      "title": "Developer Experience Review",
+      "question": "Can developers successfully adopt and extend it?",
+      "calibration": "draft",
+      "evaluable": true,
+      "decision": "undetermined",
+      "label": "Developer experience not demonstrated",
+      "reasons": [
+        "gate(s) not demonstrated: DX-01 (provisional gate)",
+        "evidence coverage 20% below the standard's minimum 70%",
+        "provisional gate(s) affect this decision: DX-01. They act as gates, but the standard's owner has not yet confirmed them as gates"
+      ],
+      "coverage": 0.2,
+      "satisfaction": 0.0,
+      "dimensions": [
+        {
+          "id": "onboarding",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "documentation",
+          "criteria": 2,
+          "evaluated": 1,
+          "coverage": 0.5,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "contracts",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "tooling",
+          "criteria": 3,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "extensibility",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "release",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "legal",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 0.0
+        }
+      ],
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 1,
+        "medium": 0,
+        "low": 1
+      },
+      "gaps_by_reason": {
+        "not_examined": 2,
+        "insufficient_evidence": 3,
+        "applicability_unknown": 1,
+        "verification_required": 2
+      },
+      "gates": {
+        "pass": [],
+        "finding": [],
+        "gap": [
+          "DX-01"
+        ],
+        "not_applicable": []
+      },
+      "totals": {
+        "pass": 0,
+        "finding": 2,
+        "gap": 8,
+        "not_applicable": 0
+      }
+    },
+    {
+      "id": "founder",
+      "version": "2.1.0",
+      "sha256": "aaf7fb929df677e67acde0db1962bcb6130dbf5d27bc46b259e58f2092d3eff4",
+      "title": "Founder / Investor Review",
+      "question": "Would I build, fund, or continue this?",
+      "calibration": "draft",
+      "evaluable": true,
+      "decision": "undetermined",
+      "label": "Not enough evidence to decide",
+      "reasons": [
+        "gate(s) not demonstrated: FR-01, FR-03 (provisional gate)",
+        "evidence coverage 9% below the standard's minimum 70%",
+        "provisional gate(s) affect this decision: FR-03. They act as gates, but the standard's owner has not yet confirmed them as gates"
+      ],
+      "coverage": 0.0909,
+      "satisfaction": 1.0,
+      "dimensions": [
+        {
+          "id": "problem",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "demand",
+          "criteria": 2,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "value",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "differentiation",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "economics",
+          "criteria": 2,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "execution",
+          "criteria": 3,
+          "evaluated": 1,
+          "coverage": 0.3333,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "risk",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        }
+      ],
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "gaps_by_reason": {
+        "not_examined": 9,
+        "applicability_unknown": 1
+      },
+      "gates": {
+        "pass": [],
+        "finding": [],
+        "gap": [
+          "FR-01",
+          "FR-03"
+        ],
+        "not_applicable": []
+      },
+      "totals": {
+        "pass": 1,
+        "finding": 0,
+        "gap": 10,
+        "not_applicable": 0
+      }
+    },
+    {
+      "id": "operations",
+      "version": "2.1.0",
+      "sha256": "9b16aa8a99cae09646a7922f6ae7d4f162173131715de84198306f91d431f9ea",
+      "title": "Operations Review",
+      "question": "Can we operate it without excessive human labor?",
+      "calibration": "draft",
+      "evaluable": true,
+      "decision": "undetermined",
+      "label": "Operational burden not established",
+      "reasons": [
+        "gate(s) not demonstrated: OP-02",
+        "evidence coverage 0% below the standard's minimum 70%"
+      ],
+      "coverage": 0.0,
+      "satisfaction": null,
+      "dimensions": [
+        {
+          "id": "automation",
+          "criteria": 2,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "observability",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "incident",
+          "criteria": 2,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "cost",
+          "criteria": 2,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "change",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "dependencies",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "people",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        }
+      ],
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "gaps_by_reason": {
+        "not_examined": 9,
+        "insufficient_evidence": 1
+      },
+      "gates": {
+        "pass": [],
+        "finding": [],
+        "gap": [
+          "OP-02"
+        ],
+        "not_applicable": []
+      },
+      "totals": {
+        "pass": 0,
+        "finding": 0,
+        "gap": 10,
+        "not_applicable": 0
+      }
+    },
+    {
+      "id": "production-readiness",
+      "version": "2.1.0",
+      "sha256": "3e86f94912731596d65b518ac05847f696906b60c3e602c0aaf35ac446eb9b99",
+      "title": "Production Readiness",
+      "question": "Can this safely go live?",
+      "calibration": "draft",
+      "evaluable": true,
+      "decision": "undetermined",
+      "label": "Readiness not demonstrated",
+      "reasons": [
+        "gate(s) not demonstrated: PR-01 (provisional gate)",
+        "evidence coverage 24% below the standard's minimum 70%",
+        "provisional gate(s) affect this decision: PR-01. They act as gates, but the standard's owner has not yet confirmed them as gates"
+      ],
+      "coverage": 0.2353,
+      "satisfaction": 0.5,
+      "dimensions": [
+        {
+          "id": "testing",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "delivery",
+          "criteria": 4,
+          "evaluated": 2,
+          "coverage": 0.5,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "operability",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "observability",
+          "criteria": 2,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "reliability",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "data",
+          "criteria": 5,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "security",
+          "criteria": 2,
+          "evaluated": 1,
+          "coverage": 0.5,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "claims",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        }
+      ],
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 1,
+        "medium": 1,
+        "low": 0
+      },
+      "gaps_by_reason": {
+        "not_examined": 10,
+        "insufficient_evidence": 2,
+        "verification_required": 1
+      },
+      "gates": {
+        "pass": [
+          "PR-04"
+        ],
+        "finding": [],
+        "gap": [
+          "PR-01"
+        ],
+        "not_applicable": []
+      },
+      "totals": {
+        "pass": 2,
+        "finding": 2,
+        "gap": 13,
+        "not_applicable": 0
+      }
+    },
+    {
+      "id": "security",
+      "version": "2.1.0",
+      "sha256": "c69d60a8be53508e289cf39110201ac667a0ad7e1d9c03f38d6a9db99c3b0acd",
+      "title": "Security Review",
+      "question": "What can go wrong, and how effectively is it contained?",
+      "calibration": "draft",
+      "evaluable": true,
+      "decision": "undetermined",
+      "label": "Security posture not established",
+      "reasons": [
+        "gate(s) not demonstrated: SE-02",
+        "evidence coverage 25% below the standard's minimum 70%"
+      ],
+      "coverage": 0.25,
+      "satisfaction": 0.3333,
+      "dimensions": [
+        {
+          "id": "secrets",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "access",
+          "criteria": 2,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "input",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "dependencies",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "data",
+          "criteria": 4,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "agents",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "detection",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "process",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 0.0
+        }
+      ],
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 1
+      },
+      "gaps_by_reason": {
+        "not_examined": 8,
+        "applicability_unknown": 1
+      },
+      "gates": {
+        "pass": [
+          "SE-01"
+        ],
+        "finding": [],
+        "gap": [
+          "SE-02"
+        ],
+        "not_applicable": []
+      },
+      "totals": {
+        "pass": 1,
+        "finding": 2,
+        "gap": 9,
+        "not_applicable": 0
+      }
+    }
+  ],
+  "findings": [
+    "dx/DX-05",
+    "production-readiness/PR-02",
+    "production-readiness/PR-03",
+    "security/SE-04",
+    "dx/DX-10",
+    "security/SE-09"
+  ],
+  "gaps": [
+    "ai-systems/AI-20",
+    "ai-systems/AI-21",
+    "ai-systems/AI-02",
+    "ai-systems/AI-03",
+    "ai-systems/AI-04",
+    "ai-systems/AI-05",
+    "ai-systems/AI-17",
+    "ai-systems/AI-07",
+    "ai-systems/AI-08",
+    "ai-systems/AI-09",
+    "ai-systems/AI-10",
+    "ai-systems/AI-11",
+    "ai-systems/AI-18",
+    "ai-systems/AI-19",
+    "ai-systems/AI-13",
+    "ai-systems/AI-14",
+    "ai-systems/AI-15",
+    "ai-systems/AI-16",
+    "architecture/AR-01",
+    "architecture/AR-10",
+    "architecture/AR-11",
+    "architecture/AR-03",
+    "architecture/AR-04",
+    "architecture/AR-05",
+    "architecture/AR-06",
+    "architecture/AR-07",
+    "architecture/AR-08",
+    "architecture/AR-09",
+    "cx/CX-01",
+    "cx/CX-02",
+    "cx/CX-03",
+    "cx/CX-05",
+    "cx/CX-06",
+    "cx/CX-07",
+    "cx/CX-08",
+    "cx/CX-10",
+    "cx/CX-11",
+    "cx/CX-12",
+    "cx/CX-13",
+    "cx/CX-14",
+    "cx/CX-15",
+    "dx/DX-01",
+    "dx/DX-02",
+    "dx/DX-03",
+    "dx/DX-04",
+    "dx/DX-06",
+    "dx/DX-07",
+    "dx/DX-08",
+    "dx/DX-09",
+    "founder/FR-01",
+    "founder/FR-02",
+    "founder/FR-03",
+    "founder/FR-04",
+    "founder/FR-05",
+    "founder/FR-06",
+    "founder/FR-07",
+    "founder/FR-08",
+    "founder/FR-10",
+    "founder/FR-11",
+    "operations/OP-01",
+    "operations/OP-02",
+    "operations/OP-04",
+    "operations/OP-05",
+    "operations/OP-06",
+    "operations/OP-07",
+    "operations/OP-08",
+    "operations/OP-10",
+    "operations/OP-11",
+    "operations/OP-12",
+    "production-readiness/PR-01",
+    "production-readiness/PR-06",
+    "production-readiness/PR-07",
+    "production-readiness/PR-08",
+    "production-readiness/PR-11",
+    "production-readiness/PR-12",
+    "production-readiness/PR-13",
+    "production-readiness/PR-14",
+    "production-readiness/PR-15",
+    "production-readiness/PR-18",
+    "production-readiness/PR-19",
+    "production-readiness/PR-20",
+    "production-readiness/PR-17",
+    "security/SE-02",
+    "security/SE-03",
+    "security/SE-05",
+    "security/SE-07",
+    "security/SE-08",
+    "security/SE-10",
+    "security/SE-13",
+    "security/SE-14",
+    "security/SE-12"
+  ],
+  "outcomes": [
+    {
+      "id": "ai-systems/AI-20",
+      "discipline": "ai-systems",
+      "criterion": "AI-20",
+      "title": "Model-dependent behavior has evaluation cases with pass criteria",
+      "question": "Are there evaluation cases for the core model-dependent behavior, each with an explicit pass criterion (expected result, grader or threshold)?",
+      "dimension": "evaluation",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Write evaluation cases for the core AI behavior, each with a pass criterion.",
+      "required_evidence": "Evaluation cases and their expected results, graders or thresholds.",
+      "capability": "ai-evaluation-cases",
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-21",
+      "discipline": "ai-systems",
+      "criterion": "AI-21",
+      "title": "Evaluations run when the model-dependent configuration changes",
+      "question": "Is the evaluation run automatically, or by an enforced release step, whenever prompts, models or tools change?",
+      "dimension": "evaluation",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Run the evaluation in CI on every change to prompts, model versions or tool definitions.",
+      "required_evidence": "The trigger: a CI step or enforced release check that runs the evaluation, and what it watches.",
+      "capability": "ai-evaluation-trigger",
+      "builds_on": [
+        "AI-20"
+      ],
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-02",
+      "discipline": "ai-systems",
+      "criterion": "AI-02",
+      "title": "The current system meets its evaluation criteria",
+      "question": "Has the current prompt/model/tool configuration been run against the evaluation suite and met its pass criteria?",
+      "dimension": "evaluation",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "verified",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Run the evaluation suite on the current configuration and record the result with the release.",
+      "required_evidence": "Evaluation run output for the current configuration (execution), with the pass criteria.",
+      "kind": "outcome",
+      "outcome_of": [
+        "AI-20"
+      ],
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-03",
+      "discipline": "ai-systems",
+      "criterion": "AI-03",
+      "title": "Outputs are grounded",
+      "question": "Are factual outputs grounded in retrieved or owned sources, with unsupported content detected, flagged or withheld?",
+      "dimension": "grounding",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Ground factual outputs in owned or retrieved sources and withhold or flag unsupported claims.",
+      "required_evidence": "Retrieval/grounding design, citation or verification of outputs against sources, handling of answers with no support.",
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-04",
+      "discipline": "ai-systems",
+      "criterion": "AI-04",
+      "title": "Untrusted content cannot change instructions or authority",
+      "question": "Is untrusted content (user input, documents, web pages, tool results, other agents' output) kept from changing the system's instructions, tools or permissions?",
+      "dimension": "integrity",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Separate instructions from data, treat model output derived from untrusted content as untrusted, and limit what it can reach.",
+      "required_evidence": "How untrusted content enters prompts; separation of instructions from data; what an injected instruction could reach.",
+      "capability": "instruction-integrity",
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-05",
+      "discipline": "ai-systems",
+      "criterion": "AI-05",
+      "title": "Consequential actions are authorized by the system, not the model",
+      "question": "Is model output treated as a proposal, with the system, not the model, authorizing and executing actions that have side effects?",
+      "dimension": "tools",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s)); has_agent_tools is unknown: not detected, which does not establish absence (no AI components, so no agent tools: no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Put an explicit, code-enforced authorization step between model proposals and side-effecting execution.",
+      "required_evidence": "Every path from model output to a side effect, and the authorization step on it.",
+      "capability": "action-authorization",
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))",
+          "has_agent_tools is unknown: not detected, which does not establish absence (no AI components, so no agent tools: no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components",
+          "has_agent_tools"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-17",
+      "discipline": "ai-systems",
+      "criterion": "AI-17",
+      "title": "Delegated results are verified before they are used",
+      "question": "Where work is delegated to sub-agents, other models or external agents, is each returned result validated before the system acts on it?",
+      "dimension": "delegation",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s)); delegates_work is unknown: not detected, which does not establish absence (no multi-agent framework, hand-off or supervisor construct found; delegation through plain API calls to another model or agent is not detectable this way)); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Validate every delegate's result against an explicit contract before acting on it.",
+      "required_evidence": "Delegation points and the validation applied to each returned result before it is acted on.",
+      "capability": "delegation-result-verification",
+      "builds_on": [
+        "AI-14"
+      ],
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))",
+          "delegates_work is unknown: not detected, which does not establish absence (no multi-agent framework, hand-off or supervisor construct found; delegation through plain API calls to another model or agent is not detectable this way)"
+        ],
+        "applies_when": [
+          "has_ai_components",
+          "delegates_work"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-07",
+      "discipline": "ai-systems",
+      "criterion": "AI-07",
+      "title": "Model usage and spend are bounded",
+      "question": "Are model calls, tokens, tool invocations and spend limited per task and per period, with the limit enforced by the system?",
+      "dimension": "resources",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Enforce per-task and per-period limits on model and tool usage in code, with an alert when they are hit.",
+      "required_evidence": "Enforced limits (max steps, token caps, budgets, rate limits) and what happens when one is reached.",
+      "capability": "ai-resource-limits",
+      "builds_on": [
+        "OP-05"
+      ],
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-08",
+      "discipline": "ai-systems",
+      "criterion": "AI-08",
+      "title": "Models and vendors are replaceable",
+      "question": "Are AI models and third-party providers behind interfaces the system owns, so they can be swapped?",
+      "dimension": "independence",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Route provider calls through one owned interface per capability.",
+      "required_evidence": "Where provider SDKs are called and whether those calls are isolated behind an owned interface.",
+      "owner": "AR-04",
+      "owner_discipline": "architecture",
+      "lens": "AI assurance reads this as: can the model or provider be changed without rewriting the product, and is the change evaluated (AI-02)?",
+      "capability": "provider-replaceability",
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-09",
+      "discipline": "ai-systems",
+      "criterion": "AI-09",
+      "title": "AI decisions are traceable",
+      "question": "Is each consequential AI output recorded with its inputs, prompt and model version, tool calls and the resulting action?",
+      "dimension": "observability",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Record prompt, model version, inputs, tool calls and outputs for every consequential AI action.",
+      "required_evidence": "Logged or stored provenance for model calls and the actions they led to.",
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-10",
+      "discipline": "ai-systems",
+      "criterion": "AI-10",
+      "title": "Humans can see, confirm and stop consequential AI actions",
+      "question": "Are consequential or irreversible AI actions shown to a human, with the ability to confirm, stop or reverse them?",
+      "dimension": "oversight",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Require human confirmation for irreversible AI actions and give operators a stop control.",
+      "required_evidence": "Confirmation steps, review queues, stop controls and reversal paths for AI actions.",
+      "capability": "human-oversight",
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-11",
+      "discipline": "ai-systems",
+      "criterion": "AI-11",
+      "title": "Model failure is handled",
+      "question": "When the model is unavailable, slow, refuses, or returns malformed or low-quality output, does the system behave predictably?",
+      "dimension": "failure",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Validate model output, bound retries, and define the fallback for each failure mode.",
+      "required_evidence": "Handling of provider errors, timeouts, refusals and invalid output (schema validation, retries, fallbacks).",
+      "builds_on": [
+        "PR-08"
+      ],
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-18",
+      "discipline": "ai-systems",
+      "criterion": "AI-18",
+      "title": "Data sent to models is restricted in code",
+      "question": "Is it defined which data may be sent to which model provider, and is that enforced where prompts are built (redaction, field allow-lists), including what is logged?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Define what data may reach each provider and enforce it where prompts are built; redact the rest.",
+      "required_evidence": "The rule for what may reach each provider and the code that enforces it where prompts and model logs are built.",
+      "capability": "model-data-restriction",
+      "builds_on": [
+        "SE-10"
+      ],
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-19",
+      "discipline": "ai-systems",
+      "criterion": "AI-19",
+      "title": "Provider data retention is configured as required",
+      "question": "Where data sent to model providers must not be retained or used for training, is the provider configured that way?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "external",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Configure zero or limited retention with each provider where the data requires it, and record the setting.",
+      "required_evidence": "Provider account or contract settings for retention and training use (external), or request options that set them, visible in code.",
+      "capability": "provider-retention-settings",
+      "builds_on": [
+        "AI-18"
+      ],
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-13",
+      "discipline": "ai-systems",
+      "criterion": "AI-13",
+      "title": "Behavior is consistent in practice",
+      "question": "Is output quality consistent across repeated runs and representative real inputs, measured rather than assumed?",
+      "dimension": "reliability",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "verified",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Measure output consistency on representative inputs and track it over time.",
+      "required_evidence": "Measured variance across repeated runs or production sampling (execution, observation).",
+      "kind": "outcome",
+      "outcome_of": [
+        "AI-20"
+      ],
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-14",
+      "discipline": "ai-systems",
+      "criterion": "AI-14",
+      "title": "Agent authority is declared and enforced",
+      "question": "Is what each agent may do (tools, data, targets, spend, duration) declared in configuration that the system enforces, not only stated in its prompt?",
+      "dimension": "autonomy",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s)); has_agent_tools is unknown: not detected, which does not establish absence (no AI components, so no agent tools: no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Declare each agent's authority in configuration and enforce it outside the model.",
+      "required_evidence": "Agent permission/configuration definitions and the code that enforces them.",
+      "capability": "agent-authority-bounds",
+      "builds_on": [
+        "AI-05",
+        "SE-05"
+      ],
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))",
+          "has_agent_tools is unknown: not detected, which does not establish absence (no AI components, so no agent tools: no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components",
+          "has_agent_tools"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-15",
+      "discipline": "ai-systems",
+      "criterion": "AI-15",
+      "title": "Autonomous execution is contained",
+      "question": "Can a running agent be stopped, and is its blast radius limited (sandboxing, scoped credentials, rate limits, no self-escalation of authority)?",
+      "dimension": "autonomy",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s)); has_agent_tools is unknown: not detected, which does not establish absence (no AI components, so no agent tools: no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Give every agent a stop control, an isolated execution environment and credentials scoped to its task.",
+      "required_evidence": "Stop/kill controls, sandbox or isolation, credential scope, and whether an agent can grant itself tools or permissions.",
+      "capability": "agent-containment",
+      "builds_on": [
+        "AI-07",
+        "AI-14"
+      ],
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))",
+          "has_agent_tools is unknown: not detected, which does not establish absence (no AI components, so no agent tools: no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components",
+          "has_agent_tools"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "ai-systems/AI-16",
+      "discipline": "ai-systems",
+      "criterion": "AI-16",
+      "title": "The autonomy envelope has been tested as a whole",
+      "question": "Has it been demonstrated that an agent attempting to exceed its bounds (an unauthorized tool, excess spend, a target outside scope, self-escalation) is stopped?",
+      "dimension": "autonomy",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "verified",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s)); has_agent_tools is unknown: not detected, which does not establish absence (no AI components, so no agent tools: no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Write and run adversarial tests in which agents attempt to exceed each bound; keep them in the evaluation suite.",
+      "required_evidence": "Tests or exercises in which an agent tries to exceed each bound, and the observed result (execution, observation).",
+      "kind": "outcome",
+      "outcome_of": [
+        "AI-05",
+        "AI-07",
+        "AI-14",
+        "AI-15"
+      ],
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))",
+          "has_agent_tools is unknown: not detected, which does not establish absence (no AI components, so no agent tools: no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components",
+          "has_agent_tools"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "architecture/AR-01",
+      "discipline": "architecture",
+      "criterion": "AR-01",
+      "title": "Every important state has one authoritative home",
+      "question": "For each important piece of state, is there exactly one source of truth, with caches and projections clearly subordinate?",
+      "dimension": "state",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Assign each piece of state one authoritative store; make the rest derived.",
+      "required_evidence": "Inventory of important state and where each is authoritatively stored; any duplicates."
+    },
+    {
+      "id": "architecture/AR-10",
+      "discipline": "architecture",
+      "criterion": "AR-10",
+      "title": "Deciding, authorizing and executing are separated",
+      "question": "In the core workflow, is the component that decides what to do separate from the one that authorizes it and the one that executes it, at explicit interfaces?",
+      "dimension": "boundaries",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Separate deciding from executing and authorizing from executing at explicit interfaces.",
+      "required_evidence": "The call path for the core workflow and the interfaces between deciding, authorizing and executing.",
+      "capability": "decision-authorization-execution-separation"
+    },
+    {
+      "id": "architecture/AR-11",
+      "discipline": "architecture",
+      "criterion": "AR-11",
+      "title": "Modules have single clear responsibilities",
+      "question": "Does each module of the core workflow have one clear responsibility?",
+      "dimension": "boundaries",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Split modules that do unrelated jobs along the responsibilities they mix.",
+      "required_evidence": "Module structure and what each module does."
+    },
+    {
+      "id": "architecture/AR-03",
+      "discipline": "architecture",
+      "criterion": "AR-03",
+      "title": "Contracts at boundaries are explicit and implementation-independent",
+      "question": "Are the interfaces between components defined independently of the language, framework or vendor behind them?",
+      "dimension": "contracts",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Define boundary contracts in implementation-neutral terms.",
+      "required_evidence": "Interface definitions between components and what they leak about implementation."
+    },
+    {
+      "id": "architecture/AR-04",
+      "discipline": "architecture",
+      "criterion": "AR-04",
+      "title": "Models and vendors are replaceable",
+      "question": "Are AI models and third-party providers behind interfaces the system owns, so they can be swapped?",
+      "dimension": "independence",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Route provider calls through one owned interface per capability.",
+      "required_evidence": "Where provider SDKs are called and whether those calls are isolated behind an owned interface.",
+      "capability": "provider-replaceability"
+    },
+    {
+      "id": "architecture/AR-05",
+      "discipline": "architecture",
+      "criterion": "AR-05",
+      "title": "Complexity is proportional to need",
+      "question": "Does every service, abstraction, datastore and control plane have a demonstrated need?",
+      "dimension": "simplicity",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Remove or merge components without a demonstrated need.",
+      "required_evidence": "Inventory of components and the need each serves."
+    },
+    {
+      "id": "architecture/AR-06",
+      "discipline": "architecture",
+      "criterion": "AR-06",
+      "title": "Failure modes are identified and contained",
+      "question": "Are partial failures, retries and concurrency handled so one failure does not corrupt state or cascade?",
+      "dimension": "resilience",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Make state transitions atomic or idempotent and isolate failing dependencies.",
+      "required_evidence": "Handling of partial failure: transactions, idempotency, timeouts, isolation."
+    },
+    {
+      "id": "architecture/AR-07",
+      "discipline": "architecture",
+      "criterion": "AR-07",
+      "title": "Provenance and history are preserved",
+      "question": "For important state, can you tell where it came from, when it changed, and why?",
+      "dimension": "state",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Record who/what/when/why for changes to important state.",
+      "required_evidence": "Audit trails, event logs, versioning of important records."
+    },
+    {
+      "id": "architecture/AR-08",
+      "discipline": "architecture",
+      "criterion": "AR-08",
+      "title": "Schema changes are versioned and reversible",
+      "question": "Are changes to stored data's schema versioned, applied by migration, and reversible?",
+      "dimension": "evolution",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "insufficient_evidence",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:inconclusive",
+        "text": "path_exists: no tracked files matching migrations/*, */migrations/*, db/migrate/*, alembic/*, prisma/migrations/*"
+      },
+      "source": "check:inconclusive",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Version schema changes as migrations with a rollback path; record the schema version with stored data.",
+      "required_evidence": "Versioned migrations (with down/rollback steps or a stated forward-only policy), schema versions on stored records.",
+      "capability": "schema-evolution",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_persistent_data"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "architecture/AR-09",
+      "discipline": "architecture",
+      "criterion": "AR-09",
+      "title": "Documented architecture matches the implementation",
+      "question": "Does the code have the components, boundaries and flows the architecture documents describe?",
+      "dimension": "fidelity",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Update the docs to match reality, or build what they describe.",
+      "required_evidence": "Each documented component or flow paired with its implementation, or cited as absent."
+    },
+    {
+      "id": "cx/CX-01",
+      "discipline": "cx",
+      "criterion": "CX-01",
+      "title": "Value is clear immediately",
+      "question": "Can a new customer tell within seconds who this is for and what it does for them?",
+      "dimension": "clarity",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Lead with the customer and the outcome, not the technology.",
+      "required_evidence": "The first screen or first paragraph a customer sees, quoted."
+    },
+    {
+      "id": "cx/CX-02",
+      "discipline": "cx",
+      "criterion": "CX-02",
+      "title": "Time to first value is short and unaided",
+      "question": "Can a new customer reach a meaningful result without help? How many steps and how long?",
+      "dimension": "onboarding",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "verified",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Remove steps between signup and first result; make the first result automatic where possible.",
+      "required_evidence": "An observed first-run: steps taken, time taken, where help was needed.",
+      "kind": "outcome",
+      "outcome_of": []
+    },
+    {
+      "id": "cx/CX-03",
+      "discipline": "cx",
+      "criterion": "CX-03",
+      "title": "Errors tell the customer what to do",
+      "question": "When something goes wrong, does the customer learn what happened and how to recover?",
+      "dimension": "quality",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Rewrite errors to state the problem and the next action in customer language.",
+      "required_evidence": "Error messages and states encountered or found in the implementation."
+    },
+    {
+      "id": "cx/CX-05",
+      "discipline": "cx",
+      "criterion": "CX-05",
+      "title": "The customer is not doing the product's work",
+      "question": "Does the product deliver its promised outcome, or does the customer perform steps the product claims to automate?",
+      "dimension": "quality",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Automate the hidden steps or change the promise.",
+      "required_evidence": "The promised outcome versus the steps the customer actually performs."
+    },
+    {
+      "id": "cx/CX-06",
+      "discipline": "cx",
+      "criterion": "CX-06",
+      "title": "Core flows have no dead ends",
+      "question": "Do the main flows complete without broken states, empty screens or unexplained waits?",
+      "dimension": "quality",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "verified",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Fix broken states in the core flows before adding features.",
+      "required_evidence": "Observed runs of the core flows.",
+      "kind": "outcome",
+      "outcome_of": []
+    },
+    {
+      "id": "cx/CX-07",
+      "discipline": "cx",
+      "criterion": "CX-07",
+      "title": "Accessibility basics are met",
+      "question": "Can it be used by keyboard, with a screen reader, and with sufficient contrast?",
+      "dimension": "accessibility",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_user_interface is unknown: no graphical or web interface files found (a command-line interface is not counted)); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Fix keyboard traps, missing labels and contrast failures in the core flow.",
+      "required_evidence": "Accessibility audit output or observed keyboard/screen-reader use.",
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_user_interface is unknown: no graphical or web interface files found (a command-line interface is not counted)"
+        ],
+        "applies_when": [
+          "has_user_interface"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "cx/CX-08",
+      "discipline": "cx",
+      "criterion": "CX-08",
+      "title": "The experience beats the customer's alternative",
+      "question": "Is the core experience at least as good as what the customer does today (competitor, spreadsheet, doing nothing)?",
+      "dimension": "competitiveness",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "verified",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Close the gap on the core task before competing on breadth.",
+      "required_evidence": "Side-by-side comparison of the core task against the named alternative.",
+      "kind": "outcome",
+      "outcome_of": []
+    },
+    {
+      "id": "cx/CX-10",
+      "discipline": "cx",
+      "criterion": "CX-10",
+      "title": "Costs are disclosed before they are incurred",
+      "question": "Does the customer know what they will pay, including usage-based charges, before they incur them?",
+      "dimension": "trust",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Show costs, including usage-based ones, before they are incurred.",
+      "required_evidence": "Pricing disclosure and where it appears in the flow relative to the charge."
+    },
+    {
+      "id": "cx/CX-11",
+      "discipline": "cx",
+      "criterion": "CX-11",
+      "title": "Data use is disclosed",
+      "question": "Does the customer know what happens to their data: what is collected, where it goes, and who sees it?",
+      "dimension": "trust",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "State plainly what data is collected, where it goes and why; keep it true.",
+      "required_evidence": "Privacy or data-use statements, and whether they match what the implementation does with data."
+    },
+    {
+      "id": "cx/CX-12",
+      "discipline": "cx",
+      "criterion": "CX-12",
+      "title": "Humans can see, confirm and stop consequential AI actions",
+      "question": "Are consequential or irreversible AI actions shown to a human, with the ability to confirm, stop or reverse them?",
+      "dimension": "trust",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Require human confirmation for irreversible AI actions and give operators a stop control.",
+      "required_evidence": "Confirmation steps, review queues, stop controls and reversal paths for AI actions.",
+      "owner": "AI-10",
+      "owner_discipline": "ai-systems",
+      "lens": "Customer experience reads this as: does the customer see and confirm what the AI does on their behalf before it happens?",
+      "capability": "human-oversight",
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "cx/CX-13",
+      "discipline": "cx",
+      "criterion": "CX-13",
+      "title": "Customers can get help",
+      "question": "Is there a visible support path that reaches a person or a resolution?",
+      "dimension": "exit",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Provide a visible support path.",
+      "required_evidence": "The support channel and where the customer finds it."
+    },
+    {
+      "id": "cx/CX-14",
+      "discipline": "cx",
+      "criterion": "CX-14",
+      "title": "Customers can export their data",
+      "question": "Can customers get their data out, in a usable format, without asking?",
+      "dimension": "exit",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Provide self-service export in an open format.",
+      "required_evidence": "A self-service export and its format."
+    },
+    {
+      "id": "cx/CX-15",
+      "discipline": "cx",
+      "criterion": "CX-15",
+      "title": "Customers can cancel",
+      "question": "Can customers cancel or close their account without contacting anyone?",
+      "dimension": "exit",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Provide self-service cancellation.",
+      "required_evidence": "The cancellation path."
+    },
+    {
+      "id": "dx/DX-01",
+      "discipline": "dx",
+      "criterion": "DX-01",
+      "title": "README gets a developer to a working result",
+      "question": "Does the README say what it is, how to install it, and give a quickstart that works?",
+      "dimension": "onboarding",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "verified",
+      "scope": "full",
+      "status": "implemented",
+      "class": "gap",
+      "gap_reason": "verification_required",
+      "confidence": "medium",
+      "interpretation": {
+        "by": "check:path_exists",
+        "text": "1 file(s) matching README, README.*, readme.*"
+      },
+      "source": "check:path_exists",
+      "evidence": [
+        {
+          "kind": "document",
+          "locator": "README.md",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "engine"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Make the quickstart copy-paste runnable and test it in CI.",
+      "required_evidence": "The README (exists) and a run of its quickstart exactly as written (verified).",
+      "kind": "outcome",
+      "outcome_of": [],
+      "gate_status": "provisional",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_source_code"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "dx/DX-02",
+      "discipline": "dx",
+      "criterion": "DX-02",
+      "title": "Automated tests exist and pass",
+      "question": "Is there an automated test suite for core behavior, and does it pass?",
+      "dimension": "tooling",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "verified",
+      "scope": "full",
+      "status": "implemented",
+      "class": "gap",
+      "gap_reason": "verification_required",
+      "confidence": "medium",
+      "interpretation": {
+        "by": "check:path_exists",
+        "text": "1 file(s) matching test"
+      },
+      "source": "check:path_exists",
+      "evidence": [
+        {
+          "kind": "test",
+          "locator": "tests/test_db.py",
+          "sha256": "d82bd469875f8541795cd56ffa837b464dbf61577962e1ff3f07beff4483bb6f",
+          "provenance": "engine"
+        }
+      ],
+      "dissent": [],
+      "notes": [
+        "earlier checks inconclusive: tests_run: test execution not permitted (run with --allow-exec to execute the target's tests)"
+      ],
+      "recommendation": "Add tests for the core workflow and run them on every change.",
+      "required_evidence": "A passing test run (execution). Test files alone show the suite exists, not that it passes.",
+      "owner": "PR-01",
+      "owner_discipline": "production-readiness",
+      "lens": "Developer experience reads this as: a new contributor runs the suite from a fresh clone with the documented command.",
+      "capability": "automated-tests-pass",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_source_code"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "dx/DX-03",
+      "discipline": "dx",
+      "criterion": "DX-03",
+      "title": "Local setup is reproducible",
+      "question": "Is there a single, scripted way to get a working development environment?",
+      "dimension": "tooling",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "insufficient_evidence",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:inconclusive",
+        "text": "path_exists: no tracked files matching Makefile, justfile, Taskfile.yml, .devcontainer/*, docker-compose*.yml, compose*.yaml, scripts/setup*, scripts/bootstrap*, flake.nix, .tool-versions, .nvmrc, .python-version"
+      },
+      "source": "check:inconclusive",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Script environment setup and document it in one place.",
+      "required_evidence": "Make targets, scripts, devcontainer, compose file or equivalent."
+    },
+    {
+      "id": "dx/DX-04",
+      "discipline": "dx",
+      "criterion": "DX-04",
+      "title": "Public contracts are explicit and versioned",
+      "question": "Are the interfaces others depend on (API, schema, CLI, SDK types) defined explicitly and versioned?",
+      "dimension": "contracts",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "insufficient_evidence",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:inconclusive",
+        "text": "path_exists: no tracked files matching openapi*.json, openapi*.yaml, openapi*.yml, */openapi*, *.proto, *.graphql, schema/*.json, schemas/*.json, *.schema.json"
+      },
+      "source": "check:inconclusive",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Publish explicit, versioned contracts for every external surface.",
+      "required_evidence": "Schema or interface definitions (OpenAPI, protobuf, JSON Schema, typed SDK, CLI reference) and their versioning."
+    },
+    {
+      "id": "dx/DX-05",
+      "discipline": "dx",
+      "criterion": "DX-05",
+      "title": "License is declared",
+      "question": "Can a developer legally use it?",
+      "dimension": "legal",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "missing",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "medium",
+      "interpretation": {
+        "by": "check:path_exists",
+        "text": "no tracked files matching LICENSE, LICENSE.*, LICENCE, LICENCE.*, COPYING, COPYING.*"
+      },
+      "source": "check:path_exists",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": ".",
+          "note": "searched 8 tracked files for LICENSE, LICENSE.*, LICENCE, LICENCE.*, COPYING, COPYING.*; none found",
+          "provenance": "engine"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Add a LICENSE file.",
+      "required_evidence": "A license file or explicit statement of terms.",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "publicly_available"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "dx/DX-06",
+      "discipline": "dx",
+      "criterion": "DX-06",
+      "title": "Examples exist and are exercised",
+      "question": "Are there working examples, and are they tested so they stay working?",
+      "dimension": "documentation",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "insufficient_evidence",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:inconclusive",
+        "text": "path_exists: no tracked files matching examples/*, example/*, samples/*, */examples/*"
+      },
+      "source": "check:inconclusive",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Add a runnable example for the main use case and run it in CI.",
+      "required_evidence": "Example code and the test or CI step that runs it."
+    },
+    {
+      "id": "dx/DX-07",
+      "discipline": "dx",
+      "criterion": "DX-07",
+      "title": "Releases are versioned with a change record",
+      "question": "Can a developer tell what changed between versions?",
+      "dimension": "release",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "missing",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "medium",
+      "interpretation": {
+        "by": "check:path_exists",
+        "text": "no tracked files matching CHANGELOG*, CHANGES*, HISTORY*, RELEASES*"
+      },
+      "source": "check:path_exists",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": ".",
+          "note": "searched 8 tracked files for CHANGELOG*, CHANGES*, HISTORY*, RELEASES*; none found",
+          "provenance": "engine"
+        }
+      ],
+      "dissent": [],
+      "notes": [
+        "earlier checks inconclusive: git_tags: no tags",
+        "applicability unknown (distributes_artifacts is unknown: distributes_artifacts depends on public_release, published_package, which the target cannot settle; declare distributes_artifacts, its parts, or internal_only); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Tag releases and keep a changelog.",
+      "required_evidence": "Version tags and a changelog or release notes.",
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "distributes_artifacts is unknown: distributes_artifacts depends on public_release, published_package, which the target cannot settle; declare distributes_artifacts, its parts, or internal_only"
+        ],
+        "applies_when": [
+          "distributes_artifacts"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "dx/DX-08",
+      "discipline": "dx",
+      "criterion": "DX-08",
+      "title": "Extension points are explicit",
+      "question": "Can a developer extend behavior (plugins, adapters, hooks, providers) without modifying the core?",
+      "dimension": "extensibility",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Define and document the extension interface; add an example extension.",
+      "required_evidence": "The extension interfaces and documentation for using them."
+    },
+    {
+      "id": "dx/DX-09",
+      "discipline": "dx",
+      "criterion": "DX-09",
+      "title": "Diagnostics are actionable",
+      "question": "When a developer misuses it, do errors say what went wrong and how to fix it?",
+      "dimension": "tooling",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Make errors name the cause and the fix.",
+      "required_evidence": "Error messages produced by common misuse."
+    },
+    {
+      "id": "dx/DX-10",
+      "discipline": "dx",
+      "criterion": "DX-10",
+      "title": "Contribution path is defined",
+      "question": "Does a would-be contributor know how to propose and validate a change?",
+      "dimension": "documentation",
+      "gate": false,
+      "severity": "low",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "missing",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "medium",
+      "interpretation": {
+        "by": "check:path_exists",
+        "text": "no tracked files matching CONTRIBUTING*, .github/CONTRIBUTING*, docs/CONTRIBUTING*"
+      },
+      "source": "check:path_exists",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": ".",
+          "note": "searched 8 tracked files for CONTRIBUTING*, .github/CONTRIBUTING*, docs/CONTRIBUTING*; none found",
+          "provenance": "engine"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Add a CONTRIBUTING file.",
+      "required_evidence": "Contribution guidelines.",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "public_source"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "founder/FR-01",
+      "discipline": "founder",
+      "criterion": "FR-01",
+      "title": "A specific customer with a specific problem",
+      "question": "Does it name who has the problem, what the problem costs them today, and how they cope now?",
+      "dimension": "problem",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Name one customer segment, one painful situation, and what it costs them today.",
+      "required_evidence": "The statement of customer and problem, quoted from the target."
+    },
+    {
+      "id": "founder/FR-02",
+      "discipline": "founder",
+      "criterion": "FR-02",
+      "title": "Demand is evidenced, not asserted",
+      "question": "Is there evidence outside the founder's belief that people want this: usage, payment, commitments, waitlist conversion?",
+      "dimension": "demand",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "verified",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Get one external signal of demand (a payment, a commitment, repeated use) before building further.",
+      "required_evidence": "External records: revenue, signed LOIs, usage analytics, interview notes with named sources. A document claiming demand is 'designed'.",
+      "status_labels": {
+        "verified": "demonstrated",
+        "partial": "indirect evidence",
+        "designed": "hypothesized",
+        "contradicted": "contradicted",
+        "missing": "no demand evidence offered",
+        "unverified": "not evaluated"
+      }
+    },
+    {
+      "id": "founder/FR-03",
+      "discipline": "founder",
+      "criterion": "FR-03",
+      "title": "Value survives without the model",
+      "question": "If the LLM were removed or swapped, would the product still deliver its core value?",
+      "dimension": "value",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Move value into owned workflows, state and integrations; put the model behind a replaceable interface.",
+      "required_evidence": "The capabilities, state, workflows and integrations that carry value, located in the implementation; how model calls are isolated.",
+      "gate_status": "provisional",
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "founder/FR-04",
+      "discipline": "founder",
+      "criterion": "FR-04",
+      "title": "Differentiation is durable",
+      "question": "Is there something hard to copy: owned data, embedded workflow, integrations, distribution, trust?",
+      "dimension": "differentiation",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Identify and invest in one advantage that compounds with use.",
+      "required_evidence": "The specific advantage and why a competitor or a model provider could not replicate it in a quarter."
+    },
+    {
+      "id": "founder/FR-05",
+      "discipline": "founder",
+      "criterion": "FR-05",
+      "title": "Unit economics are plausible",
+      "question": "Is the cost to serve a customer known and below what the customer will pay?",
+      "dimension": "economics",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Measure cost to serve, including human labor, and price above it.",
+      "required_evidence": "Cost per unit (infrastructure, model, support, human labor) and price per unit, with sources."
+    },
+    {
+      "id": "founder/FR-06",
+      "discipline": "founder",
+      "criterion": "FR-06",
+      "title": "Human labor per unit is measured",
+      "question": "Is every manual step per customer, transaction or job identified and costed?",
+      "dimension": "economics",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Measure operator minutes per unit and set a target to reduce them.",
+      "required_evidence": "List of human-in-the-loop steps with frequency and time per occurrence.",
+      "owner": "OP-04",
+      "owner_discipline": "operations",
+      "lens": "Founder reads this as: is the labor counted in the cost to serve, and is the product honest that people do it?",
+      "capability": "human-labor-measured"
+    },
+    {
+      "id": "founder/FR-07",
+      "discipline": "founder",
+      "criterion": "FR-07",
+      "title": "The core workflow works end to end",
+      "question": "Does the central promised workflow actually run, from input to outcome?",
+      "dimension": "execution",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "verified",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Make one workflow work completely before adding scope.",
+      "required_evidence": "A demonstrated run of the core workflow (execution or observation).",
+      "kind": "outcome",
+      "outcome_of": []
+    },
+    {
+      "id": "founder/FR-08",
+      "discipline": "founder",
+      "criterion": "FR-08",
+      "title": "Scope is proportional to stage",
+      "question": "Is the work focused on the smallest thing that proves value, or spread across speculative scope?",
+      "dimension": "execution",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Cut or freeze speculative components until the core is proven.",
+      "required_evidence": "Inventory of components/features and which of them serve the core workflow."
+    },
+    {
+      "id": "founder/FR-09",
+      "discipline": "founder",
+      "criterion": "FR-09",
+      "title": "Momentum is sustained",
+      "question": "Is the work progressing steadily, or stalled?",
+      "dimension": "execution",
+      "gate": false,
+      "severity": "low",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "implemented",
+      "class": "pass",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "check:git_recent_activity",
+        "text": "last commit 11 days ago (threshold 60)"
+      },
+      "source": "check:git_recent_activity",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "git:4134cc3b5a33fd4fad83f7a69e48bc43c3cb56e0",
+          "note": "last commit 11 days ago",
+          "provenance": "engine"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "Recent commit or delivery history."
+    },
+    {
+      "id": "founder/FR-10",
+      "discipline": "founder",
+      "criterion": "FR-10",
+      "title": "Path to customers exists",
+      "question": "Is there a concrete way customers will find, try and buy this?",
+      "dimension": "demand",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Test one acquisition channel with real prospects.",
+      "required_evidence": "The distribution channel and evidence it works (conversions, pipeline, partner commitments)."
+    },
+    {
+      "id": "founder/FR-11",
+      "discipline": "founder",
+      "criterion": "FR-11",
+      "title": "Risks and assumptions are explicit",
+      "question": "Are the assumptions that would kill this stated, with a way to test each?",
+      "dimension": "risk",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Write down the three assumptions that would end this, and how you will test each.",
+      "required_evidence": "The list of key assumptions/risks in the target and how each will be tested."
+    },
+    {
+      "id": "operations/OP-01",
+      "discipline": "operations",
+      "criterion": "OP-01",
+      "title": "Routine operations are automated",
+      "question": "Are deploys, migrations, backups, renewals and other routine tasks automated rather than performed by hand?",
+      "dimension": "automation",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Automate the most frequent manual task first.",
+      "required_evidence": "Automation definitions for each routine task; a list of any that remain manual."
+    },
+    {
+      "id": "operations/OP-02",
+      "discipline": "operations",
+      "criterion": "OP-02",
+      "title": "Failures are detected before customers report them",
+      "question": "Are there metrics and alerts on the signals that indicate customer-facing failure?",
+      "dimension": "observability",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Alert on customer-facing symptoms (errors, latency, failed jobs), routed to an owner.",
+      "required_evidence": "Alert definitions and the signals they watch; who receives them."
+    },
+    {
+      "id": "operations/OP-04",
+      "discipline": "operations",
+      "criterion": "OP-04",
+      "title": "Human labor per unit is measured",
+      "question": "Is every manual step per customer, transaction or job identified and costed?",
+      "dimension": "cost",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Measure operator minutes per unit and set a target to reduce them.",
+      "required_evidence": "List of human-in-the-loop steps with frequency and time per occurrence.",
+      "capability": "human-labor-measured"
+    },
+    {
+      "id": "operations/OP-05",
+      "discipline": "operations",
+      "criterion": "OP-05",
+      "title": "Run cost is known",
+      "question": "Is the infrastructure, vendor and model cost known per unit and at expected scale?",
+      "dimension": "cost",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Track cost per unit and alert on anomalies.",
+      "required_evidence": "Cost data (bills, dashboards, calculations) with the unit it is expressed in."
+    },
+    {
+      "id": "operations/OP-06",
+      "discipline": "operations",
+      "criterion": "OP-06",
+      "title": "A bad release can be rolled back",
+      "question": "Is there a defined, exercised way to revert a bad release quickly?",
+      "dimension": "change",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Define a rollback path and exercise it.",
+      "required_evidence": "The rollback procedure, how long it takes, and when it was last exercised.",
+      "capability": "release-rollback",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "is_deployed_service"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "operations/OP-07",
+      "discipline": "operations",
+      "criterion": "OP-07",
+      "title": "Dependency failures are contained in practice",
+      "question": "When a vendor, API or model provider is down, slow or rate-limited, has the system been shown to degrade predictably?",
+      "dimension": "dependencies",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "verified",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Exercise each critical dependency's failure (fault injection, drills) and record the result.",
+      "required_evidence": "A test, drill or incident record showing behavior under dependency failure (execution, observation, external). Timeouts in code are PR-08.",
+      "kind": "outcome",
+      "outcome_of": [
+        "PR-08"
+      ]
+    },
+    {
+      "id": "operations/OP-08",
+      "discipline": "operations",
+      "criterion": "OP-08",
+      "title": "Background work is idempotent and recoverable",
+      "question": "Can scheduled jobs and queued work be retried safely and resumed after a crash?",
+      "dimension": "automation",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Make jobs idempotent and record progress durably.",
+      "required_evidence": "Job definitions, idempotency keys, durable queue/state, recovery procedure."
+    },
+    {
+      "id": "operations/OP-10",
+      "discipline": "operations",
+      "criterion": "OP-10",
+      "title": "Runbooks exist for the main failure modes",
+      "question": "Are the steps for responding to the main failure modes written down where an operator will find them?",
+      "dimension": "incident",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "insufficient_evidence",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:inconclusive",
+        "text": "path_exists: no tracked files matching RUNBOOK*, runbook*, */runbooks/*, docs/ops/*, docs/operations/*, OPERATIONS*, ONCALL*"
+      },
+      "source": "check:inconclusive",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Write runbooks for the top failure modes.",
+      "required_evidence": "Runbooks or an operations guide naming failure modes and responses."
+    },
+    {
+      "id": "operations/OP-11",
+      "discipline": "operations",
+      "criterion": "OP-11",
+      "title": "Incidents have a named owner",
+      "question": "When something breaks, is it clear who responds?",
+      "dimension": "incident",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Name an owner and an escalation path.",
+      "required_evidence": "On-call or ownership definitions (rotation, escalation)."
+    },
+    {
+      "id": "operations/OP-12",
+      "discipline": "operations",
+      "criterion": "OP-12",
+      "title": "Operating knowledge is written down",
+      "question": "Could someone other than the original author deploy, operate and recover this using only what is written down?",
+      "dimension": "people",
+      "gate": false,
+      "severity": "low",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Write down how to deploy, operate and recover; have a second person follow it.",
+      "required_evidence": "Documentation of setup, deployment, configuration and recovery sufficient for a second operator."
+    },
+    {
+      "id": "production-readiness/PR-01",
+      "discipline": "production-readiness",
+      "criterion": "PR-01",
+      "title": "Automated tests exist and pass",
+      "question": "Is there an automated test suite for core behavior, and does it pass?",
+      "dimension": "testing",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "verified",
+      "scope": "full",
+      "status": "implemented",
+      "class": "gap",
+      "gap_reason": "verification_required",
+      "confidence": "medium",
+      "interpretation": {
+        "by": "check:path_exists",
+        "text": "1 file(s) matching test"
+      },
+      "source": "check:path_exists",
+      "evidence": [
+        {
+          "kind": "test",
+          "locator": "tests/test_db.py",
+          "sha256": "d82bd469875f8541795cd56ffa837b464dbf61577962e1ff3f07beff4483bb6f",
+          "provenance": "engine"
+        }
+      ],
+      "dissent": [],
+      "notes": [
+        "earlier checks inconclusive: tests_run: test execution not permitted (run with --allow-exec to execute the target's tests)"
+      ],
+      "recommendation": "Add tests for the core workflow and run them on every change.",
+      "required_evidence": "A passing test run (execution). Test files alone show the suite exists, not that it passes.",
+      "capability": "automated-tests-pass",
+      "gate_status": "provisional",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_source_code"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "production-readiness/PR-02",
+      "discipline": "production-readiness",
+      "criterion": "PR-02",
+      "title": "Continuous integration runs the tests on every change",
+      "question": "Does an automated pipeline run the test suite (not only lint or build) on every change?",
+      "dimension": "delivery",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "partial",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "medium",
+      "interpretation": {
+        "by": "check:ci_runs_tests",
+        "text": "CI exists but invokes no test runner"
+      },
+      "source": "check:ci_runs_tests",
+      "evidence": [
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml",
+          "sha256": "cb83be9b8d2729c72e2b7c3c522b6e93d434ac94c25bf6d3caa6fd0720f3d3a6",
+          "note": "no test command found",
+          "provenance": "engine"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Add a CI step that runs the full test suite on every push and pull request.",
+      "required_evidence": "The CI definition and the step in it that runs the test suite; ideally a recent green run (external).",
+      "capability": "ci-runs-tests",
+      "builds_on": [
+        "PR-01"
+      ]
+    },
+    {
+      "id": "production-readiness/PR-03",
+      "discipline": "production-readiness",
+      "criterion": "PR-03",
+      "title": "Dependency versions are pinned",
+      "question": "Are dependency versions locked or pinned so the same commit builds the same artifact?",
+      "dimension": "delivery",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "missing",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "check:dependency_pinning",
+        "text": "2 unpinned dependency declaration(s)"
+      },
+      "source": "check:dependency_pinning",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "requirements.txt:1",
+          "sha256": "3bfb9f15c118bbd6f452b6aef8f4c0c328b5f953c171a0e298a7cbf52a69d5f1",
+          "excerpt": "flask",
+          "note": "version not pinned",
+          "provenance": "engine"
+        },
+        {
+          "kind": "config",
+          "locator": "requirements.txt:2",
+          "sha256": "3bfb9f15c118bbd6f452b6aef8f4c0c328b5f953c171a0e298a7cbf52a69d5f1",
+          "excerpt": "requests",
+          "note": "version not pinned",
+          "provenance": "engine"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Commit lockfiles (or pin every requirement) for every dependency manifest.",
+      "required_evidence": "A lockfile, or fully pinned requirements, for every ecosystem that declares dependencies.",
+      "capability": "reproducible-dependencies",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_dependencies"
+        ],
+        "applies_unless": [
+          "is_library"
+        ]
+      }
+    },
+    {
+      "id": "production-readiness/PR-04",
+      "discipline": "production-readiness",
+      "criterion": "PR-04",
+      "title": "No secrets in source control",
+      "question": "Are credentials, keys and environment files absent from tracked files?",
+      "dimension": "security",
+      "gate": true,
+      "severity": "critical",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "implemented",
+      "class": "pass",
+      "gap_reason": null,
+      "confidence": "medium",
+      "interpretation": {
+        "by": "check:secret_scan",
+        "text": "no known secret patterns or tracked .env files in 8 files (pattern scan of current tree only, not history)"
+      },
+      "source": "check:secret_scan",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": ".",
+          "note": "pattern scan of 8 tracked files: no matches",
+          "provenance": "engine"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "Secret scan of tracked files.",
+      "owner": "SE-01",
+      "owner_discipline": "security",
+      "lens": "A committed credential blocks go-live, whatever else is true.",
+      "capability": "secrets-excluded-from-source"
+    },
+    {
+      "id": "production-readiness/PR-05",
+      "discipline": "production-readiness",
+      "criterion": "PR-05",
+      "title": "Configuration is externalized",
+      "question": "Can the same build run in different environments without code changes?",
+      "dimension": "operability",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "implemented",
+      "class": "pass",
+      "gap_reason": null,
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:content_match",
+        "text": "pattern found in 1 file(s)"
+      },
+      "source": "check:content_match",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:9",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "excerpt": "STRIPE_KEY = os.environ.get(\"STRIPE_KEY\")",
+          "note": "line 9",
+          "provenance": "engine"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "Code that reads configuration from the environment or config files; no hard-coded endpoints or credentials."
+    },
+    {
+      "id": "production-readiness/PR-06",
+      "discipline": "production-readiness",
+      "criterion": "PR-06",
+      "title": "Health reflects real readiness",
+      "question": "Does the service expose a health or readiness signal that checks its critical dependencies, rather than always reporting OK?",
+      "dimension": "observability",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Make readiness exercise the critical dependencies (datastore, required APIs).",
+      "required_evidence": "The health/readiness handler and what it checks. A handler that returns OK unconditionally is 'partial'.",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "is_deployed_service"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "production-readiness/PR-07",
+      "discipline": "production-readiness",
+      "criterion": "PR-07",
+      "title": "Errors are logged and reported",
+      "question": "When something fails in production, will someone find out and have what they need to diagnose it?",
+      "dimension": "observability",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Log failures with context and route them to an alerting destination.",
+      "required_evidence": "Structured logging, error reporting integration, and no swallowed exceptions on critical paths.",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "is_deployed_service"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "production-readiness/PR-08",
+      "discipline": "production-readiness",
+      "criterion": "PR-08",
+      "title": "External calls have timeouts and bounded retries",
+      "question": "Do calls to databases, APIs and models have explicit timeouts, bounded retries and defined failure behavior at each call site?",
+      "dimension": "reliability",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Set explicit timeouts and bounded retries; define what the user sees when a dependency fails.",
+      "required_evidence": "Timeout and retry configuration at each external call site.",
+      "capability": "external-call-safeguards"
+    },
+    {
+      "id": "production-readiness/PR-11",
+      "discipline": "production-readiness",
+      "criterion": "PR-11",
+      "title": "Claims match the implementation",
+      "question": "Do the capabilities claimed where a reader meets them first (README opening and feature list, landing page) exist in the implementation?",
+      "dimension": "claims",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Implement the claim or remove it from the documentation.",
+      "required_evidence": "For each claim in scope: the implementing source, or the claim and the absence cited together (contradicted).",
+      "capability": "claims-match-implementation"
+    },
+    {
+      "id": "production-readiness/PR-12",
+      "discipline": "production-readiness",
+      "criterion": "PR-12",
+      "title": "Dependencies have no known critical vulnerabilities",
+      "question": "Has the dependency tree been scanned, and are critical advisories resolved?",
+      "dimension": "security",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Upgrade or replace affected dependencies; add the audit to CI.",
+      "required_evidence": "Output of a dependency audit (npm audit, pip-audit, cargo audit, govulncheck, etc.).",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_dependencies"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "production-readiness/PR-13",
+      "discipline": "production-readiness",
+      "criterion": "PR-13",
+      "title": "Deployment is automated",
+      "question": "Is deployment a repeatable automated step rather than a manual procedure?",
+      "dimension": "delivery",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "insufficient_evidence",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:inconclusive",
+        "text": "path_exists: no tracked files matching Dockerfile, */Dockerfile, docker-compose*.yml, compose*.yaml, fly.toml, vercel.json, netlify.toml, render.yaml, app.yaml, Procfile, *.tf, k8s/*, helm/*, charts/*, .github/workflows/*deploy*"
+      },
+      "source": "check:inconclusive",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Automate deployment end to end.",
+      "required_evidence": "Deployment definitions (container, platform config, IaC, deploy workflow).",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "is_deployed_service"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "production-readiness/PR-14",
+      "discipline": "production-readiness",
+      "criterion": "PR-14",
+      "title": "A bad release can be rolled back",
+      "question": "Is there a defined, exercised way to revert a bad release quickly?",
+      "dimension": "delivery",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Define a rollback path and exercise it.",
+      "required_evidence": "The rollback procedure, how long it takes, and when it was last exercised.",
+      "owner": "OP-06",
+      "owner_discipline": "operations",
+      "lens": "Going live needs a way back: a bad release must be reversible.",
+      "capability": "release-rollback",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "is_deployed_service"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "production-readiness/PR-15",
+      "discipline": "production-readiness",
+      "criterion": "PR-15",
+      "title": "Schema changes are versioned and reversible",
+      "question": "Are changes to stored data's schema versioned, applied by migration, and reversible?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "insufficient_evidence",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:inconclusive",
+        "text": "path_exists: no tracked files matching migrations/*, */migrations/*, db/migrate/*, alembic/*, prisma/migrations/*"
+      },
+      "source": "check:inconclusive",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Version schema changes as migrations with a rollback path; record the schema version with stored data.",
+      "required_evidence": "Versioned migrations (with down/rollback steps or a stated forward-only policy), schema versions on stored records.",
+      "owner": "AR-08",
+      "owner_discipline": "architecture",
+      "lens": "Going live needs schema changes that are versioned and can be reversed.",
+      "capability": "schema-evolution",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_persistent_data"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "production-readiness/PR-18",
+      "discipline": "production-readiness",
+      "criterion": "PR-18",
+      "title": "Backups the application is responsible for are implemented",
+      "question": "Where the application itself is responsible for backing up its data (it manages the datastore, or the documentation says it implements backups), is an automated backup with defined retention implemented?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Implement an automated backup with defined retention, or move the data to a store whose backups are managed and record that (PR-19).",
+      "required_evidence": "Backup code or jobs in the target (dump, snapshot, copy to another store) and their schedule and retention.",
+      "capability": "application-backups"
+    },
+    {
+      "id": "production-readiness/PR-19",
+      "discipline": "production-readiness",
+      "criterion": "PR-19",
+      "title": "Infrastructure backups are configured",
+      "question": "Is the authoritative datastore backed up by the platform or infrastructure, automatically and with defined retention?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "external",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Enable automated backups with defined retention on the datastore's platform, and keep the setting in infrastructure code.",
+      "required_evidence": "Infrastructure definitions that enable backups (e.g. backup retention in Terraform, a managed database's backup settings), or platform records (external).",
+      "capability": "infrastructure-backups",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_persistent_data"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "production-readiness/PR-20",
+      "discipline": "production-readiness",
+      "criterion": "PR-20",
+      "title": "The backup and restore procedure is documented",
+      "question": "Is it written down where backups are, how long they are kept, and how to restore from them?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Write a backup and restore runbook: location, retention, restore steps, who can perform them.",
+      "required_evidence": "A runbook or operations document that names the backup location, retention and restore steps.",
+      "capability": "backup-procedure-documented",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_persistent_data"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "production-readiness/PR-17",
+      "discipline": "production-readiness",
+      "criterion": "PR-17",
+      "title": "A restore has been performed",
+      "question": "Has data actually been restored from backup, recently, and did it work?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "verified",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Perform a restore drill and record it; repeat periodically.",
+      "required_evidence": "A record of a restore (date, what was restored, result). Backups never restored are an assumption.",
+      "kind": "outcome",
+      "outcome_of": [],
+      "builds_on": [
+        "PR-18",
+        "PR-19",
+        "PR-20"
+      ],
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_persistent_data"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "security/SE-01",
+      "discipline": "security",
+      "criterion": "SE-01",
+      "title": "No secrets in source control",
+      "question": "Are credentials, keys and environment files absent from tracked files?",
+      "dimension": "secrets",
+      "gate": true,
+      "severity": "critical",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "implemented",
+      "class": "pass",
+      "gap_reason": null,
+      "confidence": "medium",
+      "interpretation": {
+        "by": "check:secret_scan",
+        "text": "no known secret patterns or tracked .env files in 8 files (pattern scan of current tree only, not history)"
+      },
+      "source": "check:secret_scan",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": ".",
+          "note": "pattern scan of 8 tracked files: no matches",
+          "provenance": "engine"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "Secret scan of tracked files.",
+      "capability": "secrets-excluded-from-source"
+    },
+    {
+      "id": "security/SE-02",
+      "discipline": "security",
+      "criterion": "SE-02",
+      "title": "Access control is enforced server-side",
+      "question": "Is every protected operation authenticated and authorized on the server, not just hidden in the UI?",
+      "dimension": "access",
+      "gate": true,
+      "severity": "critical",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Enforce authorization at the server for every protected operation, with deny by default.",
+      "required_evidence": "The authorization check for each protected operation.",
+      "capability": "server-side-authorization"
+    },
+    {
+      "id": "security/SE-03",
+      "discipline": "security",
+      "criterion": "SE-03",
+      "title": "Untrusted input is handled safely",
+      "question": "Is input validated and are injection classes (SQL, command, path, template) addressed at each sink?",
+      "dimension": "input",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Validate at boundaries and use parameterized APIs at every sink.",
+      "required_evidence": "Input validation and the handling at each sink (queries, shell, filesystem, templates)."
+    },
+    {
+      "id": "security/SE-04",
+      "discipline": "security",
+      "criterion": "SE-04",
+      "title": "Dependencies are tracked and updated",
+      "question": "Is there automated dependency update and vulnerability alerting?",
+      "dimension": "dependencies",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "missing",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "medium",
+      "interpretation": {
+        "by": "check:path_exists",
+        "text": "no tracked files matching .github/dependabot.yml, .github/dependabot.yaml, renovate.json, .renovaterc*, .github/renovate.json"
+      },
+      "source": "check:path_exists",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": ".",
+          "note": "searched 8 tracked files for .github/dependabot.yml, .github/dependabot.yaml, renovate.json, .renovaterc*, .github/renovate.json; none found",
+          "provenance": "engine"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Enable automated dependency updates and vulnerability alerts.",
+      "required_evidence": "Dependency update/scanning configuration.",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_dependencies"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "security/SE-05",
+      "discipline": "security",
+      "criterion": "SE-05",
+      "title": "Credentials and permissions follow least privilege",
+      "question": "Do services, tokens and agents hold only the permissions their work requires?",
+      "dimension": "access",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Narrow each credential to the operations it performs.",
+      "required_evidence": "Scopes of tokens, service roles and agent tool permissions."
+    },
+    {
+      "id": "security/SE-07",
+      "discipline": "security",
+      "criterion": "SE-07",
+      "title": "Consequential actions are authorized by the system, not the model",
+      "question": "Is model output treated as a proposal, with the system, not the model, authorizing and executing actions that have side effects?",
+      "dimension": "agents",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [
+        "applicability unknown (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s)); has_agent_tools is unknown: not detected, which does not establish absence (no AI components, so no agent tools: no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Put an explicit, code-enforced authorization step between model proposals and side-effecting execution.",
+      "required_evidence": "Every path from model output to a side effect, and the authorization step on it.",
+      "owner": "AI-05",
+      "owner_discipline": "ai-systems",
+      "lens": "Security reads this as: can model output cause a side effect nobody authorized?",
+      "capability": "action-authorization",
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))",
+          "has_agent_tools is unknown: not detected, which does not establish absence (no AI components, so no agent tools: no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components",
+          "has_agent_tools"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "security/SE-08",
+      "discipline": "security",
+      "criterion": "SE-08",
+      "title": "Security events are recorded",
+      "question": "Are authentication, authorization failures and privileged actions logged for later investigation?",
+      "dimension": "detection",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Log security events with actor, action, target and time.",
+      "required_evidence": "Audit logging of security-relevant events in the code; retention if visible."
+    },
+    {
+      "id": "security/SE-09",
+      "discipline": "security",
+      "criterion": "SE-09",
+      "title": "Vulnerabilities can be reported",
+      "question": "Is there a stated way to report a vulnerability?",
+      "dimension": "process",
+      "gate": false,
+      "severity": "low",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "missing",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "medium",
+      "interpretation": {
+        "by": "check:path_exists",
+        "text": "no tracked files matching SECURITY*, .github/SECURITY*, docs/SECURITY*"
+      },
+      "source": "check:path_exists",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": ".",
+          "note": "searched 8 tracked files for SECURITY*, .github/SECURITY*, docs/SECURITY*; none found",
+          "provenance": "engine"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Add a SECURITY.md with a disclosure contact.",
+      "required_evidence": "A security policy or disclosure contact.",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "publicly_available"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "security/SE-10",
+      "discipline": "security",
+      "criterion": "SE-10",
+      "title": "Sensitive data is identified",
+      "question": "Is it written down which data is sensitive (personal, financial, credentials, customer content) and where it lives?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "List the sensitive data the system holds and where.",
+      "required_evidence": "A data inventory or classification, in docs or code (e.g. field annotations)."
+    },
+    {
+      "id": "security/SE-13",
+      "discipline": "security",
+      "criterion": "SE-13",
+      "title": "Sensitive data is encrypted in transit",
+      "question": "Is every network hop that carries sensitive data encrypted (TLS to clients, datastores and external APIs)?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Use TLS on every hop that carries sensitive data, including internal ones, and verify certificates.",
+      "required_evidence": "Connection settings for each hop: TLS endpoints, datastore connection options (sslmode), URLs used for external calls.",
+      "capability": "encryption-in-transit"
+    },
+    {
+      "id": "security/SE-14",
+      "discipline": "security",
+      "criterion": "SE-14",
+      "title": "Sensitive data is encrypted at rest",
+      "question": "Is every store that holds sensitive data encrypted at rest, by the application or the platform?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "external",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Encrypt stores of sensitive data, and keep the storage encryption setting in infrastructure code.",
+      "required_evidence": "Application-level encryption of stored fields, or storage/platform encryption settings (infrastructure definitions, external records).",
+      "capability": "encryption-at-rest"
+    },
+    {
+      "id": "security/SE-12",
+      "discipline": "security",
+      "criterion": "SE-12",
+      "title": "Sensitive data retention and deletion are defined",
+      "question": "Is it defined how long sensitive data is kept, and can it be deleted on request?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Define retention per data class and implement deletion.",
+      "required_evidence": "Retention rules and a deletion path.",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_persistent_data"
+        ],
+        "applies_unless": []
+      }
+    }
+  ],
+  "not_applicable": [],
+  "rejected_assessment_outcomes": [],
+  "distinct_findings": [
+    {
+      "owner": "DX-05",
+      "title": "License is declared",
+      "severity": "high",
+      "gate": false,
+      "outcomes": [
+        "dx/DX-05"
+      ]
+    },
+    {
+      "owner": "PR-02",
+      "title": "Continuous integration runs the tests on every change",
+      "severity": "high",
+      "gate": false,
+      "outcomes": [
+        "production-readiness/PR-02"
+      ]
+    },
+    {
+      "owner": "PR-03",
+      "title": "Dependency versions are pinned",
+      "severity": "medium",
+      "gate": false,
+      "outcomes": [
+        "production-readiness/PR-03"
+      ]
+    },
+    {
+      "owner": "SE-04",
+      "title": "Dependencies are tracked and updated",
+      "severity": "medium",
+      "gate": false,
+      "outcomes": [
+        "security/SE-04"
+      ]
+    },
+    {
+      "owner": "DX-10",
+      "title": "Contribution path is defined",
+      "severity": "low",
+      "gate": false,
+      "outcomes": [
+        "dx/DX-10"
+      ]
+    },
+    {
+      "owner": "SE-09",
+      "title": "Vulnerabilities can be reported",
+      "severity": "low",
+      "gate": false,
+      "outcomes": [
+        "security/SE-09"
+      ]
+    }
+  ],
+  "applicability": {
+    "has_ai_components": {
+      "value": null,
+      "basis": "not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))",
+      "strength": "undetected",
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    },
+    "has_agent_tools": {
+      "value": null,
+      "basis": "not detected, which does not establish absence (no AI components, so no agent tools: no model SDK, model API endpoint or AI framework found in 5 source/config file(s))",
+      "strength": "undetected",
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    },
+    "delegates_work": {
+      "value": null,
+      "basis": "not detected, which does not establish absence (no multi-agent framework, hand-off or supervisor construct found; delegation through plain API calls to another model or agent is not detectable this way)",
+      "strength": "undetected",
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    },
+    "has_persistent_data": {
+      "value": true,
+      "basis": "a datastore client, schema or migrations are present",
+      "strength": "positive",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:2",
+          "excerpt": "import sqlite3"
+        }
+      ],
+      "declared": null,
+      "conflict": null
+    },
+    "has_user_interface": {
+      "value": null,
+      "basis": "no graphical or web interface files found (a command-line interface is not counted)",
+      "strength": null,
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    },
+    "has_source_code": {
+      "value": true,
+      "basis": "4 source file(s) in the target",
+      "strength": "positive",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/__init__.py",
+          "note": "source file",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py",
+          "note": "source file",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py",
+          "note": "source file",
+          "sha256": "113322640b66a82f0593c31b2b81cf612660721b459abab5a01f05aaf60b1381"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py",
+          "note": "source file",
+          "sha256": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3"
+        }
+      ],
+      "declared": null,
+      "conflict": null
+    },
+    "internal_only": {
+      "value": null,
+      "basis": "whether distribution is restricted to an organization is not visible in the target; declare internal_only",
+      "strength": null,
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    },
+    "public_source": {
+      "value": true,
+      "basis": "declared by the reviewer (whether the source repository is publicly readable is not visible from its contents (a license file or a README addressed to outside readers does not establish it); declare public_source)",
+      "strength": "declared",
+      "evidence": [],
+      "declared": true,
+      "conflict": null
+    },
+    "public_release": {
+      "value": null,
+      "basis": "not detected, which does not establish absence (no release-publishing workflow found; releases may be made by hand)",
+      "strength": "undetected",
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    },
+    "published_package": {
+      "value": null,
+      "basis": "not detected, which does not establish absence (no package-publishing step found; packages may be published by hand)",
+      "strength": "undetected",
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    },
+    "publicly_available": {
+      "value": true,
+      "basis": "public_source: declared by the reviewer (whether the source repository is publicly readable is not visible from its contents (a license file or a README addressed to outside readers does not establish it); declare public_source)",
+      "strength": "declared",
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    },
+    "distributes_artifacts": {
+      "value": null,
+      "basis": "distributes_artifacts depends on public_release, published_package, which the target cannot settle; declare distributes_artifacts, its parts, or internal_only",
+      "strength": null,
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    },
+    "is_deployed_service": {
+      "value": true,
+      "basis": "deployment definitions or a server framework are present",
+      "strength": "positive",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:4",
+          "excerpt": "from flask"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py:2",
+          "excerpt": "from flask"
+        }
+      ],
+      "declared": null,
+      "conflict": null
+    },
+    "has_dependencies": {
+      "value": true,
+      "basis": "1 manifest(s) declare third-party dependencies",
+      "strength": "positive",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "requirements.txt",
+          "note": "declares dependencies",
+          "sha256": "3bfb9f15c118bbd6f452b6aef8f4c0c328b5f953c171a0e298a7cbf52a69d5f1"
+        }
+      ],
+      "declared": null,
+      "conflict": null
+    },
+    "is_library": {
+      "value": false,
+      "basis": "the target is a deployed service",
+      "strength": "positive",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:4",
+          "excerpt": "from flask"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py:2",
+          "excerpt": "from flask"
+        }
+      ],
+      "declared": null,
+      "conflict": null
+    }
+  },
+  "context": {
+    "public_source": true
+  },
+  "retired_criteria": [
+    {
+      "id": "AI-06",
+      "replaced_by": [
+        "AI-17"
+      ],
+      "reason": "Gated on has_agent_tools, so every agent with tools was held to a delegation requirement (v0.3 experiment: a correct not_applicable was rejected). Its authority clause duplicated AI-14. Replaced in 1.1.0 by AI-17 (result verification, applies when delegates_work).",
+      "discipline": "ai-systems"
+    },
+    {
+      "id": "AI-01",
+      "replaced_by": [
+        "AI-20",
+        "AI-21"
+      ],
+      "reason": "Compound: cases with pass criteria and the trigger that runs them are independently testable; one 'partial' hid which was missing (v0.3 challenge). Split in 1.1.0.",
+      "discipline": "ai-systems"
+    },
+    {
+      "id": "AI-12",
+      "replaced_by": [
+        "AI-18",
+        "AI-19"
+      ],
+      "reason": "Compound: in-code data restriction can be settled from a repository; provider retention cannot (v0.3 challenge, v0.4 compound review). Split in 1.1.0.",
+      "discipline": "ai-systems"
+    },
+    {
+      "id": "AR-02",
+      "replaced_by": [
+        "AR-10",
+        "AR-11"
+      ],
+      "reason": "Compound (v0.4 compound review): separation of deciding, authorizing and executing and single-responsibility modules are independently testable and differ in severity. Split in 2.1.0.",
+      "discipline": "architecture"
+    },
+    {
+      "id": "CX-04",
+      "replaced_by": [
+        "CX-10",
+        "CX-11",
+        "CX-12"
+      ],
+      "reason": "Compound: pricing, data handling and automated-action transparency are separate. Split in 2.0.0.",
+      "discipline": "cx"
+    },
+    {
+      "id": "CX-09",
+      "replaced_by": [
+        "CX-13",
+        "CX-14",
+        "CX-15"
+      ],
+      "reason": "Compound: support, data export and cancellation are separate capabilities. Split in 2.0.0.",
+      "discipline": "cx"
+    },
+    {
+      "id": "OP-03",
+      "replaced_by": [
+        "OP-10",
+        "OP-11"
+      ],
+      "reason": "Compound: runbooks can be in the repository, a named on-call owner cannot. Split in 2.0.0.",
+      "discipline": "operations"
+    },
+    {
+      "id": "OP-09",
+      "replaced_by": [
+        "OP-12"
+      ],
+      "reason": "Measured the number of git authors, which fails every solo project permanently and says nothing about whether operating knowledge is written down.",
+      "discipline": "operations"
+    },
+    {
+      "id": "PR-09",
+      "replaced_by": [
+        "PR-15",
+        "PR-18",
+        "PR-19",
+        "PR-20",
+        "PR-17"
+      ],
+      "reason": "Compound: versioned migrations can be settled from a repository, backups and restores cannot. Split in 2.0.0 into PR-15, PR-16, PR-17; PR-16 split again in 2.1.0 into PR-18, PR-19, PR-20.",
+      "discipline": "production-readiness"
+    },
+    {
+      "id": "PR-16",
+      "replaced_by": [
+        "PR-18",
+        "PR-19",
+        "PR-20"
+      ],
+      "reason": "Who provides backups decides what a repository can show (owner's decision, v0.4): application-implemented backups (PR-18) can be settled from the code; infrastructure backups (PR-19) cannot be refuted by it; the documented procedure (PR-20) is a separate fact. Split in 2.1.0.",
+      "discipline": "production-readiness"
+    },
+    {
+      "id": "PR-10",
+      "replaced_by": [
+        "PR-13",
+        "PR-14"
+      ],
+      "reason": "Compound: automated deployment and rollback are separate capabilities. Split in 2.0.0.",
+      "discipline": "production-readiness"
+    },
+    {
+      "id": "SE-06",
+      "replaced_by": [
+        "SE-10",
+        "SE-13",
+        "SE-14",
+        "SE-12"
+      ],
+      "reason": "Compound: classification, encryption and retention are separate controls; assessors disagreed on partial vs missing. Split in 2.0.0.",
+      "discipline": "security"
+    },
+    {
+      "id": "SE-11",
+      "replaced_by": [
+        "SE-13",
+        "SE-14"
+      ],
+      "reason": "Compound: transit and rest are independent controls with different visibility from a repository (v0.3 challenge). Split in 2.1.0.",
+      "discipline": "security"
+    }
+  ],
+  "artifacts": {
+    "library": {
+      "disciplines/ai-systems.toml": "2224329d9078fb5d61a3de15f2097e810904dd0c4708f6527b62ab2361f45b8e",
+      "disciplines/architecture.toml": "f55a1e5ea4ddca321c49505fab427973f77a3ec321e888c4abc2b7e7789d4ec9",
+      "disciplines/cx.toml": "321c3b307e0f87b832473fe9e719aa0cf3cc2cba81391acde11d45b9acae8d41",
+      "disciplines/dx.toml": "74a8c42afd1c0a8bc21bab12e15e66ba69ecc82d502aa5dc06d35af9087983d5",
+      "disciplines/founder.toml": "aaf7fb929df677e67acde0db1962bcb6130dbf5d27bc46b259e58f2092d3eff4",
+      "disciplines/operations.toml": "9b16aa8a99cae09646a7922f6ae7d4f162173131715de84198306f91d431f9ea",
+      "disciplines/production-readiness.toml": "3e86f94912731596d65b518ac05847f696906b60c3e602c0aaf35ac446eb9b99",
+      "disciplines/security.toml": "c69d60a8be53508e289cf39110201ac667a0ad7e1d9c03f38d6a9db99c3b0acd",
+      "standard.toml": "5d6ac14fe39d34786bf58ea61bf5e3b88525eda0a0513f608e1cb4c0a59601c1"
+    },
+    "assessments": [],
+    "cited_files": {
+      "README.md": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+      "tests/test_db.py": "d82bd469875f8541795cd56ffa837b464dbf61577962e1ff3f07beff4483bb6f",
+      ".github/workflows/ci.yml": "cb83be9b8d2729c72e2b7c3c522b6e93d434ac94c25bf6d3caa6fd0720f3d3a6",
+      "requirements.txt": "3bfb9f15c118bbd6f452b6aef8f4c0c328b5f953c171a0e298a7cbf52a69d5f1",
+      "ledgerline/app.py": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b"
+    },
+    "document": null
+  },
+  "integrity": {
+    "algorithm": "sha256-canonical-json",
+    "sha256": "d8a8ff3654a85ae5f92f8f6ae4ee5f301a9ccffe70c2bb4c6dfa3f68aac9694e"
+  }
+}

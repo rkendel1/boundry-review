@@ -124,11 +124,12 @@ A review states what it could not see:
 
 Libraries are versioned and ship side by side under
 `src/boundry_review/libraries/<name>/<version>/`. The default is the latest,
-`durable-representation@2.1.0`. `--library durable-representation@2.0.0` or
-`@1.1.0` selects an earlier one, and `--library DIR` uses any other. A run
+`durable-representation@2.2.0`. `--library durable-representation@2.1.0`,
+`@2.0.0` or `@1.1.0` selects an earlier one, and `--library DIR` uses any other. A run
 records the library it used and replays against that library, never against
 a newer one. `boundry-review libraries` lists them. What changed:
-`docs/calibration/v2.0-changes.md`, `docs/calibration/v2.1-changes.md`.
+`docs/calibration/v2.0-changes.md`, `docs/calibration/v2.1-changes.md`,
+`docs/calibration/v2.2-changes.md`.
 Versioning: MAJOR for principles or structure, MINOR for anything that can
 change a result, PATCH for wording only.
 
@@ -206,11 +207,28 @@ evidence-backed outcome takes precedence over a path-based check, because it
 can see what a glob cannot. Among several assessors, the most conservative
 status wins. Every disagreement is written into the outcome's notes.
 
+## Findings and defects
+
+A finding is one criterion's view of the target, and a defect is the
+underlying fact. From library 2.2.0, an assessor can declare that several
+findings are one defect, with one primary criterion and the others as related
+impacts that each state their consequence. The engine verifies each
+declaration against the evidence the assessor cited, and the report counts
+defects once (`defects`, "Distinct defects").
+
+- **Every affected criterion stays listed**, and statuses, gates and decisions
+  do not change.
+- **A finding with no accepted declaration counts as its own defect.**
+- **Shared evidence never merges findings.** Evidence cited by separate
+  defects is listed for review instead.
+
+See `docs/calibration/v2.2-changes.md`.
+
 ## Disciplines in this release
 
 | Discipline | Question | Criteria | Gates |
 |---|---|---|---|
-Counts are for 2.1.0 and include lenses.
+Counts are for 2.2.0 (the same criteria as 2.1.0) and include lenses.
 
 | Discipline | Question | Criteria | Gates |
 |---|---|---|---|
@@ -280,7 +298,7 @@ v0.4 adds governance (`docs/calibration/methodology-v0.4.md`).
 - **Ground truth** comes only from an independent person's adjudication of a blinded packet (`calibration/adjudication/`).
 - **Every label, packet, assessment and adjudication** is recorded in `calibration/ledger.jsonl`, which `boundry-review ledger verify` checks.
 - **`agreement --ground-truth`** is accepted only through the ledger. Same-family assessors are flagged as not independent.
-- **State.** The packets are issued, and no adjudication exists yet. The 2026-12-v0.4 round on 2.1.0 has its Claude leg. The OpenAI and human legs are not run. Report: `docs/calibration/v0.4-report.md`.
+- **State (v0.5).** The round-2 packets are issued (`calibration/adjudication/2026-12-r2/`), and no adjudication exists yet. The 2026-12-v0.4 round on 2.1.0 has its Claude leg. The OpenAI leg was attempted and refused by the API for lack of credits; its requests are prepared. The human leg has not run. There is no ground truth and no accuracy figure. Reports: `docs/calibration/v0.4-report.md`, `docs/calibration/v0.5-report.md`.
 
 v0.3 separates agreement from accuracy. Labels carry `label_status`
 (draft / disputed / adjudicated), and accuracy is computed only against

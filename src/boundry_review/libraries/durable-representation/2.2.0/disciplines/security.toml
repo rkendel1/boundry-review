@@ -1,0 +1,186 @@
+# 2.0.0 changes from 1.1.0 (see docs/calibration/v2.0-changes.md):
+#   SE-01 owns the secrets capability (PR-04 is a lens on it)
+#   SE-04 and SE-09 apply only where they can matter (dependencies; public distribution)
+#   SE-06 retired: split into SE-10 classification, SE-11 encryption, SE-12 retention
+#   SE-07 is a lens on AI-05, owned by AI Systems Assurance; not applicable without agent tools
+#   SE-08 is full scope: whether events are logged is in the code (retention is noted, not required)
+#
+# 2.1.0 changes from 2.0.0 (see docs/calibration/v2.1-changes.md):
+#   SE-02 an identity taken from a client-controlled value protects nothing: 'contradicted'
+#         (evidence directly violates the requirement), with or without a claim
+#   SE-03 coverage is judged over sinks reachable from untrusted input
+#   SE-09 applies when publicly_available (public source, release or package), not
+#         on the coarse publicly_distributed; a README addressed to outside readers is
+#         not evidence of distribution
+#   SE-11 retired: split into SE-13 in transit (visible in code) and SE-14 at rest
+#         (scope external: storage encryption is often a platform setting)
+#
+# 2.2.0 changes from 2.1.0 (see docs/calibration/v2.2-changes.md):
+#   SE-09 scope external for repositories: a platform can supply a default security policy
+[discipline]
+id = "security"
+version = "2.2.0"
+calibration = "draft"
+title = "Security Review"
+question = "What can go wrong, and how effectively is it contained?"
+targets = ["repository", "document", "application"]
+dimensions = ["secrets", "access", "input", "dependencies", "data", "agents", "detection", "process"]
+
+[discipline.labels]
+ready = "Risks identified and contained"
+conditional = "Material risks open; accept explicitly or fix"
+blocked = "Unacceptable exposure"
+undetermined = "Security posture not established"
+
+[[retired]]
+id = "SE-06"
+replaced_by = ["SE-10", "SE-13", "SE-14", "SE-12"]
+reason = "Compound: classification, encryption and retention are separate controls; assessors disagreed on partial vs missing. Split in 2.0.0."
+
+[[criteria]]
+id = "SE-01"
+capability = "secrets-excluded-from-source"
+title = "No secrets in source control"
+question = "Are credentials, keys and environment files absent from tracked files?"
+dimension = "secrets"
+severity = "critical"
+gate = true
+evidence = "Secret scan of tracked files."
+procedure = "Scan tracked files (and history where possible). Any live credential found must be rotated."
+recommendation = "Remove and rotate the secret; add secret scanning to CI."
+[[criteria.checks]]
+type = "secret_scan"
+
+[[criteria]]
+id = "SE-02"
+capability = "server-side-authorization"
+title = "Access control is enforced server-side"
+question = "Is every protected operation authenticated and authorized on the server, not just hidden in the UI?"
+dimension = "access"
+severity = "critical"
+gate = true
+evidence = "The authorization check for each protected operation."
+procedure = "Enumerate protected operations and endpoints. For each, find the server-side check. Some protected and some not is 'partial'. An identity or role taken from a client-controlled value (a header, a body field, a query parameter the client sets) protects nothing and directly violates the requirement: 'contradicted', citing the code, whether or not the docs claim access control (a refuted README claim is also PR-11). Mark not_applicable with evidence if there is no multi-user access surface."
+recommendation = "Enforce authorization at the server for every protected operation, with deny by default."
+
+[[criteria]]
+id = "SE-03"
+title = "Untrusted input is handled safely"
+question = "Is input validated and are injection classes (SQL, command, path, template) addressed at each sink?"
+dimension = "input"
+severity = "high"
+evidence = "Input validation and the handling at each sink (queries, shell, filesystem, templates)."
+procedure = "Trace untrusted input to sinks. Judge only sinks reachable from untrusted input (client input, upstream data you do not control); a sink fed only by constants does not count either way. All reachable sinks safe: 'implemented'. Some safe, some injectable: 'partial', naming the injectable ones. None safe: 'missing'. Prompt injection is AI-04."
+recommendation = "Validate at boundaries and use parameterized APIs at every sink."
+
+[[criteria]]
+id = "SE-04"
+title = "Dependencies are tracked and updated"
+question = "Is there automated dependency update and vulnerability alerting?"
+dimension = "dependencies"
+severity = "medium"
+applies_when = ["has_dependencies"]
+evidence = "Dependency update/scanning configuration."
+procedure = "Find Dependabot/Renovate or an audit step in CI."
+recommendation = "Enable automated dependency updates and vulnerability alerts."
+[[criteria.checks]]
+type = "path_exists"
+globs = [".github/dependabot.yml", ".github/dependabot.yaml", "renovate.json", ".renovaterc*", ".github/renovate.json"]
+found = "implemented"
+absent = "missing"
+
+[[criteria]]
+id = "SE-05"
+title = "Credentials and permissions follow least privilege"
+question = "Do services, tokens and agents hold only the permissions their work requires?"
+dimension = "access"
+severity = "high"
+scope = { repository = "partial" }
+evidence = "Scopes of tokens, service roles and agent tool permissions."
+procedure = "List credentials and their scopes. Compare with what each component actually needs."
+recommendation = "Narrow each credential to the operations it performs."
+
+[[criteria]]
+id = "SE-07"
+ref = "AI-05"
+dimension = "agents"
+severity = "high"
+lens = "Security reads this as: can model output cause a side effect nobody authorized?"
+
+[[criteria]]
+id = "SE-08"
+title = "Security events are recorded"
+question = "Are authentication, authorization failures and privileged actions logged for later investigation?"
+dimension = "detection"
+severity = "medium"
+evidence = "Audit logging of security-relevant events in the code; retention if visible."
+procedure = "Find where security-relevant events are logged. Note retention where it is visible; its absence from the code is not a finding."
+recommendation = "Log security events with actor, action, target and time."
+
+[[criteria]]
+id = "SE-09"
+title = "Vulnerabilities can be reported"
+question = "Is there a stated way to report a vulnerability?"
+dimension = "process"
+severity = "low"
+document_is_subject = true
+applies_when = ["publicly_available"]
+scope = { repository = "external" }
+evidence = "A security policy or disclosure contact."
+procedure = "Find SECURITY.md or equivalent (a security section in the README, a disclosure contact). A hosting platform can supply a security policy from outside the repository (an organization-wide default), so a repository without one is not shown to have none."
+recommendation = "Add a SECURITY.md with a disclosure contact."
+[[criteria.checks]]
+type = "path_exists"
+globs = ["SECURITY*", ".github/SECURITY*", "docs/SECURITY*"]
+found = "implemented"
+absent = "missing"
+
+[[criteria]]
+id = "SE-10"
+title = "Sensitive data is identified"
+question = "Is it written down which data is sensitive (personal, financial, credentials, customer content) and where it lives?"
+dimension = "data"
+severity = "medium"
+evidence = "A data inventory or classification, in docs or code (e.g. field annotations)."
+procedure = "Find any classification of sensitive data. Name the sensitive data you can see in the target and whether the classification covers it. Mark not_applicable with evidence if the system handles no sensitive data."
+recommendation = "List the sensitive data the system holds and where."
+
+[[criteria]]
+id = "SE-13"
+capability = "encryption-in-transit"
+title = "Sensitive data is encrypted in transit"
+question = "Is every network hop that carries sensitive data encrypted (TLS to clients, datastores and external APIs)?"
+dimension = "data"
+severity = "high"
+evidence = "Connection settings for each hop: TLS endpoints, datastore connection options (sslmode), URLs used for external calls."
+procedure = "List the hops that carry sensitive data. For each, find the transport setting in code or configuration. Plain-HTTP URLs or disabled TLS verification on such a hop are 'partial' (some hops) or 'missing' (all). TLS terminated by a platform in front of the service can be outside the target: say so."
+recommendation = "Use TLS on every hop that carries sensitive data, including internal ones, and verify certificates."
+
+[[criteria]]
+id = "SE-14"
+capability = "encryption-at-rest"
+title = "Sensitive data is encrypted at rest"
+question = "Is every store that holds sensitive data encrypted at rest, by the application or the platform?"
+dimension = "data"
+severity = "high"
+scope = { repository = "external", document = "external" }
+evidence = "Application-level encryption of stored fields, or storage/platform encryption settings (infrastructure definitions, external records)."
+procedure = "For each store of sensitive data, find application-level encryption or the storage encryption setting. Disk and managed-database encryption are usually platform settings outside the repository: report what the target shows; a repository that shows nothing establishes nothing."
+recommendation = "Encrypt stores of sensitive data, and keep the storage encryption setting in infrastructure code."
+
+[[criteria]]
+id = "SE-12"
+title = "Sensitive data retention and deletion are defined"
+question = "Is it defined how long sensitive data is kept, and can it be deleted on request?"
+dimension = "data"
+severity = "medium"
+scope = { repository = "partial" }
+applies_when = ["has_persistent_data"]
+evidence = "Retention rules and a deletion path."
+procedure = "Find retention settings and the deletion path for sensitive records."
+recommendation = "Define retention per data class and implement deletion."
+
+[[retired]]
+id = "SE-11"
+replaced_by = ["SE-13", "SE-14"]
+reason = "Compound: transit and rest are independent controls with different visibility from a repository (v0.3 challenge). Split in 2.1.0."

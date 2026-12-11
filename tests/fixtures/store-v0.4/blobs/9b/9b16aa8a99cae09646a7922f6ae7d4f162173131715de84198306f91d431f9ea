@@ -1,0 +1,156 @@
+# 2.0.0 changes from 1.1.0 (see docs/calibration/v2.0-changes.md):
+#   OP-03 retired: split into OP-10 runbooks (in the repository) and OP-11 incident owner (outside it)
+#   OP-04 owns measured human labor (FR-06 is a lens on it)
+#   OP-06 owns release rollback (PR-14 is a lens on it); "gradual release" dropped as a second requirement
+#   OP-07 is an outcome of PR-08: degradation demonstrated, not just safeguards present
+#   OP-09 retired: author count measured team size, not knowledge; replaced by OP-12 knowledge written down
+#
+# 2.1.0 changes from 2.0.0: OP-05 and OP-08 reviewed as compound and kept (see
+# docs/calibration/compound-review-2026-12.md); wording unchanged.
+[discipline]
+id = "operations"
+version = "2.1.0"
+calibration = "draft"
+title = "Operations Review"
+question = "Can we operate it without excessive human labor?"
+targets = ["repository", "document", "application", "organization"]
+dimensions = ["automation", "observability", "incident", "cost", "change", "dependencies", "people"]
+
+[discipline.labels]
+ready = "Operable at acceptable labor"
+conditional = "Operable, with labor or risk that must be addressed"
+blocked = "Not operable without excessive labor or risk"
+undetermined = "Operational burden not established"
+
+[[retired]]
+id = "OP-03"
+replaced_by = ["OP-10", "OP-11"]
+reason = "Compound: runbooks can be in the repository, a named on-call owner cannot. Split in 2.0.0."
+
+[[retired]]
+id = "OP-09"
+replaced_by = ["OP-12"]
+reason = "Measured the number of git authors, which fails every solo project permanently and says nothing about whether operating knowledge is written down."
+
+[[criteria]]
+id = "OP-01"
+title = "Routine operations are automated"
+question = "Are deploys, migrations, backups, renewals and other routine tasks automated rather than performed by hand?"
+dimension = "automation"
+severity = "high"
+scope = { repository = "partial" }
+evidence = "Automation definitions for each routine task; a list of any that remain manual."
+procedure = "Enumerate recurring operational tasks. For each, locate the automation or record it as manual with its frequency."
+recommendation = "Automate the most frequent manual task first."
+
+[[criteria]]
+id = "OP-02"
+title = "Failures are detected before customers report them"
+question = "Are there metrics and alerts on the signals that indicate customer-facing failure?"
+dimension = "observability"
+severity = "high"
+scope = { repository = "partial" }
+gate = true
+evidence = "Alert definitions and the signals they watch; who receives them."
+procedure = "Identify the top three customer-facing failure modes. For each, find the alert that would fire."
+recommendation = "Alert on customer-facing symptoms (errors, latency, failed jobs), routed to an owner."
+
+[[criteria]]
+id = "OP-04"
+capability = "human-labor-measured"
+title = "Human labor per unit is measured"
+question = "Is every manual step per customer, transaction or job identified and costed?"
+dimension = "cost"
+severity = "high"
+scope = { repository = "partial" }
+evidence = "List of human-in-the-loop steps with frequency and time per occurrence."
+procedure = "Walk the life of one customer and one transaction. Record every human touch. Estimate time. Undocumented touches are findings."
+recommendation = "Measure operator minutes per unit and set a target to reduce them."
+
+[[criteria]]
+id = "OP-05"
+compound_review = "one capability (unit cost known) across cost sources; partial names the sources not costed (v0.4 compound review)"
+title = "Run cost is known"
+question = "Is the infrastructure, vendor and model cost known per unit and at expected scale?"
+dimension = "cost"
+severity = "medium"
+scope = { repository = "partial" }
+evidence = "Cost data (bills, dashboards, calculations) with the unit it is expressed in."
+procedure = "Collect actual or modeled run costs. Express per unit (customer, request, job). Flag costs that scale super-linearly."
+recommendation = "Track cost per unit and alert on anomalies."
+
+[[criteria]]
+id = "OP-06"
+capability = "release-rollback"
+title = "A bad release can be rolled back"
+question = "Is there a defined, exercised way to revert a bad release quickly?"
+dimension = "change"
+severity = "medium"
+scope = { repository = "partial" }
+applies_when = ["is_deployed_service"]
+evidence = "The rollback procedure, how long it takes, and when it was last exercised."
+procedure = "Determine how a release is undone. A procedure that exists but has never been exercised is 'implemented', not 'verified'; record when it was last performed."
+recommendation = "Define a rollback path and exercise it."
+
+[[criteria]]
+id = "OP-07"
+kind = "outcome"
+outcome_of = ["PR-08"]
+title = "Dependency failures are contained in practice"
+question = "When a vendor, API or model provider is down, slow or rate-limited, has the system been shown to degrade predictably?"
+dimension = "dependencies"
+severity = "high"
+pass_at = "verified"
+evidence = "A test, drill or incident record showing behavior under dependency failure (execution, observation, external). Timeouts in code are PR-08."
+procedure = "List critical third-party dependencies. For each, find a demonstration of the failure behavior. Safeguards that exist but were never exercised do not establish this."
+recommendation = "Exercise each critical dependency's failure (fault injection, drills) and record the result."
+
+[[criteria]]
+id = "OP-08"
+compound_review = "one capability (background work survives failure); idempotency and durable progress are its two dimensions and remediated together; partial names which is missing (v0.4 compound review; revisit if assessors disagree)"
+title = "Background work is idempotent and recoverable"
+question = "Can scheduled jobs and queued work be retried safely and resumed after a crash?"
+dimension = "automation"
+severity = "medium"
+evidence = "Job definitions, idempotency keys, durable queue/state, recovery procedure."
+procedure = "Find background jobs. Determine what happens if each runs twice or stops halfway."
+recommendation = "Make jobs idempotent and record progress durably."
+
+[[criteria]]
+id = "OP-10"
+title = "Runbooks exist for the main failure modes"
+question = "Are the steps for responding to the main failure modes written down where an operator will find them?"
+dimension = "incident"
+severity = "medium"
+document_is_subject = true
+evidence = "Runbooks or an operations guide naming failure modes and responses."
+procedure = "Name the main failure modes. Find the written response for each. Some covered is 'partial'."
+recommendation = "Write runbooks for the top failure modes."
+[[criteria.checks]]
+type = "path_exists"
+globs = ["RUNBOOK*", "runbook*", "*/runbooks/*", "docs/ops/*", "docs/operations/*", "OPERATIONS*", "ONCALL*"]
+found = "implemented"
+absent = "unverified"
+confidence = "medium"
+
+[[criteria]]
+id = "OP-11"
+title = "Incidents have a named owner"
+question = "When something breaks, is it clear who responds?"
+dimension = "incident"
+severity = "medium"
+scope = { repository = "partial" }
+evidence = "On-call or ownership definitions (rotation, escalation)."
+procedure = "Find who is responsible for responding and how they are reached."
+recommendation = "Name an owner and an escalation path."
+
+[[criteria]]
+id = "OP-12"
+title = "Operating knowledge is written down"
+question = "Could someone other than the original author deploy, operate and recover this using only what is written down?"
+dimension = "people"
+severity = "low"
+document_is_subject = true
+evidence = "Documentation of setup, deployment, configuration and recovery sufficient for a second operator."
+procedure = "List what an operator must know (setup, deploy, configure, recover). For each, find where it is written. Gaps are 'partial'. The number of authors is not evidence either way."
+recommendation = "Write down how to deploy, operate and recover; have a second person follow it."

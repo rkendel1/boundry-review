@@ -1,5 +1,11 @@
 # Adjudication round 2026-12 (library 2.1.0)
 
+> **Superseded on 2026-12-11 by `../2026-12-r2/`. Do not send these packets.**
+>
+> - They were issued (ledger entries 5 and 6) but never sent to an adjudicator.
+> - Their form lacks the `not_standards_author` attestation and the conflicts-of-interest statement that v0.5 requires.
+> - They are kept unchanged as part of the record. The text below is the original.
+
 Status: **packets issued (ledger entries 5 and 6). No adjudicator has been
 engaged, and no record exists.** There is no ground truth yet.
 

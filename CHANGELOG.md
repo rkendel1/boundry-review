@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.5.0: finding integrity and independent validation
+
+Library `durable-representation@2.2.0` (default). 2.1.0, 2.0.0 and 1.1.0 are unchanged beside it.
+
+**Fixed**
+
+- **PR-18 / PR-11 double count.** One false backup claim was two findings (PR-18 `contradicted` and PR-11 `contradicted`), because PR-18's procedure contradicted the standard's own claim-versus-capability rule. 2.2.0 reports the capability under PR-18 and the claim under PR-11, declared as one defect.
+- **DX-05** concluded `missing` from a missing LICENSE file alone. It now also reads manifest license fields and the README, and asks whether terms are stated, not whether use is legal.
+- **DX-10 and SE-09** treated absence from the repository as absence. A platform can supply both, so their scope is `external`.
+
+**Added**
+
+- **Defect identity** (`[semantics] defect_identity`, `src/boundry_review/defects.py`).
+  - Assessors declare which findings are one underlying defect.
+  - The engine verifies each declaration against the cited evidence and refuses any it cannot ground.
+  - Reports count defects once, list every affected criterion, and list evidence shared across separate defects without merging.
+  - No status, class, gate or decision changes.
+- **Adjudication.**
+  - New attestation `not_standards_author`.
+  - Required `conflicts_of_interest`.
+  - A rationale for every label, and evidence for every answer except `undeterminable`.
+  - Optional `same_defect_as`.
+- **Round 2026-12-r2 packets** (ledger entries 9 and 10) supersede round 2026-12, which was never sent.
+- **`calibration/experiments/2026-12-v0.4/run_openai.py`:** the OpenAI leg as an exact, deterministic API request. Attempted; refused for lack of credits.
+- **Replay compares defect groupings** for runs that record them.
+
+**Tests**
+
+- `test_v22_finding_integrity.py`: the five adversarial cases, the ways a declaration is refused, version isolation, and CI coverage of every shipped library.
+- `test_v22_distribution.py`: public source, public package, internal software, explicit license.
+- `test_v04_reproducibility.py`: a store recorded by engine 0.4.0 with 2.1.0 replays unchanged.
+
 ## 0.4.0: calibration governance and standard integrity
 
 Library `durable-representation@2.1.0` (default; 2.0.0 and 1.1.0 unchanged beside it).

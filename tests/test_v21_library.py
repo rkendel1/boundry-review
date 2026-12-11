@@ -7,6 +7,7 @@ meaning (see also test_v03_reproducibility.py).
 
 import json
 
+from boundry_review import __version__
 from boundry_review import assessment as asmt
 from boundry_review.applicability import Resolver, parse_context
 from boundry_review.cli import main
@@ -357,7 +358,7 @@ def test_2_1_0_runs_replay_with_context_and_assessments(tmp_path, capsys):
     main(["run", "all", str(root), "--store", store, "--assessment", str(a), "--context", "public_source=true",
           "--library", V21, "--format", "json"])
     r = json.loads(capsys.readouterr().out)
-    assert r["standard"]["version"] == "2.1.0" and r["engine"]["version"] == "0.4.0"
+    assert r["standard"]["version"] == "2.1.0" and r["engine"]["version"] == __version__
     assert outcome(r, "AI-17")["class"] == "not_applicable"
     assert main(["replay", r["run_id"], "--store", store, "--format", "json"]) == 0
     rep = json.loads(capsys.readouterr().out)

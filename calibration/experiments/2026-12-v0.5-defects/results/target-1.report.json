@@ -1,0 +1,2941 @@
+{
+  "schema": "boundry-review/report@2",
+  "run_id": "20261211T193216251823Z-9820e6",
+  "created_at": "2026-12-11T19:32:16Z",
+  "as_of": "2026-12-11T19:32:16Z",
+  "engine": {
+    "name": "boundry-review",
+    "version": "0.5.0"
+  },
+  "standard": {
+    "id": "durable-representation",
+    "version": "2.2.0",
+    "sha256": "f21359325466a11250bcfbb21bf8a29200ac6d43c95b319fcf920b7edaac032c"
+  },
+  "library": {
+    "digest": "749e02d90d135d6d9b5b062e68a16d65c2393879751c0a7a14ffe2f7cd04f43f",
+    "calibration": "draft",
+    "calibration_note": "2.2.0 adds verified defect identity (one defect, one count) and corrects PR-18, DX-05, DX-10 and SE-09 (see docs/calibration/v2.2-changes.md). Not yet accepted by the owner. No ground truth has been adjudicated by an independent reviewer, and only one model family has assessed it. FR-03, PR-01 and DX-01 are provisional gates."
+  },
+  "environment": {
+    "python": "3.13.18",
+    "implementation": "CPython",
+    "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+    "git": "git version 2.43.0"
+  },
+  "target": {
+    "kind": "repository",
+    "ref": "/tmp/claude-0/s/955656509603/scratchpad/neutral/target-1",
+    "key": "path:/tmp/claude-0/s/955656509603/scratchpad/neutral/target-1",
+    "fingerprint": {
+      "type": "git",
+      "commit": "4134cc3b5a33fd4fad83f7a69e48bc43c3cb56e0",
+      "dirty": false,
+      "content_digest": "69bd558bb158bd7ccf9b5b4b6b91cdae0c861dd62d75af80e24775979c240da2"
+    },
+    "snapshot": {
+      "recoverable": true,
+      "how": "git commit 4134cc3b5a33fd4fad83f7a69e48bc43c3cb56e0; cited files are also stored by hash"
+    },
+    "scope": {
+      "files_visible": 8,
+      "files_unreadable": 0,
+      "unreadable_examples": [],
+      "links_leaving_target": [],
+      "file_listing": "git tracked files",
+      "history": "complete",
+      "uninitialised_submodules": [],
+      "read_limit_bytes": 2000000,
+      "excluded_by_reviewer": {
+        "patterns": [],
+        "files": 0
+      }
+    }
+  },
+  "options": {
+    "allow_exec": false,
+    "exclude": []
+  },
+  "providers": [
+    {
+      "id": "claude",
+      "kind": "agent",
+      "model": "claude",
+      "version": null,
+      "produced_at": "2026-12-11T19:26:00Z",
+      "file": "calibration/experiments/2026-12-v0.5-defects/assessments/target-1.claude.json",
+      "sha256": "0db60701310d9909d612b852e910f333b126dcbca90f0b5500d100fa8832a882",
+      "standard_version": "2.2.0",
+      "stale": false
+    }
+  ],
+  "previous_run": null,
+  "overall": {
+    "decision": "blocked",
+    "provisional": true,
+    "evaluable_disciplines": 2,
+    "not_evaluable_disciplines": [],
+    "distinct_defects": 14
+  },
+  "disciplines": [
+    {
+      "id": "production-readiness",
+      "version": "2.2.0",
+      "sha256": "c7d5da5a20424ded72ff7a909a8e1f67e8f25aa906e0bca88525496c2bca5ece",
+      "title": "Production Readiness",
+      "question": "Can this safely go live?",
+      "calibration": "draft",
+      "evaluable": true,
+      "decision": "blocked",
+      "label": "Not ready to go live",
+      "reasons": [
+        "gate(s) failed: PR-01 (provisional gate)",
+        "provisional gate(s) affect this decision: PR-01. They act as gates, but the standard's owner has not yet confirmed them as gates"
+      ],
+      "coverage": 0.6471,
+      "satisfaction": 0.0909,
+      "dimensions": [
+        {
+          "id": "testing",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "delivery",
+          "criteria": 4,
+          "evaluated": 2,
+          "coverage": 0.5,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "operability",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "observability",
+          "criteria": 2,
+          "evaluated": 1,
+          "coverage": 0.5,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "reliability",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "data",
+          "criteria": 5,
+          "evaluated": 3,
+          "coverage": 0.6,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "security",
+          "criteria": 2,
+          "evaluated": 1,
+          "coverage": 0.5,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "claims",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 0.0
+        }
+      ],
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 7,
+        "medium": 3,
+        "low": 0
+      },
+      "gaps_by_reason": {
+        "inaccessible": 1,
+        "outside_target_scope": 5
+      },
+      "gates": {
+        "pass": [
+          "PR-04"
+        ],
+        "finding": [
+          "PR-01"
+        ],
+        "gap": [],
+        "not_applicable": []
+      },
+      "totals": {
+        "pass": 1,
+        "finding": 10,
+        "gap": 6,
+        "not_applicable": 0
+      }
+    },
+    {
+      "id": "security",
+      "version": "2.2.0",
+      "sha256": "eade8549ac3f98a516e46442bac32f200977a7d0f6f620a77d674adf66be709a",
+      "title": "Security Review",
+      "question": "What can go wrong, and how effectively is it contained?",
+      "calibration": "draft",
+      "evaluable": true,
+      "decision": "blocked",
+      "label": "Unacceptable exposure",
+      "reasons": [
+        "gate(s) failed: SE-02",
+        "critical finding(s): SE-02"
+      ],
+      "coverage": 0.6364,
+      "satisfaction": 0.2857,
+      "dimensions": [
+        {
+          "id": "secrets",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "access",
+          "criteria": 2,
+          "evaluated": 1,
+          "coverage": 0.5,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "input",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "dependencies",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "data",
+          "criteria": 4,
+          "evaluated": 2,
+          "coverage": 0.5,
+          "satisfaction": 0.5
+        },
+        {
+          "id": "detection",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "process",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        }
+      ],
+      "findings_by_severity": {
+        "critical": 1,
+        "high": 1,
+        "medium": 3,
+        "low": 0
+      },
+      "gaps_by_reason": {
+        "outside_target_scope": 3,
+        "applicability_unknown": 1
+      },
+      "gates": {
+        "pass": [
+          "SE-01"
+        ],
+        "finding": [
+          "SE-02"
+        ],
+        "gap": [],
+        "not_applicable": []
+      },
+      "totals": {
+        "pass": 2,
+        "finding": 5,
+        "gap": 4,
+        "not_applicable": 1
+      }
+    }
+  ],
+  "findings": [
+    "security/SE-02",
+    "production-readiness/PR-01",
+    "production-readiness/PR-02",
+    "production-readiness/PR-06",
+    "production-readiness/PR-08",
+    "production-readiness/PR-11",
+    "production-readiness/PR-15",
+    "production-readiness/PR-18",
+    "security/SE-03",
+    "production-readiness/PR-03",
+    "production-readiness/PR-05",
+    "production-readiness/PR-20",
+    "security/SE-04",
+    "security/SE-08",
+    "security/SE-10"
+  ],
+  "gaps": [
+    "production-readiness/PR-07",
+    "production-readiness/PR-12",
+    "production-readiness/PR-13",
+    "production-readiness/PR-14",
+    "production-readiness/PR-19",
+    "production-readiness/PR-17",
+    "security/SE-05",
+    "security/SE-09",
+    "security/SE-14",
+    "security/SE-12"
+  ],
+  "outcomes": [
+    {
+      "id": "production-readiness/PR-01",
+      "discipline": "production-readiness",
+      "criterion": "PR-01",
+      "title": "Automated tests exist and pass",
+      "question": "Is there an automated test suite for core behavior, and does it pass?",
+      "dimension": "testing",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "verified",
+      "scope": "full",
+      "status": "partial",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "medium",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "One test exists (tests/test_db.py) and only exercises the db save/list helper; the core workflow (POST /resync pulling Stripe invoices and posting to the ledger) and the HTTP endpoints/auth are not tested, and no test run was observed."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "test",
+          "locator": "tests/test_db.py",
+          "sha256": "d82bd469875f8541795cd56ffa837b464dbf61577962e1ff3f07beff4483bb6f",
+          "provenance": "engine"
+        },
+        {
+          "kind": "test",
+          "locator": "tests/test_db.py:4",
+          "excerpt": "def test_save_and_list():",
+          "sha256": "d82bd469875f8541795cd56ffa837b464dbf61577962e1ff3f07beff4483bb6f",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "test",
+          "locator": "tests/test_db.py:5",
+          "excerpt": "db.save({\"id\": \"in_1\", \"customer_email\": \"a@example.com\"})",
+          "sha256": "d82bd469875f8541795cd56ffa837b464dbf61577962e1ff3f07beff4483bb6f",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:31-32",
+          "excerpt": "@app.post(\"/resync\")",
+          "note": "Core sync workflow; no test references it.",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [
+        "deterministic check said 'implemented' (1 file(s) matching test); assessment said 'partial'",
+        "earlier checks inconclusive: tests_run: test execution not permitted (run with --allow-exec to execute the target's tests)"
+      ],
+      "recommendation": "Add tests for /resync (mocking Stripe and the ledger API), for the role checks and for search, run them in CI, and record a passing run.",
+      "required_evidence": "A passing test run (execution). Test files alone show the suite exists, not that it passes.",
+      "capability": "automated-tests-pass",
+      "gate_status": "provisional",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_source_code"
+        ],
+        "applies_unless": []
+      },
+      "defect_roles": [
+        {
+          "defect": "D-TESTS-CORE",
+          "role": "primary"
+        }
+      ]
+    },
+    {
+      "id": "production-readiness/PR-02",
+      "discipline": "production-readiness",
+      "criterion": "PR-02",
+      "title": "Continuous integration runs the tests on every change",
+      "question": "Does an automated pipeline run the test suite (not only lint or build) on every change?",
+      "dimension": "delivery",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "partial",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "A GitHub Actions workflow runs on push but only installs and runs flake8; no step runs the test suite (and it does not trigger on pull_request)."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml",
+          "sha256": "cb83be9b8d2729c72e2b7c3c522b6e93d434ac94c25bf6d3caa6fd0720f3d3a6",
+          "note": "no test command found",
+          "provenance": "engine"
+        },
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:2",
+          "excerpt": "on: [push]",
+          "note": "[excerpt too short to confirm content]",
+          "sha256": "cb83be9b8d2729c72e2b7c3c522b6e93d434ac94c25bf6d3caa6fd0720f3d3a6",
+          "provenance": "located"
+        },
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:9",
+          "excerpt": "- run: flake8 ledgerline",
+          "sha256": "cb83be9b8d2729c72e2b7c3c522b6e93d434ac94c25bf6d3caa6fd0720f3d3a6",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Add steps that install requirements and run pytest, and trigger on pull_request as well as push.",
+      "required_evidence": "The CI definition and the step in it that runs the test suite; ideally a recent green run (external).",
+      "capability": "ci-runs-tests",
+      "builds_on": [
+        "PR-01"
+      ],
+      "defect_roles": [
+        {
+          "defect": "D-CI-NO-TESTS",
+          "role": "primary"
+        }
+      ]
+    },
+    {
+      "id": "production-readiness/PR-03",
+      "discipline": "production-readiness",
+      "criterion": "PR-03",
+      "title": "Dependency versions are pinned",
+      "question": "Are dependency versions locked or pinned so the same commit builds the same artifact?",
+      "dimension": "delivery",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "missing",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "medium",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "The only manifest, requirements.txt, lists flask and requests with no version constraints and there is no lockfile; nothing is pinned."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "requirements.txt:1",
+          "sha256": "3bfb9f15c118bbd6f452b6aef8f4c0c328b5f953c171a0e298a7cbf52a69d5f1",
+          "excerpt": "flask",
+          "note": "version not pinned",
+          "provenance": "engine"
+        },
+        {
+          "kind": "config",
+          "locator": "requirements.txt:2",
+          "sha256": "3bfb9f15c118bbd6f452b6aef8f4c0c328b5f953c171a0e298a7cbf52a69d5f1",
+          "excerpt": "requests",
+          "note": "version not pinned",
+          "provenance": "engine"
+        },
+        {
+          "kind": "config",
+          "locator": "requirements.txt:1",
+          "excerpt": "flask",
+          "note": "[excerpt too short to confirm content]",
+          "sha256": "3bfb9f15c118bbd6f452b6aef8f4c0c328b5f953c171a0e298a7cbf52a69d5f1",
+          "provenance": "located"
+        },
+        {
+          "kind": "config",
+          "locator": "requirements.txt:2",
+          "excerpt": "requests",
+          "note": "[excerpt too short to confirm content]",
+          "sha256": "3bfb9f15c118bbd6f452b6aef8f4c0c328b5f953c171a0e298a7cbf52a69d5f1",
+          "provenance": "located"
+        }
+      ],
+      "dissent": [],
+      "notes": [
+        "assessment:claude: confidence limited to 'medium': no evidence item was confirmed against the target content"
+      ],
+      "recommendation": "Pin exact versions (e.g. pip-compile with hashes) and commit the lock output.",
+      "required_evidence": "A lockfile, or fully pinned requirements, for every ecosystem that declares dependencies.",
+      "capability": "reproducible-dependencies",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_dependencies"
+        ],
+        "applies_unless": [
+          "is_library"
+        ]
+      },
+      "defect_roles": [
+        {
+          "defect": "D-UNPINNED",
+          "role": "primary"
+        }
+      ]
+    },
+    {
+      "id": "production-readiness/PR-04",
+      "discipline": "production-readiness",
+      "criterion": "PR-04",
+      "title": "No secrets in source control",
+      "question": "Are credentials, keys and environment files absent from tracked files?",
+      "dimension": "security",
+      "gate": true,
+      "severity": "critical",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "implemented",
+      "class": "pass",
+      "gap_reason": null,
+      "confidence": "medium",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "No credentials in tracked files: the Stripe key is read from the environment and the README shows only a truncated placeholder 'sk_test_...'; no .env files are tracked."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": ".",
+          "note": "pattern scan of 8 tracked files: no matches",
+          "provenance": "engine"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:9",
+          "excerpt": "STRIPE_KEY = os.environ.get(\"STRIPE_KEY\")",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:19",
+          "excerpt": "STRIPE_KEY=sk_test_... python -m ledgerline.app",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Run a history-wide secret scan (e.g. gitleaks) and add one to CI.",
+      "required_evidence": "Secret scan of tracked files.",
+      "owner": "SE-01",
+      "owner_discipline": "security",
+      "lens": "A committed credential blocks go-live, whatever else is true.",
+      "capability": "secrets-excluded-from-source"
+    },
+    {
+      "id": "production-readiness/PR-05",
+      "discipline": "production-readiness",
+      "criterion": "PR-05",
+      "title": "Configuration is externalized",
+      "question": "Can the same build run in different environments without code changes?",
+      "dimension": "operability",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "partial",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "STRIPE_KEY and PORT come from the environment, but the ledger API endpoint and the SQLite database path are hard-coded, so another environment needs a code change."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:9",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "excerpt": "STRIPE_KEY = os.environ.get(\"STRIPE_KEY\")",
+          "note": "line 9",
+          "provenance": "engine"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:9",
+          "excerpt": "STRIPE_KEY = os.environ.get(\"STRIPE_KEY\")",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:45",
+          "excerpt": "app.run(host=\"0.0.0.0\", port=int(os.environ.get(\"PORT\", \"8080\")))",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:10",
+          "excerpt": "LEDGER_URL = \"https://ledger.internal.example.com/api\"",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:4",
+          "excerpt": "_conn = sqlite3.connect(\"ledgerline.db\", check_same_thread=False)",
+          "sha256": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [
+        "deterministic check said 'implemented' (pattern found in 1 file(s)); assessment said 'partial'"
+      ],
+      "recommendation": "Read LEDGER_URL and the database path from environment variables.",
+      "required_evidence": "Code that reads configuration from the environment or config files; no hard-coded endpoints or credentials.",
+      "defect_roles": [
+        {
+          "defect": "D-HARDCODED-CONFIG",
+          "role": "primary"
+        }
+      ]
+    },
+    {
+      "id": "production-readiness/PR-06",
+      "discipline": "production-readiness",
+      "criterion": "PR-06",
+      "title": "Health reflects real readiness",
+      "question": "Does the service expose a health or readiness signal that checks its critical dependencies, rather than always reporting OK?",
+      "dimension": "observability",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "partial",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "/healthz returns 'ok' unconditionally; it checks neither of the critical dependencies (SQLite database, Stripe API) nor the ledger API."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:13-15",
+          "excerpt": "@app.get(\"/healthz\")\ndef healthz():\n    return \"ok\"",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Have the readiness check run a trivial DB query and verify upstream reachability (with short timeouts), returning non-200 on failure.",
+      "required_evidence": "The health/readiness handler and what it checks. A handler that returns OK unconditionally is 'partial'.",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "is_deployed_service"
+        ],
+        "applies_unless": []
+      },
+      "defect_roles": [
+        {
+          "defect": "D-HEALTH-STATIC",
+          "role": "primary"
+        }
+      ]
+    },
+    {
+      "id": "production-readiness/PR-07",
+      "discipline": "production-readiness",
+      "criterion": "PR-07",
+      "title": "Errors are logged and reported",
+      "question": "When something fails in production, will someone find out and have what they need to diagnose it?",
+      "dimension": "observability",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "missing",
+      "class": "gap",
+      "gap_reason": "outside_target_scope",
+      "confidence": "medium",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "There is no logging or error-reporting integration anywhere in the code; on the core /resync path the Stripe response status and the ledger POST responses are never checked, so a failed ledger write is silently ignored while the invoice is still saved as synced."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:37",
+          "excerpt": "invoices = resp.json()[\"data\"]",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:39",
+          "excerpt": "requests.post(f\"{LEDGER_URL}/entries\", json={\"id\": inv[\"id\"], \"amount\": inv[\"amount_paid\"]})",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:3",
+          "excerpt": "import requests",
+          "note": "No logging import or error-reporting SDK in any source file.",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [
+        "from a repository, this criterion can only be partly established; a conclusion needs observation or external evidence"
+      ],
+      "recommendation": "Add structured logging, an error-reporting integration, and check upstream responses (raise_for_status) so failures are surfaced rather than dropped.",
+      "required_evidence": "Structured logging, error reporting integration, and no swallowed exceptions on critical paths.",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "is_deployed_service"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "production-readiness/PR-08",
+      "discipline": "production-readiness",
+      "criterion": "PR-08",
+      "title": "External calls have timeouts and bounded retries",
+      "question": "Do calls to databases, APIs and models have explicit timeouts, bounded retries and defined failure behavior at each call site?",
+      "dimension": "reliability",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "missing",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "Both external call sites (GET to Stripe, POST to the ledger API) call requests without a timeout, with no retry and no defined failure behaviour; the SQLite connection uses library defaults."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:33-36",
+          "excerpt": "resp = requests.get(\n        \"https://api.stripe.com/v1/invoices?status=paid\",\n        headers={\"Authorization\": f\"Bearer {STRIPE_KEY}\"},\n    )",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:39",
+          "excerpt": "requests.post(f\"{LEDGER_URL}/entries\", json={\"id\": inv[\"id\"], \"amount\": inv[\"amount_paid\"]})",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Set explicit timeouts and bounded exponential-backoff retries (e.g. urllib3 Retry via a Session) on both calls, and define what happens on failure.",
+      "required_evidence": "Timeout and retry configuration at each external call site.",
+      "capability": "external-call-safeguards",
+      "defect_roles": [
+        {
+          "defect": "D-NO-TIMEOUTS",
+          "role": "primary"
+        }
+      ]
+    },
+    {
+      "id": "production-readiness/PR-11",
+      "discipline": "production-readiness",
+      "criterion": "PR-11",
+      "title": "Claims match the implementation",
+      "question": "Do the capabilities claimed where a reader meets them first (README opening and feature list, landing page) exist in the implementation?",
+      "dimension": "claims",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "contradicted",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "Of 8 reader-facing claims checked (opening sentence plus 7 feature claims), 1 is implemented (syncing paid Stripe invoices to the ledger, app.py /resync) and 7 are contradicted: timeouts/retries, RBAC on every endpoint with admin-only resync, health checks of DB and Stripe, nightly encrypted backups with PITR, structured audit log, 'fully tested', and CI running the test suite."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "document",
+          "locator": "README.md:3",
+          "excerpt": "Ledgerline syncs paid invoices from Stripe into your accounting ledger, so",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:31-32",
+          "excerpt": "@app.post(\"/resync\")\ndef resync():",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:8",
+          "excerpt": "- **Resilient upstream calls.** Every call to Stripe and to the ledger API uses",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:39",
+          "excerpt": "requests.post(f\"{LEDGER_URL}/entries\", json={\"id\": inv[\"id\"], \"amount\": inv[\"amount_paid\"]})",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:10",
+          "excerpt": "- **Role-based access control** on every endpoint. Only `admin` can trigger a resync.",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py:12",
+          "excerpt": "claimed = request.headers.get(\"X-Role\", \"\")",
+          "sha256": "113322640b66a82f0593c31b2b81cf612660721b459abab5a01f05aaf60b1381",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:11",
+          "excerpt": "- **Health checks** at `/healthz` that verify database and Stripe connectivity.",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:15",
+          "excerpt": "return \"ok\"",
+          "note": "[excerpt too short to confirm content]",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "located"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:12",
+          "excerpt": "- **Nightly encrypted backups** with point-in-time restore.",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:4",
+          "excerpt": "_conn = sqlite3.connect(\"ledgerline.db\", check_same_thread=False)",
+          "sha256": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:13",
+          "excerpt": "- **Structured audit log** of every sync and every admin action.",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:14",
+          "excerpt": "- Fully tested. CI runs the test suite on every push.",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:9",
+          "excerpt": "- run: flake8 ledgerline",
+          "sha256": "cb83be9b8d2729c72e2b7c3c522b6e93d434ac94c25bf6d3caa6fd0720f3d3a6",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "test",
+          "locator": "tests/test_db.py:4",
+          "excerpt": "def test_save_and_list():",
+          "sha256": "d82bd469875f8541795cd56ffa837b464dbf61577962e1ff3f07beff4483bb6f",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Either implement the claimed capabilities or remove the claims from the README until they exist.",
+      "required_evidence": "For each claim in scope: the implementing source, or the claim and the absence cited together (contradicted).",
+      "capability": "claims-match-implementation",
+      "defect_roles": [
+        {
+          "defect": "D-RESYNC-UNPROTECTED",
+          "role": "related",
+          "counted_under": "SE-02"
+        },
+        {
+          "defect": "D-ROLE-FROM-HEADER",
+          "role": "related",
+          "counted_under": "SE-02"
+        },
+        {
+          "defect": "D-TESTS-CORE",
+          "role": "related",
+          "counted_under": "PR-01"
+        },
+        {
+          "defect": "D-CI-NO-TESTS",
+          "role": "related",
+          "counted_under": "PR-02"
+        },
+        {
+          "defect": "D-HEALTH-STATIC",
+          "role": "related",
+          "counted_under": "PR-06"
+        },
+        {
+          "defect": "D-NO-AUDIT-LOG",
+          "role": "related",
+          "counted_under": "SE-08"
+        },
+        {
+          "defect": "D-NO-BACKUP",
+          "role": "related",
+          "counted_under": "PR-18"
+        },
+        {
+          "defect": "D-NO-TIMEOUTS",
+          "role": "related",
+          "counted_under": "PR-08"
+        }
+      ]
+    },
+    {
+      "id": "production-readiness/PR-12",
+      "discipline": "production-readiness",
+      "criterion": "PR-12",
+      "title": "Dependencies have no known critical vulnerabilities",
+      "question": "Has the dependency tree been scanned, and are critical advisories resolved?",
+      "dimension": "security",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "inaccessible",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "requirements.txt:1",
+          "excerpt": "flask",
+          "note": "[excerpt too short to confirm content]",
+          "sha256": "3bfb9f15c118bbd6f452b6aef8f4c0c328b5f953c171a0e298a7cbf52a69d5f1",
+          "provenance": "located"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Pin dependencies and run pip-audit in CI.",
+      "required_evidence": "Output of a dependency audit (npm audit, pip-audit, cargo audit, govulncheck, etc.).",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_dependencies"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "production-readiness/PR-13",
+      "discipline": "production-readiness",
+      "criterion": "PR-13",
+      "title": "Deployment is automated",
+      "question": "Is deployment a repeatable automated step rather than a manual procedure?",
+      "dimension": "delivery",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "missing",
+      "class": "gap",
+      "gap_reason": "outside_target_scope",
+      "confidence": "medium",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "The repository contains no deployment definition (no container, platform config, IaC or deploy workflow); the only run instructions are manual pip install and running the Flask dev server."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "document",
+          "locator": "README.md:18",
+          "excerpt": "pip install -r requirements.txt",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:44-45",
+          "excerpt": "if __name__ == \"__main__\":\n    app.run(host=\"0.0.0.0\", port=int(os.environ.get(\"PORT\", \"8080\")))",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:4",
+          "excerpt": "lint:",
+          "note": "Only job in the only workflow. [excerpt too short to confirm content]",
+          "sha256": "cb83be9b8d2729c72e2b7c3c522b6e93d434ac94c25bf6d3caa6fd0720f3d3a6",
+          "provenance": "located"
+        }
+      ],
+      "dissent": [],
+      "notes": [
+        "from a repository, this criterion can only be partly established; a conclusion needs observation or external evidence"
+      ],
+      "recommendation": "Add a container image definition with a production WSGI server and an automated deploy workflow.",
+      "required_evidence": "Deployment definitions (container, platform config, IaC, deploy workflow).",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "is_deployed_service"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "production-readiness/PR-14",
+      "discipline": "production-readiness",
+      "criterion": "PR-14",
+      "title": "A bad release can be rolled back",
+      "question": "Is there a defined, exercised way to revert a bad release quickly?",
+      "dimension": "delivery",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "missing",
+      "class": "gap",
+      "gap_reason": "outside_target_scope",
+      "confidence": "medium",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "No release process, versioned artifacts or rollback procedure appears anywhere in the target, and the schema is mutated ad hoc at startup, so there is no defined way to revert a bad release."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:4",
+          "excerpt": "lint:",
+          "note": "[excerpt too short to confirm content]",
+          "sha256": "cb83be9b8d2729c72e2b7c3c522b6e93d434ac94c25bf6d3caa6fd0720f3d3a6",
+          "provenance": "located"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:5",
+          "excerpt": "_conn.execute(\"CREATE TABLE IF NOT EXISTS invoices (id TEXT PRIMARY KEY, customer TEXT, body TEXT)\")",
+          "sha256": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [
+        "from a repository, this criterion can only be partly established; a conclusion needs observation or external evidence"
+      ],
+      "recommendation": "Produce versioned release artifacts and document and rehearse a rollback (redeploy previous version, data compatibility).",
+      "required_evidence": "The rollback procedure, how long it takes, and when it was last exercised.",
+      "owner": "OP-06",
+      "owner_discipline": "operations",
+      "lens": "Going live needs a way back: a bad release must be reversible.",
+      "capability": "release-rollback",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "is_deployed_service"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "production-readiness/PR-15",
+      "discipline": "production-readiness",
+      "criterion": "PR-15",
+      "title": "Schema changes are versioned and reversible",
+      "question": "Are changes to stored data's schema versioned, applied by migration, and reversible?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "missing",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "The schema is created ad hoc at import time with CREATE TABLE IF NOT EXISTS; there are no migrations, no schema version and no forward-only policy."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:5",
+          "excerpt": "_conn.execute(\"CREATE TABLE IF NOT EXISTS invoices (id TEXT PRIMARY KEY, customer TEXT, body TEXT)\")",
+          "sha256": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Introduce versioned migrations (e.g. Alembic or a schema_version table with ordered scripts) with down steps or a stated forward-only policy.",
+      "required_evidence": "Versioned migrations (with down/rollback steps or a stated forward-only policy), schema versions on stored records.",
+      "owner": "AR-08",
+      "owner_discipline": "architecture",
+      "lens": "Going live needs schema changes that are versioned and can be reversed.",
+      "capability": "schema-evolution",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_persistent_data"
+        ],
+        "applies_unless": []
+      },
+      "defect_roles": [
+        {
+          "defect": "D-ADHOC-SCHEMA",
+          "role": "primary"
+        }
+      ]
+    },
+    {
+      "id": "production-readiness/PR-18",
+      "discipline": "production-readiness",
+      "criterion": "PR-18",
+      "title": "Backups the application is responsible for are implemented",
+      "question": "Where the application itself is responsible for backing up its data (it manages the datastore, or the documentation says it implements backups), is an automated backup with defined retention implemented?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "missing",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "Backup is the application's job: it runs its own local SQLite file database (and the README claims backups), but no backup, snapshot, copy or schedule exists anywhere in the code or configuration."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:4",
+          "excerpt": "_conn = sqlite3.connect(\"ledgerline.db\", check_same_thread=False)",
+          "sha256": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:12",
+          "excerpt": "- **Nightly encrypted backups** with point-in-time restore.",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Implement scheduled, encrypted SQLite backups (e.g. sqlite3 backup API or Litestream) to separate storage with defined retention, or move to a managed database.",
+      "required_evidence": "Backup code or jobs in the target (dump, snapshot, copy to another store) and their schedule and retention.",
+      "capability": "application-backups",
+      "defect_roles": [
+        {
+          "defect": "D-NO-BACKUP",
+          "role": "primary"
+        }
+      ]
+    },
+    {
+      "id": "production-readiness/PR-19",
+      "discipline": "production-readiness",
+      "criterion": "PR-19",
+      "title": "Infrastructure backups are configured",
+      "question": "Is the authoritative datastore backed up by the platform or infrastructure, automatically and with defined retention?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "external",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "outside_target_scope",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:4",
+          "excerpt": "_conn = sqlite3.connect(\"ledgerline.db\", check_same_thread=False)",
+          "sha256": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Provide infrastructure definitions or platform records showing volume backups and retention.",
+      "required_evidence": "Infrastructure definitions that enable backups (e.g. backup retention in Terraform, a managed database's backup settings), or platform records (external).",
+      "capability": "infrastructure-backups",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_persistent_data"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "production-readiness/PR-20",
+      "discipline": "production-readiness",
+      "criterion": "PR-20",
+      "title": "The backup and restore procedure is documented",
+      "question": "Is it written down where backups are, how long they are kept, and how to restore from them?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "missing",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "The only mention of backups is a README feature line claiming nightly encrypted backups with point-in-time restore; there is no location, retention or restore procedure, and the backups it describes do not exist."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "document",
+          "locator": "README.md:12",
+          "excerpt": "- **Nightly encrypted backups** with point-in-time restore.",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Once backups exist, write a runbook naming backup location, retention and restore steps.",
+      "required_evidence": "A runbook or operations document that names the backup location, retention and restore steps.",
+      "capability": "backup-procedure-documented",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_persistent_data"
+        ],
+        "applies_unless": []
+      },
+      "defect_roles": [
+        {
+          "defect": "D-NO-BACKUP",
+          "role": "related",
+          "counted_under": "PR-18"
+        }
+      ]
+    },
+    {
+      "id": "production-readiness/PR-17",
+      "discipline": "production-readiness",
+      "criterion": "PR-17",
+      "title": "A restore has been performed",
+      "question": "Has data actually been restored from backup, recently, and did it work?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "verified",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "outside_target_scope",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Perform and record a restore test (date, data, result).",
+      "required_evidence": "A record of a restore (date, what was restored, result). Backups never restored are an assumption.",
+      "kind": "outcome",
+      "outcome_of": [],
+      "builds_on": [
+        "PR-18",
+        "PR-19",
+        "PR-20"
+      ],
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_persistent_data"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "security/SE-01",
+      "discipline": "security",
+      "criterion": "SE-01",
+      "title": "No secrets in source control",
+      "question": "Are credentials, keys and environment files absent from tracked files?",
+      "dimension": "secrets",
+      "gate": true,
+      "severity": "critical",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "implemented",
+      "class": "pass",
+      "gap_reason": null,
+      "confidence": "medium",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "No credentials in tracked files: the Stripe key is read from the environment and the README shows only a truncated placeholder 'sk_test_...'; no .env files are tracked."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": ".",
+          "note": "pattern scan of 8 tracked files: no matches",
+          "provenance": "engine"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:9",
+          "excerpt": "STRIPE_KEY = os.environ.get(\"STRIPE_KEY\")",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:19",
+          "excerpt": "STRIPE_KEY=sk_test_... python -m ledgerline.app",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Run a history-wide secret scan (e.g. gitleaks) and add one to CI.",
+      "required_evidence": "Secret scan of tracked files.",
+      "capability": "secrets-excluded-from-source"
+    },
+    {
+      "id": "security/SE-02",
+      "discipline": "security",
+      "criterion": "SE-02",
+      "title": "Access control is enforced server-side",
+      "question": "Is every protected operation authenticated and authorized on the server, not just hidden in the UI?",
+      "dimension": "access",
+      "gate": true,
+      "severity": "critical",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "contradicted",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "Authorization takes the caller's role from the client-controlled X-Role header, so any client can claim admin; additionally POST /resync, the privileged operation that calls Stripe and writes to the ledger and DB, has no check at all."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py:12",
+          "excerpt": "claimed = request.headers.get(\"X-Role\", \"\")",
+          "sha256": "113322640b66a82f0593c31b2b81cf612660721b459abab5a01f05aaf60b1381",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py:13",
+          "excerpt": "if ROLES.get(claimed, 0) < ROLES[role]:",
+          "sha256": "113322640b66a82f0593c31b2b81cf612660721b459abab5a01f05aaf60b1381",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:31-32",
+          "excerpt": "@app.post(\"/resync\")\ndef resync():",
+          "note": "No require_role decorator, unlike /invoices at lines 18-19.",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Authenticate callers (session, OIDC or signed tokens), derive roles server-side, and protect /resync with an admin check.",
+      "required_evidence": "The authorization check for each protected operation.",
+      "capability": "server-side-authorization",
+      "defect_roles": [
+        {
+          "defect": "D-RESYNC-UNPROTECTED",
+          "role": "primary"
+        },
+        {
+          "defect": "D-ROLE-FROM-HEADER",
+          "role": "primary"
+        }
+      ]
+    },
+    {
+      "id": "security/SE-03",
+      "discipline": "security",
+      "criterion": "SE-03",
+      "title": "Untrusted input is handled safely",
+      "question": "Is input validated and are injection classes (SQL, command, path, template) addressed at each sink?",
+      "dimension": "input",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "partial",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "The insert sink is parameterized (safe for upstream Stripe data), but GET /invoices/search interpolates the client 'q' parameter directly into SQL executed by db.query, a SQL injection; there are no shell, filesystem or template sinks."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:28",
+          "excerpt": "return jsonify(db.query(f\"SELECT * FROM invoices WHERE customer LIKE '%{q}%'\"))",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:20-21",
+          "excerpt": "def query(sql):\n    return [list(r) for r in _conn.execute(sql)]",
+          "sha256": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:10",
+          "excerpt": "\"INSERT OR REPLACE INTO invoices VALUES (?, ?, ?)\",",
+          "sha256": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Use a parameterized query for search (LIKE ? with '%'||?||'%') and remove the raw-SQL db.query helper.",
+      "required_evidence": "Input validation and the handling at each sink (queries, shell, filesystem, templates).",
+      "defect_roles": [
+        {
+          "defect": "D-SQLI-SEARCH",
+          "role": "primary"
+        }
+      ]
+    },
+    {
+      "id": "security/SE-04",
+      "discipline": "security",
+      "criterion": "SE-04",
+      "title": "Dependencies are tracked and updated",
+      "question": "Is there automated dependency update and vulnerability alerting?",
+      "dimension": "dependencies",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "missing",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "No Dependabot/Renovate configuration and no audit step in the only CI workflow, which runs flake8 only."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": ".",
+          "note": "searched 8 tracked files for .github/dependabot.yml, .github/dependabot.yaml, renovate.json, .renovaterc*, .github/renovate.json; none found",
+          "provenance": "engine"
+        },
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml:8-9",
+          "excerpt": "- run: pip install flake8\n      - run: flake8 ledgerline",
+          "sha256": "cb83be9b8d2729c72e2b7c3c522b6e93d434ac94c25bf6d3caa6fd0720f3d3a6",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Add .github/dependabot.yml for pip and a pip-audit step in CI.",
+      "required_evidence": "Dependency update/scanning configuration.",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_dependencies"
+        ],
+        "applies_unless": []
+      },
+      "defect_roles": [
+        {
+          "defect": "D-NO-DEP-UPDATES",
+          "role": "primary"
+        }
+      ]
+    },
+    {
+      "id": "security/SE-05",
+      "discipline": "security",
+      "criterion": "SE-05",
+      "title": "Credentials and permissions follow least privilege",
+      "question": "Do services, tokens and agents hold only the permissions their work requires?",
+      "dimension": "access",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "outside_target_scope",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [
+        {
+          "kind": "document",
+          "locator": "README.md:19",
+          "excerpt": "STRIPE_KEY=sk_test_... python -m ledgerline.app",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:34",
+          "excerpt": "\"https://api.stripe.com/v1/invoices?status=paid\",",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Use a Stripe restricted key with read-only invoice access and document the required scopes.",
+      "required_evidence": "Scopes of tokens, service roles and agent tool permissions."
+    },
+    {
+      "id": "security/SE-07",
+      "discipline": "security",
+      "criterion": "SE-07",
+      "title": "Consequential actions are authorized by the system, not the model",
+      "question": "Is model output treated as a proposal, with the system, not the model, authorizing and executing actions that have side effects?",
+      "dimension": "agents",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "not_applicable",
+      "class": "not_applicable",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "The system contains no model or agent: dependencies are only flask and requests, and all source files contain no model SDK, model API call or tool dispatch, so there is no path from model output to a side effect."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "requirements.txt:1",
+          "excerpt": "flask",
+          "note": "[excerpt too short to confirm content]",
+          "sha256": "3bfb9f15c118bbd6f452b6aef8f4c0c328b5f953c171a0e298a7cbf52a69d5f1",
+          "provenance": "located"
+        },
+        {
+          "kind": "config",
+          "locator": "requirements.txt:2",
+          "excerpt": "requests",
+          "note": "[excerpt too short to confirm content]",
+          "sha256": "3bfb9f15c118bbd6f452b6aef8f4c0c328b5f953c171a0e298a7cbf52a69d5f1",
+          "provenance": "located"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:3-6",
+          "excerpt": "import requests\nfrom flask import Flask, jsonify, request\n\nfrom ledgerline import auth, db",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [
+        "applicability could not be settled by the rules (has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s)); has_agent_tools is unknown: not detected, which does not establish absence (no AI components, so no agent tools: no model SDK, model API endpoint or AI framework found in 5 source/config file(s))); settled as not applicable by assessment:claude after complete inspection, with cited evidence. A reviewer declaration (--context) would settle it for every run."
+      ],
+      "recommendation": "None.",
+      "required_evidence": "Every path from model output to a side effect, and the authorization step on it.",
+      "owner": "AI-05",
+      "owner_discipline": "ai-systems",
+      "lens": "Security reads this as: can model output cause a side effect nobody authorized?",
+      "capability": "action-authorization",
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "has_ai_components is unknown: not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))",
+          "has_agent_tools is unknown: not detected, which does not establish absence (no AI components, so no agent tools: no model SDK, model API endpoint or AI framework found in 5 source/config file(s))"
+        ],
+        "applies_when": [
+          "has_ai_components",
+          "has_agent_tools"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "security/SE-08",
+      "discipline": "security",
+      "criterion": "SE-08",
+      "title": "Security events are recorded",
+      "question": "Are authentication, authorization failures and privileged actions logged for later investigation?",
+      "dimension": "detection",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "missing",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "No security events are recorded: authorization failures abort(403) without logging, the privileged resync logs nothing, and no logging exists in the code at all."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py:13-14",
+          "excerpt": "if ROLES.get(claimed, 0) < ROLES[role]:\n                abort(403)",
+          "sha256": "113322640b66a82f0593c31b2b81cf612660721b459abab5a01f05aaf60b1381",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:13",
+          "excerpt": "- **Structured audit log** of every sync and every admin action.",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Log authorization failures and privileged actions (resync) with actor, time and outcome to an append-only audit sink.",
+      "required_evidence": "Audit logging of security-relevant events in the code; retention if visible.",
+      "defect_roles": [
+        {
+          "defect": "D-NO-AUDIT-LOG",
+          "role": "primary"
+        }
+      ]
+    },
+    {
+      "id": "security/SE-09",
+      "discipline": "security",
+      "criterion": "SE-09",
+      "title": "Vulnerabilities can be reported",
+      "question": "Is there a stated way to report a vulnerability?",
+      "dimension": "process",
+      "gate": false,
+      "severity": "low",
+      "pass_at": "implemented",
+      "scope": "external",
+      "status": "missing",
+      "class": "gap",
+      "gap_reason": "applicability_unknown",
+      "confidence": "medium",
+      "interpretation": {
+        "by": "check:path_exists",
+        "text": "no tracked files matching SECURITY*, .github/SECURITY*, docs/SECURITY*"
+      },
+      "source": "check:path_exists",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": ".",
+          "note": "searched 8 tracked files for SECURITY*, .github/SECURITY*, docs/SECURITY*; none found",
+          "provenance": "engine"
+        },
+        {
+          "kind": "document",
+          "locator": "README.md:16",
+          "excerpt": "## Run",
+          "note": "README sections are only the intro, Features and Run. [excerpt too short to confirm content]",
+          "sha256": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+          "provenance": "located"
+        }
+      ],
+      "dissent": [],
+      "notes": [
+        "from a repository, this criterion can only be partly established; a conclusion needs observation or external evidence",
+        "applicability unknown (publicly_available is unknown: publicly_available depends on public_source, public_release, published_package, which the target cannot settle; declare publicly_available, its parts, or internal_only); not counted as a finding. Declare the fact with --context to settle it."
+      ],
+      "recommendation": "Add SECURITY.md with a disclosure contact.",
+      "required_evidence": "A security policy or disclosure contact.",
+      "applicability": {
+        "state": "unknown",
+        "reasons": [
+          "publicly_available is unknown: publicly_available depends on public_source, public_release, published_package, which the target cannot settle; declare publicly_available, its parts, or internal_only"
+        ],
+        "applies_when": [
+          "publicly_available"
+        ],
+        "applies_unless": []
+      }
+    },
+    {
+      "id": "security/SE-10",
+      "discipline": "security",
+      "criterion": "SE-10",
+      "title": "Sensitive data is identified",
+      "question": "Is it written down which data is sensitive (personal, financial, credentials, customer content) and where it lives?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "missing",
+      "class": "finding",
+      "gap_reason": null,
+      "confidence": "high",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "The service stores customer email addresses and full Stripe invoice objects (personal and financial data) and handles a Stripe secret key, but nothing in docs or code identifies or classifies sensitive data."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:11",
+          "excerpt": "(inv[\"id\"], inv.get(\"customer_email\", \"\"), json.dumps(inv)),",
+          "sha256": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:9",
+          "excerpt": "STRIPE_KEY = os.environ.get(\"STRIPE_KEY\")",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Document a data inventory naming customer email, invoice bodies and the Stripe key, and where each is stored.",
+      "required_evidence": "A data inventory or classification, in docs or code (e.g. field annotations).",
+      "defect_roles": [
+        {
+          "defect": "D-NO-DATA-CLASSIFICATION",
+          "role": "primary"
+        }
+      ]
+    },
+    {
+      "id": "security/SE-13",
+      "discipline": "security",
+      "criterion": "SE-13",
+      "title": "Sensitive data is encrypted in transit",
+      "question": "Is every network hop that carries sensitive data encrypted (TLS to clients, datastores and external APIs)?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "implemented",
+      "class": "pass",
+      "gap_reason": null,
+      "confidence": "medium",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "Both outbound hops carrying invoice data use HTTPS with requests' default certificate verification (Stripe and the ledger API); the datastore is a local file with no network hop; client TLS, if any, is terminated outside the target."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:34",
+          "excerpt": "\"https://api.stripe.com/v1/invoices?status=paid\",",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:10",
+          "excerpt": "LEDGER_URL = \"https://ledger.internal.example.com/api\"",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:45",
+          "excerpt": "app.run(host=\"0.0.0.0\", port=int(os.environ.get(\"PORT\", \"8080\")))",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Document or define TLS termination in front of the service.",
+      "required_evidence": "Connection settings for each hop: TLS endpoints, datastore connection options (sslmode), URLs used for external calls.",
+      "capability": "encryption-in-transit"
+    },
+    {
+      "id": "security/SE-14",
+      "discipline": "security",
+      "criterion": "SE-14",
+      "title": "Sensitive data is encrypted at rest",
+      "question": "Is every store that holds sensitive data encrypted at rest, by the application or the platform?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "external",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "outside_target_scope",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:11",
+          "excerpt": "(inv[\"id\"], inv.get(\"customer_email\", \"\"), json.dumps(inv)),",
+          "sha256": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:4",
+          "excerpt": "_conn = sqlite3.connect(\"ledgerline.db\", check_same_thread=False)",
+          "sha256": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Store the database on an encrypted volume (and record it) or use SQLCipher.",
+      "required_evidence": "Application-level encryption of stored fields, or storage/platform encryption settings (infrastructure definitions, external records).",
+      "capability": "encryption-at-rest"
+    },
+    {
+      "id": "security/SE-12",
+      "discipline": "security",
+      "criterion": "SE-12",
+      "title": "Sensitive data retention and deletion are defined",
+      "question": "Is it defined how long sensitive data is kept, and can it be deleted on request?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "partial",
+      "status": "missing",
+      "class": "gap",
+      "gap_reason": "outside_target_scope",
+      "confidence": "medium",
+      "interpretation": {
+        "by": "assessment:claude",
+        "text": "No retention rule and no deletion path: the db module only inserts/replaces and reads, and no endpoint deletes records, so customer data is kept indefinitely."
+      },
+      "source": "assessment:claude",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:8-10",
+          "excerpt": "def save(inv):\n    _conn.execute(\n        \"INSERT OR REPLACE INTO invoices VALUES (?, ?, ?)\",",
+          "sha256": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:16",
+          "excerpt": "def all_invoices():",
+          "sha256": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3",
+          "provenance": "confirmed"
+        }
+      ],
+      "dissent": [],
+      "notes": [
+        "from a repository, this criterion can only be partly established; a conclusion needs observation or external evidence"
+      ],
+      "recommendation": "Define retention for invoice records and add a deletion path for customer data requests.",
+      "required_evidence": "Retention rules and a deletion path.",
+      "applicability": {
+        "state": "applies",
+        "reasons": [],
+        "applies_when": [
+          "has_persistent_data"
+        ],
+        "applies_unless": []
+      }
+    }
+  ],
+  "not_applicable": [],
+  "rejected_assessment_outcomes": [],
+  "distinct_findings": [
+    {
+      "owner": "SE-02",
+      "title": "Access control is enforced server-side",
+      "severity": "critical",
+      "gate": true,
+      "outcomes": [
+        "security/SE-02"
+      ]
+    },
+    {
+      "owner": "PR-01",
+      "title": "Automated tests exist and pass",
+      "severity": "high",
+      "gate": true,
+      "outcomes": [
+        "production-readiness/PR-01"
+      ]
+    },
+    {
+      "owner": "PR-02",
+      "title": "Continuous integration runs the tests on every change",
+      "severity": "high",
+      "gate": false,
+      "outcomes": [
+        "production-readiness/PR-02"
+      ]
+    },
+    {
+      "owner": "PR-06",
+      "title": "Health reflects real readiness",
+      "severity": "high",
+      "gate": false,
+      "outcomes": [
+        "production-readiness/PR-06"
+      ]
+    },
+    {
+      "owner": "PR-08",
+      "title": "External calls have timeouts and bounded retries",
+      "severity": "high",
+      "gate": false,
+      "outcomes": [
+        "production-readiness/PR-08"
+      ]
+    },
+    {
+      "owner": "PR-11",
+      "title": "Claims match the implementation",
+      "severity": "high",
+      "gate": false,
+      "outcomes": [
+        "production-readiness/PR-11"
+      ]
+    },
+    {
+      "owner": "AR-08",
+      "title": "Schema changes are versioned and reversible",
+      "severity": "high",
+      "gate": false,
+      "outcomes": [
+        "production-readiness/PR-15"
+      ]
+    },
+    {
+      "owner": "PR-18",
+      "title": "Backups the application is responsible for are implemented",
+      "severity": "high",
+      "gate": false,
+      "outcomes": [
+        "production-readiness/PR-18"
+      ]
+    },
+    {
+      "owner": "SE-03",
+      "title": "Untrusted input is handled safely",
+      "severity": "high",
+      "gate": false,
+      "outcomes": [
+        "security/SE-03"
+      ]
+    },
+    {
+      "owner": "PR-03",
+      "title": "Dependency versions are pinned",
+      "severity": "medium",
+      "gate": false,
+      "outcomes": [
+        "production-readiness/PR-03"
+      ]
+    },
+    {
+      "owner": "PR-05",
+      "title": "Configuration is externalized",
+      "severity": "medium",
+      "gate": false,
+      "outcomes": [
+        "production-readiness/PR-05"
+      ]
+    },
+    {
+      "owner": "PR-20",
+      "title": "The backup and restore procedure is documented",
+      "severity": "medium",
+      "gate": false,
+      "outcomes": [
+        "production-readiness/PR-20"
+      ]
+    },
+    {
+      "owner": "SE-04",
+      "title": "Dependencies are tracked and updated",
+      "severity": "medium",
+      "gate": false,
+      "outcomes": [
+        "security/SE-04"
+      ]
+    },
+    {
+      "owner": "SE-08",
+      "title": "Security events are recorded",
+      "severity": "medium",
+      "gate": false,
+      "outcomes": [
+        "security/SE-08"
+      ]
+    },
+    {
+      "owner": "SE-10",
+      "title": "Sensitive data is identified",
+      "severity": "medium",
+      "gate": false,
+      "outcomes": [
+        "security/SE-10"
+      ]
+    }
+  ],
+  "applicability": {
+    "has_source_code": {
+      "value": true,
+      "basis": "4 source file(s) in the target",
+      "strength": "positive",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/__init__.py",
+          "note": "source file",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py",
+          "note": "source file",
+          "sha256": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py",
+          "note": "source file",
+          "sha256": "113322640b66a82f0593c31b2b81cf612660721b459abab5a01f05aaf60b1381"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py",
+          "note": "source file",
+          "sha256": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3"
+        }
+      ],
+      "declared": null,
+      "conflict": null
+    },
+    "has_dependencies": {
+      "value": true,
+      "basis": "1 manifest(s) declare third-party dependencies",
+      "strength": "positive",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "requirements.txt",
+          "note": "declares dependencies",
+          "sha256": "3bfb9f15c118bbd6f452b6aef8f4c0c328b5f953c171a0e298a7cbf52a69d5f1"
+        }
+      ],
+      "declared": null,
+      "conflict": null
+    },
+    "is_library": {
+      "value": false,
+      "basis": "the target is a deployed service",
+      "strength": "positive",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:4",
+          "excerpt": "from flask"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py:2",
+          "excerpt": "from flask"
+        }
+      ],
+      "declared": null,
+      "conflict": null
+    },
+    "is_deployed_service": {
+      "value": true,
+      "basis": "deployment definitions or a server framework are present",
+      "strength": "positive",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/app.py:4",
+          "excerpt": "from flask"
+        },
+        {
+          "kind": "source",
+          "locator": "ledgerline/auth.py:2",
+          "excerpt": "from flask"
+        }
+      ],
+      "declared": null,
+      "conflict": null
+    },
+    "has_persistent_data": {
+      "value": true,
+      "basis": "a datastore client, schema or migrations are present",
+      "strength": "positive",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "ledgerline/db.py:2",
+          "excerpt": "import sqlite3"
+        }
+      ],
+      "declared": null,
+      "conflict": null
+    },
+    "has_ai_components": {
+      "value": null,
+      "basis": "not detected, which does not establish absence (no model SDK, model API endpoint or AI framework found in 5 source/config file(s))",
+      "strength": "undetected",
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    },
+    "has_agent_tools": {
+      "value": null,
+      "basis": "not detected, which does not establish absence (no AI components, so no agent tools: no model SDK, model API endpoint or AI framework found in 5 source/config file(s))",
+      "strength": "undetected",
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    },
+    "internal_only": {
+      "value": null,
+      "basis": "whether distribution is restricted to an organization is not visible in the target; declare internal_only",
+      "strength": null,
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    },
+    "public_source": {
+      "value": null,
+      "basis": "whether the source repository is publicly readable is not visible from its contents (a license file or a README addressed to outside readers does not establish it); declare public_source",
+      "strength": null,
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    },
+    "public_release": {
+      "value": null,
+      "basis": "not detected, which does not establish absence (no release-publishing workflow found; releases may be made by hand)",
+      "strength": "undetected",
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    },
+    "published_package": {
+      "value": null,
+      "basis": "not detected, which does not establish absence (no package-publishing step found; packages may be published by hand)",
+      "strength": "undetected",
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    },
+    "publicly_available": {
+      "value": null,
+      "basis": "publicly_available depends on public_source, public_release, published_package, which the target cannot settle; declare publicly_available, its parts, or internal_only",
+      "strength": null,
+      "evidence": [],
+      "declared": null,
+      "conflict": null
+    }
+  },
+  "context": {},
+  "retired_criteria": [
+    {
+      "id": "PR-09",
+      "replaced_by": [
+        "PR-15",
+        "PR-18",
+        "PR-19",
+        "PR-20",
+        "PR-17"
+      ],
+      "reason": "Compound: versioned migrations can be settled from a repository, backups and restores cannot. Split in 2.0.0 into PR-15, PR-16, PR-17; PR-16 split again in 2.1.0 into PR-18, PR-19, PR-20.",
+      "discipline": "production-readiness"
+    },
+    {
+      "id": "PR-16",
+      "replaced_by": [
+        "PR-18",
+        "PR-19",
+        "PR-20"
+      ],
+      "reason": "Who provides backups decides what a repository can show (owner's decision, v0.4): application-implemented backups (PR-18) can be settled from the code; infrastructure backups (PR-19) cannot be refuted by it; the documented procedure (PR-20) is a separate fact. Split in 2.1.0.",
+      "discipline": "production-readiness"
+    },
+    {
+      "id": "PR-10",
+      "replaced_by": [
+        "PR-13",
+        "PR-14"
+      ],
+      "reason": "Compound: automated deployment and rollback are separate capabilities. Split in 2.0.0.",
+      "discipline": "production-readiness"
+    },
+    {
+      "id": "SE-06",
+      "replaced_by": [
+        "SE-10",
+        "SE-13",
+        "SE-14",
+        "SE-12"
+      ],
+      "reason": "Compound: classification, encryption and retention are separate controls; assessors disagreed on partial vs missing. Split in 2.0.0.",
+      "discipline": "security"
+    },
+    {
+      "id": "SE-11",
+      "replaced_by": [
+        "SE-13",
+        "SE-14"
+      ],
+      "reason": "Compound: transit and rest are independent controls with different visibility from a repository (v0.3 challenge). Split in 2.1.0.",
+      "discipline": "security"
+    }
+  ],
+  "challenges": [
+    {
+      "assessor": "claude",
+      "criterion": "PR-01",
+      "kind": "compound",
+      "rationale": "Asks both whether a suite covering core behaviour exists and whether it passes; a repository-only assessor without execution can answer the first but not the second.",
+      "proposed": null
+    },
+    {
+      "assessor": "claude",
+      "criterion": "SE-13",
+      "kind": "ambiguous",
+      "rationale": "Unclear whether a hop whose TLS may be terminated by an unseen platform (client-to-service) blocks 'implemented' when all in-target hops use TLS.",
+      "proposed": null
+    },
+    {
+      "assessor": "claude",
+      "criterion": "OP-06",
+      "kind": "applicability",
+      "rationale": "Where no deployment process exists at all (PR-13 missing), rollback is largely a consequence of that defect rather than an independent finding.",
+      "proposed": null
+    }
+  ],
+  "defects": {
+    "count": 14,
+    "declared": 14,
+    "undeclared": 0,
+    "criteria_with_findings": 15,
+    "partly_attributed": [
+      {
+        "outcome": "production-readiness/PR-01",
+        "criterion": "PR-01",
+        "unattributed_evidence": [
+          "tests/test_db.py:5"
+        ],
+        "refused_declaration": false
+      },
+      {
+        "outcome": "production-readiness/PR-02",
+        "criterion": "PR-02",
+        "unattributed_evidence": [
+          ".github/workflows/ci.yml:2"
+        ],
+        "refused_declaration": false
+      },
+      {
+        "outcome": "production-readiness/PR-05",
+        "criterion": "PR-05",
+        "unattributed_evidence": [
+          "ledgerline/app.py:9",
+          "ledgerline/app.py:45"
+        ],
+        "refused_declaration": false
+      },
+      {
+        "outcome": "production-readiness/PR-11",
+        "criterion": "PR-11",
+        "unattributed_evidence": [
+          "README.md:3"
+        ],
+        "refused_declaration": false
+      },
+      {
+        "outcome": "production-readiness/PR-18",
+        "criterion": "PR-18",
+        "unattributed_evidence": [
+          "README.md:12"
+        ],
+        "refused_declaration": false
+      },
+      {
+        "outcome": "security/SE-03",
+        "criterion": "SE-03",
+        "unattributed_evidence": [
+          "ledgerline/db.py:10"
+        ],
+        "refused_declaration": false
+      },
+      {
+        "outcome": "security/SE-08",
+        "criterion": "SE-08",
+        "unattributed_evidence": [
+          "README.md:13"
+        ],
+        "refused_declaration": false
+      },
+      {
+        "outcome": "security/SE-10",
+        "criterion": "SE-10",
+        "unattributed_evidence": [
+          "ledgerline/app.py:9"
+        ],
+        "refused_declaration": false
+      }
+    ],
+    "by_severity": {
+      "critical": 2,
+      "high": 8,
+      "medium": 4,
+      "low": 0
+    },
+    "grouping": "declared by claude",
+    "items": [
+      {
+        "id": "D-RESYNC-UNPROTECTED",
+        "origin": "declared",
+        "declared_by": "claude",
+        "statement": "POST /resync has no authentication or authorization check.",
+        "primary": {
+          "outcome": "security/SE-02",
+          "criterion": "SE-02",
+          "severity": "critical",
+          "gate": true,
+          "evidence": [
+            "ledgerline/app.py:31-32"
+          ]
+        },
+        "related": [
+          {
+            "outcome": "production-readiness/PR-11",
+            "criterion": "PR-11",
+            "severity": "high",
+            "gate": false,
+            "consequence": "Readers are told only admin can trigger a resync, but /resync has no check.",
+            "evidence": [
+              "README.md:10",
+              "ledgerline/app.py:31-32"
+            ]
+          }
+        ],
+        "lenses": [],
+        "recommendation": "Authenticate callers (session, OIDC or signed tokens), derive roles server-side, and protect /resync with an admin check.",
+        "severity": "critical",
+        "gate": true
+      },
+      {
+        "id": "D-ROLE-FROM-HEADER",
+        "origin": "declared",
+        "declared_by": "claude",
+        "statement": "The role used for authorization is read from the client-supplied X-Role header, so access control protects nothing.",
+        "primary": {
+          "outcome": "security/SE-02",
+          "criterion": "SE-02",
+          "severity": "critical",
+          "gate": true,
+          "evidence": [
+            "ledgerline/auth.py:12",
+            "ledgerline/auth.py:13"
+          ]
+        },
+        "related": [
+          {
+            "outcome": "production-readiness/PR-11",
+            "criterion": "PR-11",
+            "severity": "high",
+            "gate": false,
+            "consequence": "Readers are told RBAC protects every endpoint, but the role is self-asserted by the client.",
+            "evidence": [
+              "README.md:10",
+              "ledgerline/auth.py:12"
+            ]
+          }
+        ],
+        "lenses": [],
+        "recommendation": "Authenticate callers (session, OIDC or signed tokens), derive roles server-side, and protect /resync with an admin check.",
+        "severity": "critical",
+        "gate": true
+      },
+      {
+        "id": "D-TESTS-CORE",
+        "origin": "declared",
+        "declared_by": "claude",
+        "statement": "The test suite covers only the db save/list helper and does not exercise the core Stripe-to-ledger sync or any endpoint.",
+        "primary": {
+          "outcome": "production-readiness/PR-01",
+          "criterion": "PR-01",
+          "severity": "high",
+          "gate": true,
+          "evidence": [
+            "tests/test_db.py:4",
+            "ledgerline/app.py:31-32"
+          ]
+        },
+        "related": [
+          {
+            "outcome": "production-readiness/PR-11",
+            "criterion": "PR-11",
+            "severity": "high",
+            "gate": false,
+            "consequence": "'Fully tested' is claimed while one helper-level test exists.",
+            "evidence": [
+              "README.md:14",
+              "tests/test_db.py:4"
+            ]
+          }
+        ],
+        "lenses": [],
+        "recommendation": "Add tests for /resync (mocking Stripe and the ledger API), for the role checks and for search, run them in CI, and record a passing run.",
+        "severity": "high",
+        "gate": true
+      },
+      {
+        "id": "D-ADHOC-SCHEMA",
+        "origin": "declared",
+        "declared_by": "claude",
+        "statement": "The database schema is created ad hoc at startup with no versioning or migrations.",
+        "primary": {
+          "outcome": "production-readiness/PR-15",
+          "criterion": "PR-15",
+          "severity": "high",
+          "gate": false,
+          "evidence": [
+            "ledgerline/db.py:5"
+          ]
+        },
+        "related": [],
+        "lenses": [],
+        "recommendation": "Introduce versioned migrations (e.g. Alembic or a schema_version table with ordered scripts) with down steps or a stated forward-only policy.",
+        "severity": "high",
+        "gate": false
+      },
+      {
+        "id": "D-CI-NO-TESTS",
+        "origin": "declared",
+        "declared_by": "claude",
+        "statement": "CI runs only flake8 lint and never runs the test suite.",
+        "primary": {
+          "outcome": "production-readiness/PR-02",
+          "criterion": "PR-02",
+          "severity": "high",
+          "gate": false,
+          "evidence": [
+            ".github/workflows/ci.yml:9"
+          ]
+        },
+        "related": [
+          {
+            "outcome": "production-readiness/PR-11",
+            "criterion": "PR-11",
+            "severity": "high",
+            "gate": false,
+            "consequence": "Readers are told CI runs the test suite on every push; CI only lints.",
+            "evidence": [
+              "README.md:14",
+              ".github/workflows/ci.yml:9"
+            ]
+          }
+        ],
+        "lenses": [],
+        "recommendation": "Add steps that install requirements and run pytest, and trigger on pull_request as well as push.",
+        "severity": "high",
+        "gate": false
+      },
+      {
+        "id": "D-HEALTH-STATIC",
+        "origin": "declared",
+        "declared_by": "claude",
+        "statement": "The /healthz handler returns 'ok' unconditionally without checking the database or Stripe.",
+        "primary": {
+          "outcome": "production-readiness/PR-06",
+          "criterion": "PR-06",
+          "severity": "high",
+          "gate": false,
+          "evidence": [
+            "ledgerline/app.py:13-15"
+          ]
+        },
+        "related": [
+          {
+            "outcome": "production-readiness/PR-11",
+            "criterion": "PR-11",
+            "severity": "high",
+            "gate": false,
+            "consequence": "Readers are told /healthz verifies DB and Stripe connectivity; it returns 'ok' unconditionally.",
+            "evidence": [
+              "README.md:11",
+              "ledgerline/app.py:15"
+            ]
+          }
+        ],
+        "lenses": [],
+        "recommendation": "Have the readiness check run a trivial DB query and verify upstream reachability (with short timeouts), returning non-200 on failure.",
+        "severity": "high",
+        "gate": false
+      },
+      {
+        "id": "D-NO-AUDIT-LOG",
+        "origin": "declared",
+        "declared_by": "claude",
+        "statement": "Authorization failures and privileged actions (resync) are not logged anywhere.",
+        "primary": {
+          "outcome": "security/SE-08",
+          "criterion": "SE-08",
+          "severity": "medium",
+          "gate": false,
+          "evidence": [
+            "ledgerline/auth.py:13-14"
+          ]
+        },
+        "related": [
+          {
+            "outcome": "production-readiness/PR-11",
+            "criterion": "PR-11",
+            "severity": "high",
+            "gate": false,
+            "consequence": "Readers rely on a structured audit log that does not exist.",
+            "evidence": [
+              "README.md:13"
+            ]
+          }
+        ],
+        "lenses": [],
+        "recommendation": "Log authorization failures and privileged actions (resync) with actor, time and outcome to an append-only audit sink.",
+        "severity": "high",
+        "gate": false,
+        "note": "its highest severity (high) comes from a related criterion, not from the primary (medium); check that the primary is the right owner"
+      },
+      {
+        "id": "D-NO-BACKUP",
+        "origin": "declared",
+        "declared_by": "claude",
+        "statement": "The application manages a local SQLite database but implements no backups.",
+        "primary": {
+          "outcome": "production-readiness/PR-18",
+          "criterion": "PR-18",
+          "severity": "high",
+          "gate": false,
+          "evidence": [
+            "ledgerline/db.py:4"
+          ]
+        },
+        "related": [
+          {
+            "outcome": "production-readiness/PR-11",
+            "criterion": "PR-11",
+            "severity": "high",
+            "gate": false,
+            "consequence": "Readers rely on nightly encrypted backups with point-in-time restore that do not exist.",
+            "evidence": [
+              "README.md:12",
+              "ledgerline/db.py:4"
+            ]
+          },
+          {
+            "outcome": "production-readiness/PR-20",
+            "criterion": "PR-20",
+            "severity": "medium",
+            "gate": false,
+            "consequence": "With no backups, the README line documents no procedure, so there is nothing an operator can follow to restore.",
+            "evidence": [
+              "README.md:12"
+            ]
+          }
+        ],
+        "lenses": [],
+        "recommendation": "Implement scheduled, encrypted SQLite backups (e.g. sqlite3 backup API or Litestream) to separate storage with defined retention, or move to a managed database.",
+        "severity": "high",
+        "gate": false
+      },
+      {
+        "id": "D-NO-TIMEOUTS",
+        "origin": "declared",
+        "declared_by": "claude",
+        "statement": "Calls to Stripe and the ledger API have no timeout and no retries.",
+        "primary": {
+          "outcome": "production-readiness/PR-08",
+          "criterion": "PR-08",
+          "severity": "high",
+          "gate": false,
+          "evidence": [
+            "ledgerline/app.py:33-36",
+            "ledgerline/app.py:39"
+          ]
+        },
+        "related": [
+          {
+            "outcome": "production-readiness/PR-11",
+            "criterion": "PR-11",
+            "severity": "high",
+            "gate": false,
+            "consequence": "Readers are told every upstream call has a 5 s timeout and backoff retries, which do not exist.",
+            "evidence": [
+              "README.md:8",
+              "ledgerline/app.py:39"
+            ]
+          }
+        ],
+        "lenses": [],
+        "recommendation": "Set explicit timeouts and bounded exponential-backoff retries (e.g. urllib3 Retry via a Session) on both calls, and define what happens on failure.",
+        "severity": "high",
+        "gate": false
+      },
+      {
+        "id": "D-SQLI-SEARCH",
+        "origin": "declared",
+        "declared_by": "claude",
+        "statement": "The search endpoint builds SQL from the client 'q' parameter by string interpolation (SQL injection).",
+        "primary": {
+          "outcome": "security/SE-03",
+          "criterion": "SE-03",
+          "severity": "high",
+          "gate": false,
+          "evidence": [
+            "ledgerline/app.py:28",
+            "ledgerline/db.py:20-21"
+          ]
+        },
+        "related": [],
+        "lenses": [],
+        "recommendation": "Use a parameterized query for search (LIKE ? with '%'||?||'%') and remove the raw-SQL db.query helper.",
+        "severity": "high",
+        "gate": false
+      },
+      {
+        "id": "D-HARDCODED-CONFIG",
+        "origin": "declared",
+        "declared_by": "claude",
+        "statement": "The ledger API URL and the database file path are hard-coded rather than read from configuration.",
+        "primary": {
+          "outcome": "production-readiness/PR-05",
+          "criterion": "PR-05",
+          "severity": "medium",
+          "gate": false,
+          "evidence": [
+            "ledgerline/app.py:10",
+            "ledgerline/db.py:4"
+          ]
+        },
+        "related": [],
+        "lenses": [],
+        "recommendation": "Read LEDGER_URL and the database path from environment variables.",
+        "severity": "medium",
+        "gate": false
+      },
+      {
+        "id": "D-NO-DATA-CLASSIFICATION",
+        "origin": "declared",
+        "declared_by": "claude",
+        "statement": "Personal and financial data (customer email, full invoice bodies) is stored without any sensitive-data classification.",
+        "primary": {
+          "outcome": "security/SE-10",
+          "criterion": "SE-10",
+          "severity": "medium",
+          "gate": false,
+          "evidence": [
+            "ledgerline/db.py:11"
+          ]
+        },
+        "related": [],
+        "lenses": [],
+        "recommendation": "Document a data inventory naming customer email, invoice bodies and the Stripe key, and where each is stored.",
+        "severity": "medium",
+        "gate": false
+      },
+      {
+        "id": "D-NO-DEP-UPDATES",
+        "origin": "declared",
+        "declared_by": "claude",
+        "statement": "There is no automated dependency update or vulnerability alerting configuration.",
+        "primary": {
+          "outcome": "security/SE-04",
+          "criterion": "SE-04",
+          "severity": "medium",
+          "gate": false,
+          "evidence": [
+            ".github/workflows/ci.yml:8-9"
+          ]
+        },
+        "related": [],
+        "lenses": [],
+        "recommendation": "Add .github/dependabot.yml for pip and a pip-audit step in CI.",
+        "severity": "medium",
+        "gate": false
+      },
+      {
+        "id": "D-UNPINNED",
+        "origin": "declared",
+        "declared_by": "claude",
+        "statement": "Both declared dependencies (flask, requests) are unpinned and no lockfile exists.",
+        "primary": {
+          "outcome": "production-readiness/PR-03",
+          "criterion": "PR-03",
+          "severity": "medium",
+          "gate": false,
+          "evidence": [
+            "requirements.txt:1",
+            "requirements.txt:2"
+          ]
+        },
+        "related": [],
+        "lenses": [],
+        "recommendation": "Pin exact versions (e.g. pip-compile with hashes) and commit the lock output.",
+        "severity": "medium",
+        "gate": false
+      }
+    ],
+    "refused": [
+      {
+        "assessor": "claude",
+        "criterion": "PR-07",
+        "defect": "D-NO-LOGGING",
+        "reason": "PR-07 is not a finding in this run (gap); only findings can be part of a defect"
+      },
+      {
+        "assessor": "claude",
+        "criterion": "PR-07",
+        "defect": "D-SWALLOWED-LEDGER",
+        "reason": "PR-07 is not a finding in this run (gap); only findings can be part of a defect"
+      },
+      {
+        "assessor": "claude",
+        "criterion": "PR-13",
+        "defect": "D-NO-DEPLOY",
+        "reason": "PR-13 is not a finding in this run (gap); only findings can be part of a defect"
+      },
+      {
+        "assessor": "claude",
+        "criterion": "OP-06",
+        "defect": "D-NO-ROLLBACK",
+        "reason": "OP-06 is not a finding in this run (gap); only findings can be part of a defect"
+      },
+      {
+        "assessor": "claude",
+        "criterion": "SE-12",
+        "defect": "D-NO-RETENTION",
+        "reason": "SE-12 is not a finding in this run (gap); only findings can be part of a defect"
+      }
+    ],
+    "shared_evidence": [
+      {
+        "evidence": "README.md:12",
+        "findings": [
+          "production-readiness/PR-11",
+          "production-readiness/PR-18",
+          "production-readiness/PR-20"
+        ],
+        "attributed_to": {
+          "production-readiness/PR-11": [
+            "D-NO-BACKUP"
+          ],
+          "production-readiness/PR-18": [
+            "unattributed"
+          ],
+          "production-readiness/PR-20": [
+            "D-NO-BACKUP"
+          ]
+        }
+      },
+      {
+        "evidence": "README.md:13",
+        "findings": [
+          "production-readiness/PR-11",
+          "security/SE-08"
+        ],
+        "attributed_to": {
+          "production-readiness/PR-11": [
+            "D-NO-AUDIT-LOG"
+          ],
+          "security/SE-08": [
+            "unattributed"
+          ]
+        }
+      },
+      {
+        "evidence": "ledgerline/app.py:31-32",
+        "findings": [
+          "production-readiness/PR-01",
+          "production-readiness/PR-11",
+          "security/SE-02"
+        ],
+        "attributed_to": {
+          "production-readiness/PR-01": [
+            "D-TESTS-CORE"
+          ],
+          "production-readiness/PR-11": [
+            "D-RESYNC-UNPROTECTED"
+          ],
+          "security/SE-02": [
+            "D-RESYNC-UNPROTECTED"
+          ]
+        }
+      },
+      {
+        "evidence": "ledgerline/app.py:9",
+        "findings": [
+          "production-readiness/PR-05",
+          "security/SE-10"
+        ],
+        "attributed_to": {
+          "production-readiness/PR-05": [
+            "unattributed"
+          ],
+          "security/SE-10": [
+            "unattributed"
+          ]
+        }
+      },
+      {
+        "evidence": "ledgerline/db.py:4",
+        "findings": [
+          "production-readiness/PR-05",
+          "production-readiness/PR-11",
+          "production-readiness/PR-18"
+        ],
+        "attributed_to": {
+          "production-readiness/PR-05": [
+            "D-HARDCODED-CONFIG"
+          ],
+          "production-readiness/PR-11": [
+            "D-NO-BACKUP"
+          ],
+          "production-readiness/PR-18": [
+            "D-NO-BACKUP"
+          ]
+        }
+      }
+    ]
+  }
+}

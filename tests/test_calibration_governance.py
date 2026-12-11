@@ -92,6 +92,7 @@ def _complete(form_path: Path, **over) -> Path:
     rec = json.loads(form_path.read_text())
     rec["adjudicator"] |= {"name": "A. Reviewer", "kind": "human", "affiliation": "independent"}
     rec["adjudicator"]["independence"] = {k: True for k in cal.INDEPENDENCE}
+    rec["adjudicator"]["conflicts_of_interest"] = "none"
     rec["completed_at"] = "2026-12-20"
     for c in rec["criteria"]:
         c |= {"applies": "yes", "determinable": True, "status": "missing", "acceptable_statuses": [],
@@ -119,6 +120,12 @@ def test_only_an_attested_human_adjudication_is_ground_truth(claims_gap, tmp_pat
         (lambda r: r.update(packet="0" * 64), "different packet"),
         (lambda r: r["criteria"][0].update(rationale=""), "rationale"),
         (lambda r: r["criteria"].pop(), "not answered"),
+        # v0.5: authors of the criteria cannot adjudicate them; conflicts are stated; every label is reasoned.
+        (lambda r: r["adjudicator"]["independence"].pop("not_standards_author"), "not_standards_author"),
+        (lambda r: r["adjudicator"].update(conflicts_of_interest=""), "conflicts_of_interest"),
+        (lambda r: r["criteria"][0].update(applies="undeterminable", rationale=""), "rationale is required for every"),
+        (lambda r: r["criteria"][0].update(applies="no", evidence=[]), "needs evidence of what makes it inapplicable"),
+        (lambda r: r["criteria"][0].update(same_defect_as=["XX-99"]), "not in this packet"),
     ]:
         bad = json.loads(json.dumps(rec))
         mutate(bad)
@@ -284,3 +291,14 @@ def test_agreement_uses_ground_truth_only_through_the_ledger(claims_gap, tmp_pat
     assert acc["scored"] > 0 and acc["labels"] == "adjudicated"
     assert out["label_provenance"][0]["last_kind"] == "adjudication_recorded"
     assert not any("not independent" in w for w in out["warnings"])  # two families
+
+
+def test_adjudicated_defect_grouping_is_kept_with_the_label(claims_gap, tmp_path):
+    m = _packet(claims_gap, tmp_path / "p")
+    rec = cal.load_adjudication(_complete(tmp_path / "p" / "adjudication-form.json", criteria={
+        "PR-11": {"status": "contradicted", "same_defect_as": ["PR-18"]}}), LIB, m)
+    gt = cal.ground_truth([rec], LIB, "repository")["expect"]
+    assert gt["PR-11"]["same_defect_as"] == ["PR-18"] and "same_defect_as" not in gt["PR-18"]
+    form = json.loads((tmp_path / "p" / "adjudication-form.json").read_text())
+    assert "not_standards_author" in form["adjudicator"]["independence"]
+    assert all(c["same_defect_as"] == [] for c in form["criteria"])

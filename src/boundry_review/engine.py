@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 
 from . import __version__
 from . import assessment as asmt
+from . import defects
 from .applicability import Resolver
 from .checks import CheckContext, run_check
 
@@ -436,7 +437,7 @@ def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
                       key=lambda o: (-sev_rank[o["severity"]], not o["gate"], o["id"]))
     calibration = library.calibration
     now = time.time()
-    return {
+    report = {
         "schema": REPORT_SCHEMA,
         "run_id": new_run_id(),
         "created_at": _iso(now),
@@ -465,6 +466,19 @@ def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
         "rejected_assessment_outcomes": rejected,
     } | _v2_sections(library, disciplines, all_outcomes, findings, resolver, inputs, challenges,
                      applicability_challenges)
+    if std.rule("defect_identity"):
+        # Distinct defects (library 2.2+): assessor declarations, verified; changes no status, class or decision.
+        cands_by_owner: dict[str, list[dict]] = {}
+        for (oid, _w, _u), res in owner_cache.items():
+            cands_by_owner.setdefault(oid, res.get("cands", []))
+        found = defects.evaluate(all_outcomes, cands_by_owner, [p["id"] for p in providers], std)
+        for o in all_outcomes:
+            if o["id"] in found["_roles"]:
+                o["defect_roles"] = found["_roles"][o["id"]]
+        del found["_roles"]
+        report["defects"] = found
+        report["overall"]["distinct_defects"] = found["count"]
+    return report
 
 
 def _v2_sections(library, disciplines, outcomes, findings, resolver, inputs, challenges,
