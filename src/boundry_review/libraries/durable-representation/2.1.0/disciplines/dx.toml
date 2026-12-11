@@ -1,0 +1,177 @@
+# 2.0.0 changes from 1.1.0 (see docs/calibration/v2.0-changes.md):
+#   DX-01 is an outcome criterion (the quickstart works, not that a README exists)
+#   DX-02 is a lens on PR-01 (one test-suite result, not two)
+#   DX-05, DX-07, DX-10 apply only to software offered to others (publicly_distributed)
+#
+# 2.1.0 changes from 2.0.0 (see docs/calibration/v2.1-changes.md):
+#   DX-01 is a provisional gate and applies when the target has source code
+#   distribution is split by kind instead of one publicly_distributed:
+#     DX-05 license          publicly_available   (public source, public release or published package)
+#     DX-07 versioned releases distributes_artifacts (public release or published package)
+#     DX-10 contribution path public_source
+#   Insufficient evidence leaves them unknown (gaps), never a finding.
+[discipline]
+id = "dx"
+version = "2.1.0"
+calibration = "draft"
+title = "Developer Experience Review"
+question = "Can developers successfully adopt and extend it?"
+targets = ["repository"]
+dimensions = ["onboarding", "documentation", "contracts", "tooling", "extensibility", "release", "legal"]
+
+[discipline.labels]
+ready = "Developers can adopt and extend it"
+conditional = "Adoptable with friction that will cost developers time"
+blocked = "Developers would fail to adopt or extend it"
+undetermined = "Developer experience not demonstrated"
+
+[[criteria]]
+id = "DX-01"
+applies_when = ["has_source_code"]
+gate_status = "provisional"
+kind = "outcome"
+title = "README gets a developer to a working result"
+question = "Does the README say what it is, how to install it, and give a quickstart that works?"
+dimension = "onboarding"
+severity = "high"
+gate = true
+pass_at = "verified"
+document_is_subject = true
+evidence = "The README (exists) and a run of its quickstart exactly as written (verified)."
+procedure = "Follow the README quickstart verbatim in a clean environment. Record every deviation needed."
+recommendation = "Make the quickstart copy-paste runnable and test it in CI."
+[[criteria.checks]]
+type = "path_exists"
+globs = ["README", "README.*", "readme.*"]
+found = "implemented"
+absent = "missing"
+
+[[criteria]]
+id = "DX-02"
+ref = "PR-01"
+dimension = "tooling"
+severity = "high"
+lens = "Developer experience reads this as: a new contributor runs the suite from a fresh clone with the documented command."
+
+[[criteria]]
+id = "DX-03"
+title = "Local setup is reproducible"
+question = "Is there a single, scripted way to get a working development environment?"
+dimension = "tooling"
+severity = "medium"
+evidence = "Make targets, scripts, devcontainer, compose file or equivalent."
+procedure = "Find the setup path. Run it from a clean environment if possible."
+recommendation = "Script environment setup and document it in one place."
+[[criteria.checks]]
+type = "path_exists"
+globs = ["Makefile", "justfile", "Taskfile.yml", ".devcontainer/*", "docker-compose*.yml", "compose*.yaml", "scripts/setup*", "scripts/bootstrap*", "flake.nix", ".tool-versions", ".nvmrc", ".python-version"]
+found = "implemented"
+absent = "unverified"
+confidence = "medium"
+
+[[criteria]]
+id = "DX-04"
+title = "Public contracts are explicit and versioned"
+question = "Are the interfaces others depend on (API, schema, CLI, SDK types) defined explicitly and versioned?"
+dimension = "contracts"
+severity = "high"
+evidence = "Schema or interface definitions (OpenAPI, protobuf, JSON Schema, typed SDK, CLI reference) and their versioning."
+procedure = "Identify every surface an external developer uses. For each, find its explicit definition and how breaking changes are signalled."
+recommendation = "Publish explicit, versioned contracts for every external surface."
+[[criteria.checks]]
+type = "path_exists"
+globs = ["openapi*.json", "openapi*.yaml", "openapi*.yml", "*/openapi*", "*.proto", "*.graphql", "schema/*.json", "schemas/*.json", "*.schema.json"]
+found = "implemented"
+absent = "unverified"
+confidence = "medium"
+
+[[criteria]]
+id = "DX-05"
+title = "License is declared"
+question = "Can a developer legally use it?"
+dimension = "legal"
+severity = "high"
+document_is_subject = true
+applies_when = ["publicly_available"]
+evidence = "A license file or explicit statement of terms."
+procedure = "Find the license."
+recommendation = "Add a LICENSE file."
+[[criteria.checks]]
+type = "path_exists"
+globs = ["LICENSE", "LICENSE.*", "LICENCE", "LICENCE.*", "COPYING", "COPYING.*"]
+found = "implemented"
+absent = "missing"
+
+[[criteria]]
+id = "DX-06"
+title = "Examples exist and are exercised"
+question = "Are there working examples, and are they tested so they stay working?"
+dimension = "documentation"
+severity = "medium"
+evidence = "Example code and the test or CI step that runs it."
+procedure = "Find examples. Determine whether anything runs them automatically."
+recommendation = "Add a runnable example for the main use case and run it in CI."
+[[criteria.checks]]
+type = "path_exists"
+globs = ["examples/*", "example/*", "samples/*", "*/examples/*"]
+found = "implemented"
+absent = "unverified"
+confidence = "low"
+
+[[criteria]]
+id = "DX-07"
+title = "Releases are versioned with a change record"
+question = "Can a developer tell what changed between versions?"
+dimension = "release"
+severity = "medium"
+applies_when = ["distributes_artifacts"]
+evidence = "Version tags and a changelog or release notes."
+procedure = "Find tags/releases and the changelog. Check that recent changes appear."
+recommendation = "Tag releases and keep a changelog."
+[[criteria.checks]]
+type = "git_tags"
+found = "implemented"
+absent = "unverified"
+[[criteria.checks]]
+type = "path_exists"
+globs = ["CHANGELOG*", "CHANGES*", "HISTORY*", "RELEASES*"]
+document_is_subject = true
+found = "implemented"
+absent = "missing"
+
+[[criteria]]
+id = "DX-08"
+title = "Extension points are explicit"
+question = "Can a developer extend behavior (plugins, adapters, hooks, providers) without modifying the core?"
+dimension = "extensibility"
+severity = "medium"
+evidence = "The extension interfaces and documentation for using them."
+procedure = "Identify the intended extension points. Try adding a trivial extension. Record what core code had to change."
+recommendation = "Define and document the extension interface; add an example extension."
+
+[[criteria]]
+id = "DX-09"
+title = "Diagnostics are actionable"
+question = "When a developer misuses it, do errors say what went wrong and how to fix it?"
+dimension = "tooling"
+severity = "medium"
+evidence = "Error messages produced by common misuse."
+procedure = "Misuse the API/CLI in three common ways. Record the errors."
+recommendation = "Make errors name the cause and the fix."
+
+[[criteria]]
+id = "DX-10"
+title = "Contribution path is defined"
+question = "Does a would-be contributor know how to propose and validate a change?"
+dimension = "documentation"
+severity = "low"
+applies_when = ["public_source"]
+document_is_subject = true
+evidence = "Contribution guidelines."
+procedure = "Find contribution guidance: setup, tests, review process."
+recommendation = "Add a CONTRIBUTING file."
+[[criteria.checks]]
+type = "path_exists"
+globs = ["CONTRIBUTING*", ".github/CONTRIBUTING*", "docs/CONTRIBUTING*"]
+found = "implemented"
+absent = "missing"

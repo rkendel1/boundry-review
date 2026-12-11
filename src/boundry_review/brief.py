@@ -19,7 +19,9 @@ from .checks import CheckContext
 def build(library, disciplines, target, allow_exec: bool, context: dict | None = None) -> dict:
     std = library.standard
     ctx = CheckContext(allow_exec=allow_exec)
-    resolver = Resolver(target, context) if _uses_applicability(library, disciplines) else None
+    target.path_kinds = std.path_kinds
+    resolver = (Resolver(target, context, undetected_is_unknown=std.rule("undetected_is_unknown"))
+                if _uses_applicability(library, disciplines) else None)
     items, skipped, seen = [], [], {}
     for d in disciplines:
         if target.kind not in d.targets:
@@ -61,6 +63,8 @@ def build(library, disciplines, target, allow_exec: bool, context: dict | None =
                 "lenses": [{"criterion": c.id, "discipline": d.id, "lens": c.lens}] if c.ref else [],
                 "applicability": applicability,
             }
+            if owner.gate and owner.gate_status != "established":
+                item["gate_status"] = owner.gate_status
             seen[owner.id] = item
             items.append(item)
     fp = target.fingerprint
@@ -142,10 +146,13 @@ def to_markdown(b: dict) -> str:
         L += [f"### {i['criterion']} — {i['title']} ({i['discipline']})",
               "",
               f"- Question: {i['question']}",
-              f"- Passes at: `{i['pass_at']}` · severity {i['severity']}{' · GATE' if i['gate'] else ''}"
+              f"- Passes at: `{i['pass_at']}` · severity {i['severity']}"
+              + ((" · GATE (provisional)" if i.get("gate_status") == "provisional" else " · GATE") if i["gate"] else "")
               + (" · the document itself is the subject" if i["document_is_subject"] else "")
               + (f" · from a {t['kind']} this is only partly establishable: a conclusion needs observation or external evidence"
-                 if i["scope"] == "partial" else ""),
+                 if i["scope"] == "partial" else "")
+              + (f" · may be provided outside the {t['kind']}: report what is present; absence here is not a "
+                 "conclusion and is recorded as a gap" if i["scope"] == "external" else ""),
               f"- Required evidence: {i['required_evidence']}",
               f"- Procedure: {i['procedure']}",
               f"- Deterministic result: `{i['deterministic']['status']}` — {i['deterministic']['summary']}"]

@@ -66,9 +66,15 @@ def lint(library) -> list[dict]:
         # Several requirements joined in one question: a criterion that can be half-met invites
         # disagreement over 'partial' vs 'missing' (the 1.1 pilot's SE-06 and PR-09).
         joins = len(re.findall(r",\s*(?:and|or)\s|\band\b", q))
-        if joins >= 2:
+        if joins >= 2 and c.compound_review:
+            out.append({"kind": "compound_reviewed", "criteria": [c.id],
+                        "detail": f"reviewed, kept as one criterion: {c.compound_review}"})
+        elif joins >= 2:
             out.append({"kind": "possible_compound", "criteria": [c.id],
                         "detail": f"question joins {joins + 1} or more requirements: '{q}'"})
+        if c.gate and c.gate_status == "provisional":
+            out.append({"kind": "provisional_gate", "criteria": [c.id],
+                        "detail": "gate not yet confirmed by the standard's owner; it blocks decisions and is shown as provisional"})
         if c.kind == "outcome" and not c.outcome_of:
             out.append({"kind": "outcome_unlinked", "criteria": [c.id],
                         "detail": "outcome criterion names no capability (outcome_of); inconsistencies cannot be detected"})

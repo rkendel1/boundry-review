@@ -19,6 +19,18 @@ Applicable, not applicable and unknown are different conclusions:
                        'applicability_unknown'. Unknown is never a pass and
                        never a finding.
 
+Not detecting something is not evidence that it is absent. From library 2.1
+the standard sets `[semantics] undetected_is_unknown = true`: a predicate that
+returned False only because nothing was found (strength 'absence') is then
+treated as unknown. A discipline or criterion becomes not applicable only on
+positive evidence (strength 'positive') or a reviewer declaration. Libraries
+without the flag keep the 2.0 behaviour, so their runs replay unchanged.
+
+Predicates are immutable once a library has used them: a new meaning is a new
+predicate. `publicly_distributed` (2.0) is kept as it was; 2.1 uses the finer
+`public_source`, `public_release`, `published_package`, `internal_only` and the
+composites `publicly_available` and `distributes_artifacts`.
+
 The reviewer may declare facts the target cannot show with
 `--context name=true|false`. A declaration fills an unknown and overrides an
 absence-based inference, but never positive evidence: when they conflict the
@@ -268,6 +280,121 @@ def has_agent_tools(target) -> Fact:
     return Fact(False, "AI components present, but no tool-use, function-calling or MCP definitions found", "absence")
 
 
+# Delegation: work handed to another agent or model that acts on its own. Every
+# pattern needs code context (an import of a multi-agent framework, a call, a
+# keyword argument). Having tools is not delegating (the v0.3 AI-06 defect).
+_DELEGATION_FRAMEWORKS = re.compile(r"^\s*(from|import)\s+(crewai|autogen|autogen_agentchat|langgraph_supervisor|"
+                                    r"langgraph_swarm|swarm|a2a)\b|(require\(\s*|from\s+)['\"](@openai/agents|"
+                                    r"@langchain/langgraph-supervisor|@a2a-js/sdk)['\"]", re.M)
+_DELEGATION_CALLS = re.compile(r"\bhandoffs\s*=\s*\[|\bhandoff\(|\bcreate_supervisor\(|\bcreate_swarm\(|"
+                               r"\btransfer_to_\w+\(|\bGroupChat\(|\bCrew\(|\.as_tool\(|\bdelegate_task\(|"
+                               r"\bspawn_(sub)?agent\(", re.M)
+
+
+def delegates_work(target) -> Fact:
+    if (f := _repo_only(target)):
+        return f
+    frameworks = _grep(target, _DELEGATION_FRAMEWORKS, ("source",))
+    calls = _grep(target, _DELEGATION_CALLS, ("source",))
+    ai = has_ai_components(target)
+    hits = frameworks + (calls if ai.value else [])
+    if hits:
+        return Fact(True, "work is delegated to other agents or models (multi-agent framework, hand-off or "
+                          "supervisor construct)", "positive",
+                    [{"kind": "source", "locator": loc, "excerpt": ex} for loc, ex in hits[:EVIDENCE_LIMIT]])
+    return Fact(False, "no multi-agent framework, hand-off or supervisor construct found; delegation through "
+                       "plain API calls to another model or agent is not detectable this way", "absence")
+
+
+def has_source_code(target) -> Fact:
+    if (f := _repo_only(target)):
+        return f
+    src = [f for f in target.files if target.kind_of(f) == "source"]
+    if src:
+        return Fact(True, f"{len(src)} source file(s) in the target", "positive",
+                    [_ev(target, f, "source file") for f in src[:EVIDENCE_LIMIT]])
+    n = len(target.files)
+    return Fact(False, f"every one of the {n} file(s) in the target is a document, configuration, CI definition "
+                       "or test; the complete file listing contains no source", "positive")
+
+
+def public_source(target) -> Fact:
+    if (f := _repo_only(target)):
+        return f
+    return Fact(None, "whether the source repository is publicly readable is not visible from its contents "
+                      "(a license file or a README addressed to outside readers does not establish it); "
+                      "declare public_source")
+
+
+_RELEASE = re.compile(r"(softprops/action-gh-release|goreleaser|gh\s+release\s+create|actions/create-release|"
+                      r"ncipollo/release-action)")
+_PACKAGE = re.compile(r"(pypa/gh-action-pypi-publish|twine\s+upload|npm\s+publish|pnpm\s+publish|yarn\s+npm\s+publish|"
+                      r"cargo\s+publish|poetry\s+publish|uv\s+publish|flit\s+publish|gem\s+push|"
+                      r"changesets/action)")
+
+
+def public_release(target) -> Fact:
+    if (f := _repo_only(target)):
+        return f
+    hits = _grep(target, _RELEASE, ("ci", "config"))
+    if hits:
+        return Fact(True, "a release workflow publishes downloadable releases (whether they are public is "
+                          "not established by the workflow alone, but releases are made for others to use)", "positive",
+                    [{"kind": "ci", "locator": loc, "excerpt": ex} for loc, ex in hits[:EVIDENCE_LIMIT]])
+    return Fact(False, "no release-publishing workflow found; releases may be made by hand", "absence")
+
+
+def published_package(target) -> Fact:
+    if (f := _repo_only(target)):
+        return f
+    if "package.json" in target.files:
+        try:
+            if json.loads(target.read("package.json") or "{}").get("private") is True:
+                return Fact(False, "package.json declares \"private\": true, so it cannot be published to a "
+                                   "registry", "positive", [_ev(target, "package.json", "private package")])
+        except ValueError:
+            pass
+    hits = _grep(target, _PACKAGE, ("ci", "config"))
+    if hits:
+        return Fact(True, "a workflow publishes a package to a registry", "positive",
+                    [{"kind": "ci", "locator": loc, "excerpt": ex} for loc, ex in hits[:EVIDENCE_LIMIT]])
+    return Fact(False, "no package-publishing step found; packages may be published by hand", "absence")
+
+
+def internal_only(target) -> Fact:
+    return Fact(None, "whether distribution is restricted to an organization is not visible in the target; "
+                      "declare internal_only")
+
+
+# Composite predicates are evaluated through the resolver, so reviewer declarations
+# and the absence semantics of the library apply to their parts.
+def _any_of(name: str, parts: tuple[str, ...]):
+    def resolve(resolver) -> Fact:
+        internal = resolver.fact("internal_only")
+        facts = {p: resolver.fact(p) for p in parts}
+        yes = [p for p, f in facts.items() if f["value"] is True]
+        if internal["value"] is True and not yes:
+            return Fact(False, "declared internal only: " + internal["basis"], internal["strength"])
+        if yes:
+            basis = "; ".join(f"{p}: {facts[p]['basis']}" for p in yes)
+            strength = "positive" if any(facts[p]["strength"] == "positive" for p in yes) else "declared"
+            return Fact(True, basis, strength, [e for p in yes for e in facts[p]["evidence"]][:EVIDENCE_LIMIT])
+        if all(f["value"] is False for f in facts.values()):
+            weakest = "absence" if any(f["strength"] == "absence" for f in facts.values()) else \
+                ("declared" if any(f["strength"] == "declared" for f in facts.values()) else "positive")
+            return Fact(False, "none of " + ", ".join(parts) + " holds", weakest)
+        open_ = [p for p, f in facts.items() if f["value"] is None]
+        return Fact(None, f"{name} depends on {', '.join(open_)}, which the target cannot settle; declare "
+                          f"{name}, its parts, or internal_only")
+    return resolve
+
+
+COMPOSITES = {
+    "publicly_available": _any_of("publicly_available", ("public_source", "public_release", "published_package")),
+    "distributes_artifacts": _any_of("distributes_artifacts", ("public_release", "published_package")),
+}
+
+
 PREDICATES = {
     "has_dependencies": has_dependencies,
     "publicly_distributed": publicly_distributed,
@@ -277,7 +404,16 @@ PREDICATES = {
     "has_user_interface": has_user_interface,
     "has_ai_components": has_ai_components,
     "has_agent_tools": has_agent_tools,
+    # library 2.1
+    "delegates_work": delegates_work,
+    "has_source_code": has_source_code,
+    "public_source": public_source,
+    "public_release": public_release,
+    "published_package": published_package,
+    "internal_only": internal_only,
 }
+
+ALL_PREDICATES = (*PREDICATES, *COMPOSITES)
 
 
 def parse_context(items: list[str] | None) -> dict:
@@ -286,8 +422,8 @@ def parse_context(items: list[str] | None) -> dict:
     for item in items or []:
         name, sep, val = item.partition("=")
         name, val = name.strip(), val.strip().lower()
-        if not sep or name not in PREDICATES:
-            raise ValueError(f"--context {item!r}: expected NAME=true|false with NAME one of {', '.join(PREDICATES)}")
+        if not sep or name not in ALL_PREDICATES:
+            raise ValueError(f"--context {item!r}: expected NAME=true|false with NAME one of {', '.join(ALL_PREDICATES)}")
         if val not in ("true", "false", "yes", "no"):
             raise ValueError(f"--context {item!r}: value must be true or false")
         out[name] = val in ("true", "yes")
@@ -297,18 +433,24 @@ def parse_context(items: list[str] | None) -> dict:
 class Resolver:
     """Evaluates each predicate at most once per run and records how it was settled."""
 
-    def __init__(self, target, declared: dict | None = None):
+    def __init__(self, target, declared: dict | None = None, *, undetected_is_unknown: bool = False):
         self.target = target
         self.declared = dict(declared or {})
+        self.undetected_is_unknown = undetected_is_unknown
         self.facts: dict[str, dict] = {}
 
     def fact(self, name: str) -> dict:
         if name in self.facts:
             return self.facts[name]
-        det = PREDICATES[name](self.target)
+        det = COMPOSITES[name](self) if name in COMPOSITES else PREDICATES[name](self.target)
         d = self.declared.get(name)
         rec = {"value": det.value, "basis": det.basis, "strength": det.strength, "evidence": det.evidence,
                "declared": d, "conflict": None}
+        if self.undetected_is_unknown and det.strength == "absence" and det.value is not None:
+            # Not found is not absent (library 2.1+). Keep what was searched, as the basis.
+            rec |= {"value": None, "strength": "undetected",
+                    "basis": f"not detected, which does not establish absence ({det.basis})"}
+            det = Fact(None, rec["basis"], "undetected", det.evidence)
         if d is not None and det.value is None:
             rec |= {"value": d, "strength": "declared", "basis": f"declared by the reviewer ({det.basis})"}
         elif d is not None and d != det.value:

@@ -92,6 +92,10 @@ class Target:
     root: Path
     fingerprint: dict
     exclude: tuple[str, ...] = ()   # reviewer-chosen globs left out of the review; recorded in scope
+    # (glob, evidence kind) overrides from the library's [[path_kinds]], consulted before the
+    # built-in classifier. Set by the engine for each run from the library in use, so the
+    # classification that applies is the one of the library version the run was made with.
+    path_kinds: tuple[tuple[str, str], ...] = ()
     _files: list[str] | None = field(default=None, repr=False)
     _excluded: int = field(default=0, repr=False)
     _fileset: frozenset | None = field(default=None, repr=False)
@@ -125,7 +129,12 @@ class Target:
         return sorted(found)
 
     def kind_of(self, path: str) -> str:
-        return "document" if self.kind == "document" else classify(path)
+        if self.kind == "document":
+            return "document"
+        for glob, kind in self.path_kinds:
+            if match(path, glob):
+                return kind
+        return classify(path)
 
     def _inside(self, p: Path) -> bool:
         try:

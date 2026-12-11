@@ -92,7 +92,7 @@ def test_brief_and_skeleton_roundtrip(tmp_path, capsys):
     md = capsys.readouterr().out
     assert "AR-01" in md and "Response" in md
     data = json.loads(skel.read_text())
-    assert len(data["outcomes"]) == 9
+    assert len(data["outcomes"]) == 10  # 2.1.0: AR-02 split into AR-10 and AR-11
     # An untouched skeleton is valid input and changes nothing: all unverified.
     data["assessor"]["id"] = "nobody"
     skel.write_text(json.dumps(data))

@@ -14,6 +14,13 @@ GAP_TITLES = {
 }
 
 
+def _gate(o: dict, word: str) -> str:
+    """Gate marker. A provisional gate (library 2.1+) says so wherever the gate is shown."""
+    if not o.get("gate"):
+        return ""
+    return word.replace("GATE", "GATE, provisional") if o.get("gate_status") == "provisional" else word
+
+
 def _pct(x) -> str:
     return "n/a" if x is None else f"{round(x * 100)}%"
 
@@ -116,7 +123,7 @@ def report_md(r: dict) -> str:
     for fid in r["findings"]:
         o = by_id[fid]
         interp = o.get("interpretation") or {"by": o.get("source"), "text": o.get("summary", "")}
-        L += [f"### [{o['severity'].upper()}{' · GATE' if o['gate'] else ''}] {fid} — {o['title']}",
+        L += [f"### [{o['severity'].upper()}{_gate(o, ' · GATE')}] {fid} — {o['title']}",
               "",
               f"- Status: **{o['status']}**"
               + (f" — {o['status_labels'][o['status']]}" if o['status'] in (o.get('status_labels') or {}) else "")
@@ -153,7 +160,7 @@ def report_md(r: dict) -> str:
         L += [f"### {GAP_TITLES[reason]} ({len(groups[reason])})", ""]
         for o in groups[reason]:
             interp = (o.get("interpretation") or {}).get("text") or o.get("summary") or ""
-            L.append(f"- **{o['id']}** {o['title']}{' (GATE)' if o['gate'] else ''} — status {o['status']}, needs {o['pass_at']}. "
+            L.append(f"- **{o['id']}** {o['title']}{_gate(o, ' (GATE)')} — status {o['status']}, needs {o['pass_at']}. "
                      f"{interp + '. ' if interp else ''}Needs: {o['required_evidence']}")
         L.append("")
 

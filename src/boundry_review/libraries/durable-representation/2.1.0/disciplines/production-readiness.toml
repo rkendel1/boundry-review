@@ -1,0 +1,269 @@
+# 2.0.0 changes from 1.1.0 (see docs/calibration/v2.0-changes.md):
+#   PR-02 uses ci_runs_tests (a CI file that only lints is 'partial', not a pass)
+#   PR-03 uses dependency_pinning (reads requirements*.txt); applies only with dependencies, not to libraries
+#   PR-04 is a lens on SE-01 (one secrets finding, not two)
+#   PR-06 drops the route-name check (a /healthz route says nothing about what it checks); services only
+#   PR-07 applies to deployed services
+#   PR-09 retired: split into PR-15 (lens on AR-08 migrations), PR-16 backups, PR-17 restore performed
+#   PR-10 retired: split into PR-13 deployment automated, PR-14 (lens on OP-06 rollback)
+#   PR-11 bounded to the claims a reader meets first
+#   PR-12 applies only with dependencies
+#
+# 2.1.0 changes from 2.0.0 (see docs/calibration/v2.1-changes.md):
+#   PR-01 is a provisional gate, applies when the target has source code; a passing
+#         suite that does not exercise the core workflow is 'partial'
+#   PR-03 benefits from requirements*.txt being classified as configuration
+#   PR-06 reports the health signal's state; a refuted README claim about it is PR-11
+#   PR-16 retired: who provides backups decides what a repository can show.
+#         PR-18 the application implements backups (settled from the repository)
+#         PR-19 infrastructure backups are configured (scope external: absence from
+#               the repository is not absence)
+#         PR-20 the backup and restore procedure is documented
+#         PR-17 (restore performed) is unchanged and builds on PR-18/PR-19/PR-20
+[discipline]
+id = "production-readiness"
+version = "2.1.0"
+calibration = "draft"
+title = "Production Readiness"
+question = "Can this safely go live?"
+targets = ["repository", "application"]
+dimensions = ["testing", "delivery", "operability", "observability", "reliability", "data", "security", "claims"]
+
+[discipline.labels]
+ready = "Ready to go live"
+conditional = "Go live only with the high findings explicitly accepted"
+blocked = "Not ready to go live"
+undetermined = "Readiness not demonstrated"
+
+[[retired]]
+id = "PR-09"
+replaced_by = ["PR-15", "PR-18", "PR-19", "PR-20", "PR-17"]
+reason = "Compound: versioned migrations can be settled from a repository, backups and restores cannot. Split in 2.0.0 into PR-15, PR-16, PR-17; PR-16 split again in 2.1.0 into PR-18, PR-19, PR-20."
+
+[[retired]]
+id = "PR-16"
+replaced_by = ["PR-18", "PR-19", "PR-20"]
+reason = "Who provides backups decides what a repository can show (owner's decision, v0.4): application-implemented backups (PR-18) can be settled from the code; infrastructure backups (PR-19) cannot be refuted by it; the documented procedure (PR-20) is a separate fact. Split in 2.1.0."
+
+[[retired]]
+id = "PR-10"
+replaced_by = ["PR-13", "PR-14"]
+reason = "Compound: automated deployment and rollback are separate capabilities. Split in 2.0.0."
+
+[[criteria]]
+id = "PR-01"
+applies_when = ["has_source_code"]
+gate_status = "provisional"
+capability = "automated-tests-pass"
+title = "Automated tests exist and pass"
+question = "Is there an automated test suite for core behavior, and does it pass?"
+dimension = "testing"
+severity = "high"
+gate = true
+pass_at = "verified"
+evidence = "A passing test run (execution). Test files alone show the suite exists, not that it passes."
+procedure = "Locate the test suite. Run it. Record the command and the tail of its output. Name the core workflow and whether the suite exercises it: a passing suite that tests only helpers or trivial units is 'partial', whatever its pass rate."
+recommendation = "Add tests for the core workflow and run them on every change."
+[[criteria.checks]]
+type = "tests_run"
+[[criteria.checks]]
+type = "path_exists"
+kinds = ["test"]
+found = "implemented"
+absent = "missing"
+
+[[criteria]]
+id = "PR-02"
+capability = "ci-runs-tests"
+title = "Continuous integration runs the tests on every change"
+question = "Does an automated pipeline run the test suite (not only lint or build) on every change?"
+dimension = "delivery"
+severity = "high"
+builds_on = ["PR-01"]
+evidence = "The CI definition and the step in it that runs the test suite; ideally a recent green run (external)."
+procedure = "Find CI configuration. Find the step that runs the tests. A pipeline that only lints or builds is 'partial'. No pipeline is 'missing'."
+recommendation = "Add a CI step that runs the full test suite on every push and pull request."
+[[criteria.checks]]
+type = "ci_runs_tests"
+
+[[criteria]]
+id = "PR-03"
+capability = "reproducible-dependencies"
+title = "Dependency versions are pinned"
+question = "Are dependency versions locked or pinned so the same commit builds the same artifact?"
+dimension = "delivery"
+severity = "medium"
+applies_when = ["has_dependencies"]
+applies_unless = ["is_library"]
+evidence = "A lockfile, or fully pinned requirements, for every ecosystem that declares dependencies."
+procedure = "For each dependency manifest, find its lockfile or pinned requirements. Unpinned entries are findings."
+recommendation = "Commit lockfiles (or pin every requirement) for every dependency manifest."
+[[criteria.checks]]
+type = "dependency_pinning"
+
+[[criteria]]
+id = "PR-04"
+ref = "SE-01"
+dimension = "security"
+severity = "critical"
+gate = true
+lens = "A committed credential blocks go-live, whatever else is true."
+
+[[criteria]]
+id = "PR-05"
+title = "Configuration is externalized"
+question = "Can the same build run in different environments without code changes?"
+dimension = "operability"
+severity = "medium"
+evidence = "Code that reads configuration from the environment or config files; no hard-coded endpoints or credentials."
+procedure = "Find where configuration is read. Look for hard-coded hosts, ports, keys and environment names. Reading some values from the environment while others are hard-coded is 'partial'."
+recommendation = "Move environment-specific values into configuration read at startup."
+[[criteria.checks]]
+type = "content_match"
+kinds = ["source"]
+pattern = '(os\.environ|os\.getenv|process\.env|os\.Getenv|std::env::var|System\.getenv|ENV\[)'
+found = "implemented"
+absent = "unverified"
+confidence = "low"
+
+[[criteria]]
+id = "PR-06"
+title = "Health reflects real readiness"
+question = "Does the service expose a health or readiness signal that checks its critical dependencies, rather than always reporting OK?"
+dimension = "observability"
+severity = "high"
+applies_when = ["is_deployed_service"]
+evidence = "The health/readiness handler and what it checks. A handler that returns OK unconditionally is 'partial'."
+procedure = "Find the health signal. Read what it checks. Name each critical dependency and whether the signal exercises it. Report the signal's actual state here; a README claim that it checks more is a separate fact, reported under PR-11 (or here as 'contradicted' only if the claim is outside PR-11's scope)."
+recommendation = "Make readiness exercise the critical dependencies (datastore, required APIs)."
+
+[[criteria]]
+id = "PR-07"
+title = "Errors are logged and reported"
+question = "When something fails in production, will someone find out and have what they need to diagnose it?"
+dimension = "observability"
+severity = "medium"
+scope = { repository = "partial" }
+applies_when = ["is_deployed_service"]
+evidence = "Structured logging, error reporting integration, and no swallowed exceptions on critical paths."
+procedure = "Trace the core workflow's failure paths. Note swallowed errors and log statements that lose context."
+recommendation = "Log failures with context and route them to an alerting destination."
+
+[[criteria]]
+id = "PR-08"
+compound_review = "one capability (safeguards at each external call site) with three dimensions; partial names the sites and the missing safeguard (v0.4 compound review)"
+capability = "external-call-safeguards"
+title = "External calls have timeouts and bounded retries"
+question = "Do calls to databases, APIs and models have explicit timeouts, bounded retries and defined failure behavior at each call site?"
+dimension = "reliability"
+severity = "high"
+evidence = "Timeout and retry configuration at each external call site."
+procedure = "Enumerate external call sites. For each, find the timeout, retry and fallback. Some sites covered and others not is 'partial'. Whether the system actually degrades well is OP-07, an outcome."
+recommendation = "Set explicit timeouts and bounded retries; define what the user sees when a dependency fails."
+
+[[criteria]]
+id = "PR-11"
+capability = "claims-match-implementation"
+title = "Claims match the implementation"
+question = "Do the capabilities claimed where a reader meets them first (README opening and feature list, landing page) exist in the implementation?"
+dimension = "claims"
+severity = "high"
+evidence = "For each claim in scope: the implementing source, or the claim and the absence cited together (contradicted)."
+procedure = "List the claims in the README's opening section and feature list. For each, locate the implementation. Report a claim with evidence against it as contradicted, citing both. Count claims checked and claims contradicted in the summary."
+recommendation = "Implement the claim or remove it from the documentation."
+
+[[criteria]]
+id = "PR-12"
+title = "Dependencies have no known critical vulnerabilities"
+question = "Has the dependency tree been scanned, and are critical advisories resolved?"
+dimension = "security"
+severity = "high"
+applies_when = ["has_dependencies"]
+evidence = "Output of a dependency audit (npm audit, pip-audit, cargo audit, govulncheck, etc.)."
+procedure = "Run the ecosystem's audit tool. Record critical and high advisories and whether they are reachable."
+recommendation = "Upgrade or replace affected dependencies; add the audit to CI."
+
+[[criteria]]
+id = "PR-13"
+title = "Deployment is automated"
+question = "Is deployment a repeatable automated step rather than a manual procedure?"
+dimension = "delivery"
+severity = "high"
+scope = { repository = "partial" }
+applies_when = ["is_deployed_service"]
+evidence = "Deployment definitions (container, platform config, IaC, deploy workflow)."
+procedure = "Find how the system is deployed. A definition that still needs manual steps is 'partial'."
+recommendation = "Automate deployment end to end."
+[[criteria.checks]]
+type = "path_exists"
+globs = ["Dockerfile", "*/Dockerfile", "docker-compose*.yml", "compose*.yaml", "fly.toml", "vercel.json", "netlify.toml", "render.yaml", "app.yaml", "Procfile", "*.tf", "k8s/*", "helm/*", "charts/*", ".github/workflows/*deploy*"]
+found = "implemented"
+absent = "unverified"
+confidence = "medium"
+
+[[criteria]]
+id = "PR-14"
+ref = "OP-06"
+dimension = "delivery"
+severity = "high"
+lens = "Going live needs a way back: a bad release must be reversible."
+
+[[criteria]]
+id = "PR-15"
+ref = "AR-08"
+targets = ["repository"]
+dimension = "data"
+severity = "high"
+lens = "Going live needs schema changes that are versioned and can be reversed."
+
+[[criteria]]
+id = "PR-18"
+capability = "application-backups"
+title = "Backups the application is responsible for are implemented"
+question = "Where the application itself is responsible for backing up its data (it manages the datastore, or the documentation says it implements backups), is an automated backup with defined retention implemented?"
+dimension = "data"
+severity = "high"
+evidence = "Backup code or jobs in the target (dump, snapshot, copy to another store) and their schedule and retention."
+procedure = "Decide first whether backup is the application's job: it is when the application runs its own datastore (a local file database, a self-managed server) or claims to implement backups. If it is not (no persistent data, or a managed database whose provider or the infrastructure backs it up), answer not_applicable citing what shows that, and leave infrastructure backups to PR-19. (No applicability rule: whose job backup is cannot be settled by a predicate, and a rule would turn a correct not_applicable into a challenge, the AI-06 defect.) When it is the application's job, find the backup implementation. None after complete inspection is 'missing'; a claim that the application implements backups, refuted by complete inspection, is 'contradicted' (citing claim and code)."
+recommendation = "Implement an automated backup with defined retention, or move the data to a store whose backups are managed and record that (PR-19)."
+
+[[criteria]]
+id = "PR-19"
+capability = "infrastructure-backups"
+title = "Infrastructure backups are configured"
+question = "Is the authoritative datastore backed up by the platform or infrastructure, automatically and with defined retention?"
+dimension = "data"
+severity = "high"
+scope = { repository = "external" }
+applies_when = ["has_persistent_data"]
+evidence = "Infrastructure definitions that enable backups (e.g. backup retention in Terraform, a managed database's backup settings), or platform records (external)."
+procedure = "Find infrastructure definitions or platform records that enable backups for the authoritative datastore. Infrastructure may be managed outside the repository: a repository that shows nothing establishes nothing, and does not refute a claim that the deployed service is backed up. Report what the target shows."
+recommendation = "Enable automated backups with defined retention on the datastore's platform, and keep the setting in infrastructure code."
+
+[[criteria]]
+id = "PR-20"
+capability = "backup-procedure-documented"
+title = "The backup and restore procedure is documented"
+question = "Is it written down where backups are, how long they are kept, and how to restore from them?"
+dimension = "data"
+severity = "medium"
+applies_when = ["has_persistent_data"]
+document_is_subject = true
+evidence = "A runbook or operations document that names the backup location, retention and restore steps."
+procedure = "Find the backup and restore documentation. A statement that backups exist, without where or how to restore, is 'partial'. The document is the subject here: it shows the procedure is written down, not that it works (PR-17)."
+recommendation = "Write a backup and restore runbook: location, retention, restore steps, who can perform them."
+
+[[criteria]]
+id = "PR-17"
+builds_on = ["PR-18", "PR-19", "PR-20"]
+kind = "outcome"
+title = "A restore has been performed"
+question = "Has data actually been restored from backup, recently, and did it work?"
+dimension = "data"
+severity = "high"
+pass_at = "verified"
+scope = { repository = "partial" }
+applies_when = ["has_persistent_data"]
+evidence = "A record of a restore (date, what was restored, result). Backups never restored are an assumption."
+procedure = "Ask for the last restore and its result. Without a record, this is not demonstrated. It demonstrates whichever backup exists (application or infrastructure), so it names no single capability as outcome_of."
+recommendation = "Perform a restore drill and record it; repeat periodically."

@@ -136,7 +136,13 @@ def classify(status: str, pass_at: str, std, *, scope: str = "full", evidence: l
         return "not_applicable", None
     if status == "unverified":
         return "gap", None  # reason supplied by the merge
-    if scope == "partial" and not any(e["kind"] in std.outside_target_kinds for e in evidence or []):
+    outside = any(e["kind"] in std.outside_target_kinds for e in evidence or [])
+    if scope == "external" and not outside and rank.get(status, -1) < rank[pass_at]:
+        # The capability may be provided outside the target (infrastructure, a provider's
+        # settings). The target can show that it is present; it cannot show that it is
+        # absent or broken, so nothing short of a pass is a conclusion. (Library 2.1+.)
+        return "gap", "outside_target_scope"
+    if scope == "partial" and not outside:
         # The target shows only part of the picture. A pass, an absence, or a claim
         # ('designed') is not conclusive; only positive evidence of a weakness
         # (contradicted, partial) is.
@@ -149,17 +155,25 @@ def classify(status: str, pass_at: str, std, *, scope: str = "full", evidence: l
     return "finding", None
 
 
+def _gate_name(o: dict) -> str:
+    return o["criterion"] + (" (provisional gate)" if o.get("gate_status") == "provisional" else "")
+
+
 def _decision(outcomes: list[dict], coverage: float | None, std) -> tuple[str, list[str]]:
     why = []
-    gate_findings = [o["criterion"] for o in outcomes if o["gate"] and o["class"] == "finding"]
+    gate_findings = [_gate_name(o) for o in outcomes if o["gate"] and o["class"] == "finding"]
     criticals = [o["criterion"] for o in outcomes if o["class"] == "finding" and o["severity"] == "critical"]
-    gate_gaps = [o["criterion"] for o in outcomes if o["gate"] and o["class"] == "gap"]
+    gate_gaps = [_gate_name(o) for o in outcomes if o["gate"] and o["class"] == "gap"]
     highs = [o["criterion"] for o in outcomes if o["class"] == "finding" and o["severity"] == "high"]
     gate_na = [o["criterion"] for o in outcomes if o["gate"] and o["class"] == "not_applicable"
                and o["source"] != "applicability"]
     gate_rule = [o["criterion"] for o in outcomes if o["gate"] and o["source"] == "applicability"]
     note = [f"gate(s) marked not applicable by an assessor: {', '.join(gate_na)}"] if gate_na else []
     note += [f"gate(s) not applicable by deterministic rule: {', '.join(gate_rule)}"] if gate_rule else []
+    provisional = [o["criterion"] for o in outcomes if o.get("gate_status") == "provisional"
+                   and o["class"] in ("finding", "gap")]
+    note += [f"provisional gate(s) affect this decision: {', '.join(provisional)}. They act as gates, "
+             "but the standard's owner has not yet confirmed them as gates"] if provisional else []
     if gate_findings or criticals:
         if gate_findings:
             why.append("gate(s) failed: " + ", ".join(gate_findings))
@@ -206,7 +220,11 @@ def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
         o = library.owner(c)
         answerable[o.id] = o
     lens_of = {c.id: c.ref for c in selected if c.ref}
-    resolver = Resolver(target, inputs.context) if _uses_applicability(library, disciplines) else None
+    # File classification is library data from 2.1 on; older libraries set none and keep the
+    # built-in classifier. Reset for every run: a target object may be reused across libraries.
+    target.path_kinds = std.path_kinds
+    resolver = (Resolver(target, inputs.context, undetected_is_unknown=std.rule("undetected_is_unknown"))
+                if _uses_applicability(library, disciplines) else None)
 
     # Normalize assessments up front; reject outcomes for unknown/unselected or duplicated criteria.
     by_criterion: dict[str, list[dict]] = {}
@@ -322,6 +340,8 @@ def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
                 extra["builds_on"] = list(dict.fromkeys((*owner.builds_on, *c.builds_on)))
             if owner.status_labels:
                 extra["status_labels"] = dict(owner.status_labels)
+            if c.gate and c.gate_status != "established":
+                extra["gate_status"] = c.gate_status
             if when or unless:
                 extra["applicability"] = {"state": state, "reasons": reasons, "applies_when": list(when),
                                           "applies_unless": list(unless)}
@@ -345,7 +365,16 @@ def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
             if scope_reason == "outside_target_scope":
                 notes.append(f"from a {target.kind}, this criterion can only be partly established; "
                              "a conclusion needs observation or external evidence")
-            if state == "unknown" and cls != "pass":
+            settled_by_assessor = (state == "unknown" and cls == "not_applicable"
+                                   and std.rule("assessed_not_applicable_settles_unknown")
+                                   and merged["source"].startswith("assessment:")
+                                   and any(cd["status"] == "not_applicable" and cd.get("scope_declared") == "complete"
+                                           for cd in res.get("cands", [])))
+            if settled_by_assessor:
+                notes.append("applicability could not be settled by the rules (" + "; ".join(reasons) + "); "
+                             f"settled as not applicable by {merged['source']} after complete inspection, "
+                             "with cited evidence. A reviewer declaration (--context) would settle it for every run.")
+            elif state == "unknown" and cls != "pass":
                 notes.append("applicability unknown (" + "; ".join(reasons) + "); not counted as a finding. "
                              "Declare the fact with --context to settle it.")
                 cls, gap_reason = "gap", "applicability_unknown"
@@ -379,6 +408,9 @@ def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
                          "coverage": _ratio(len(ev), len(ds)),
                          "satisfaction": _ratio(sum(o["class"] == "pass" for o in ev), len(ev))})
         decision, reasons = _decision(outcomes, coverage, std)  # all outcomes: N/A gates must be visible
+        if d_state == "unknown" and std.rule("undetected_is_unknown"):
+            reasons.append("whether this discipline applies is unknown (" + "; ".join(d_reasons) + "). Its criteria "
+                           "are gaps, not findings, until the fact is established; declare it with --context.")
         counts = {s: sum(o["class"] == "finding" and o["severity"] == s for o in outcomes) for s in std.severity_rank}
         report_disciplines.append({
             "id": d.id, "version": d.version, "sha256": d.sha256, "title": d.title, "question": d.question,

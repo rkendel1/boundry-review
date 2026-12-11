@@ -35,8 +35,9 @@ def run(lib, target, names, *assessments, context=None):
 
 def test_both_versions_ship_and_default_is_latest():
     versions = [v for n, v, _ in available_libraries() if n == "durable-representation"]
-    assert versions == ["1.1.0", "2.0.0"]
-    assert load_library().standard.version == "2.0.0"
+    assert versions == ["1.1.0", "2.0.0", "2.1.0"]
+    assert load_library().standard.version == "2.1.0"
+    assert load_library(library_path(V2)).standard.version == "2.0.0"
     assert load_library(library_path(V11)).standard.version == "1.1.0"
     with pytest.raises(LibraryError):
         library_path("durable-representation@9.9.9")
@@ -397,7 +398,7 @@ def test_challenges_and_severity_opinions_are_recorded_never_applied(lib2, repo,
 # --- CLI, map, replay ---------------------------------------------------------------------------
 
 def test_map_command(capsys):
-    assert main(["map", "--format", "json"]) == 0
+    assert main(["map", "--format", "json", "--library", V2]) == 0
     m = json.loads(capsys.readouterr().out)
     owners = {o["capability"]: o for o in m["owners"]}
     assert owners["secrets-excluded-from-source"]["lenses"] == ["PR-04"]
@@ -409,7 +410,7 @@ def test_v2_run_with_context_replays(tmp_path, capsys):
     repo = make_repo(tmp_path / "r", {k: v for k, v in GOOD_REPO.items() if k != "LICENSE"})
     store = str(tmp_path / "s")
     assert main(["run", "dx,security", str(repo), "--store", store, "--context", "publicly_distributed=true",
-                 "--format", "json"]) == 3
+                 "--library", V2, "--format", "json"]) == 3
     r = json.loads(capsys.readouterr().out)
     assert r["options"]["context"] == {"publicly_distributed": True}
     assert outcome(r, "DX-05")["class"] == "finding"

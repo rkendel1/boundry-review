@@ -41,7 +41,7 @@ class Criterion:
     recommendation: str
     document_is_subject: bool
     checks: tuple[dict, ...]
-    scope: dict  # target kind -> "full" | "partial"; unlisted kinds are "full"
+    scope: dict  # target kind -> "full" | "partial" | "external" (2.1+); unlisted kinds are "full"
     # --- Optional fields introduced with library 2.0. Absent in 1.x libraries,
     # where they keep their defaults and change nothing. ---
     capability: str | None = None       # capability this criterion is the authoritative owner of
@@ -53,6 +53,9 @@ class Criterion:
     applies_when: tuple[str, ...] = ()  # applicability predicates that must all hold
     applies_unless: tuple[str, ...] = ()  # applicability predicates any of which makes it not applicable
     status_labels: dict = field(default_factory=dict)  # criterion-specific words for statuses (display only)
+    # --- Optional fields introduced with library 2.1. ---
+    gate_status: str = "established"    # "provisional": a gate the standard's owner has not yet confirmed
+    compound_review: str = ""           # recorded decision on a criterion lint flags as possibly compound
 
     def scope_for(self, kind: str) -> str:
         return self.scope.get(kind, "full")
@@ -96,6 +99,9 @@ class Standard:
     raw: dict = field(repr=False, default_factory=dict)
     # [semantics] flags (library 2.0+); all off in 1.x so old runs replay unchanged.
     semantics: dict = field(default_factory=dict)
+    # [[path_kinds]] (library 2.1+): (glob, evidence kind) overrides of the built-in file
+    # classifier. Empty in older libraries, which therefore keep the classifier they ran with.
+    path_kinds: tuple = ()
 
     def rule(self, name: str) -> bool:
         return bool(self.semantics.get(name, False))
@@ -234,7 +240,7 @@ def load_library(path: Path | None = None) -> Library:
 
 
 def _validate_references(disciplines: dict, std: Standard, problems: list[str]) -> None:
-    from .applicability import PREDICATES
+    from .applicability import ALL_PREDICATES as PREDICATES
     by_id = {c.id: c for d in disciplines.values() for c in d.criteria}
     capabilities: dict[str, str] = {}
     retired_ids = {r["id"]: d.id for d in disciplines.values() for r in d.retired}
@@ -331,7 +337,19 @@ def _load_standard(raw: dict, sha: str, problems: list[str]) -> Standard:
         sha256=sha,
         raw=raw,
         semantics=dict(raw.get("semantics", {})),
+        path_kinds=_path_kinds(raw, caps, problems),
     )
+
+
+def _path_kinds(raw: dict, caps: dict, problems: list[str]) -> tuple:
+    out = []
+    for pk in raw.get("path_kinds", []):
+        glob, kind = pk.get("glob"), pk.get("kind")
+        if not glob or kind not in caps:
+            problems.append(f"standard.toml: path_kinds entry {pk!r} needs a glob and a known evidence kind")
+            continue
+        out.append((glob, kind))
+    return tuple(out)
 
 
 def _load_discipline(raw: dict, sha: str, std: Standard, fname: str, problems: list[str]) -> Discipline | None:
@@ -372,8 +390,8 @@ def _load_discipline(raw: dict, sha: str, std: Standard, fname: str, problems: l
         for kind, val in scope.items():
             if kind not in ctargets:
                 problems.append(f"{where}: scope given for '{kind}', which the criterion does not evaluate")
-            if val not in ("full", "partial"):
-                problems.append(f"{where}: scope for '{kind}' must be 'full' or 'partial'")
+            if val not in ("full", "partial", "external"):
+                problems.append(f"{where}: scope for '{kind}' must be 'full', 'partial' or 'external'")
         for chk in c.get("checks", []):
             spec = CHECKS.get(chk.get("type"))
             if spec is None:
@@ -408,7 +426,13 @@ def _load_discipline(raw: dict, sha: str, std: Standard, fname: str, problems: l
             applies_when=tuple(c.get("applies_when", [])),
             applies_unless=tuple(c.get("applies_unless", [])),
             status_labels=dict(c.get("status_labels", {})),
+            gate_status=c.get("gate_status", "established"),
+            compound_review=c.get("compound_review", ""),
         ))
+        if c.get("gate_status", "established") not in ("established", "provisional"):
+            problems.append(f"{where}: gate_status must be 'established' or 'provisional'")
+        if "gate_status" in c and not c.get("gate"):
+            problems.append(f"{where}: gate_status is only meaningful on a gate")
         for st in c.get("status_labels", {}):
             if st not in std.statuses:
                 problems.append(f"{where}: status_labels names unknown status '{st}'")
