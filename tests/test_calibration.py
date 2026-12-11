@@ -111,9 +111,9 @@ def test_lint_flags_double_counting_and_draft(lib):
 
 
 def test_calibrated_library_is_not_provisional(tmp_path, capsys):
-    from boundry_review.library import default_library_path
+    from boundry_review.library import library_path
     lib = tmp_path / "lib"
-    shutil.copytree(default_library_path(), lib)
+    shutil.copytree(library_path("durable-representation@1.1.0"), lib)
     for f in [lib / "standard.toml", *(lib / "disciplines").glob("*.toml")]:
         f.write_text(f.read_text().replace('calibration = "draft"', 'calibration = "calibrated"'))
     repo = make_repo(tmp_path / "r", {"README.md": "x\n"})

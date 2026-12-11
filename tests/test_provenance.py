@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from boundry_review.cli import main
-from boundry_review.library import default_library_path
+from boundry_review.library import library_path
 from boundry_review.replay import ReplayError, replay
 from boundry_review.store import Store
 
@@ -87,7 +87,7 @@ def test_old_review_keeps_its_meaning_after_target_changes(tmp_path, capsys, arc
 
 def test_replay_uses_stored_library_not_current(tmp_path, capsys, arch_assessment):
     lib = tmp_path / "lib"
-    shutil.copytree(default_library_path(), lib)
+    shutil.copytree(library_path("durable-representation@1.1.0"), lib)
     repo = make_repo(tmp_path / "r", GOOD_REPO)
     store = tmp_path / "s"
     r = run_json(capsys, "dx", str(repo), "--store", str(store), "--library", str(lib))

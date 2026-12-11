@@ -5,14 +5,14 @@ from pathlib import Path
 import pytest
 
 from boundry_review.cli import main
-from boundry_review.library import LibraryError, default_library_path, load_library
+from boundry_review.library import LibraryError, library_path, load_library
 
 from conftest import GOOD_REPO, make_repo
 
 
 def test_library_rejects_bad_criteria(tmp_path):
     lib = tmp_path / "lib"
-    shutil.copytree(default_library_path(), lib)
+    shutil.copytree(library_path("durable-representation@1.1.0"), lib)
     f = lib / "disciplines" / "dx.toml"
     f.write_text(f.read_text().replace('severity = "medium"', 'severity = "spicy"', 1)
                  .replace('type = "git_tags"', 'type = "vibes"'))
@@ -24,7 +24,7 @@ def test_library_rejects_bad_criteria(tmp_path):
 
 def test_new_discipline_needs_no_code(tmp_path, capsys):
     lib = tmp_path / "lib"
-    shutil.copytree(default_library_path(), lib)
+    shutil.copytree(library_path("durable-representation@1.1.0"), lib)
     (lib / "disciplines" / "cost.toml").write_text('''
 [discipline]
 id = "cost"

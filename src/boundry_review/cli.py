@@ -26,7 +26,7 @@ from pathlib import Path
 
 from . import __version__, assessment, brief, engine, render
 from .agreement import agreement, load_expectations
-from .library import LibraryError, load_library
+from .library import LibraryError, available_libraries, library_path, load_library
 from .lint import lint
 from .replay import ReplayError, replay
 from .store import Store, StoreProblem, compare, store_path
@@ -37,7 +37,7 @@ USAGE = 64
 
 
 def _lib(args):
-    return load_library(Path(args.library) if args.library else None)
+    return load_library(library_path(args.library))
 
 
 def _disciplines(lib, spec: str):
@@ -226,7 +226,7 @@ def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="boundry-review", description="Evidence-backed, model-agnostic review engine.")
     p.add_argument("--version", action="version", version=f"boundry-review {__version__}")
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--library", help="review library directory (default: built-in)")
+    common.add_argument("--library", help="review library: directory, NAME@VERSION, or NAME (default: latest built-in)")
     common.add_argument("--store", help="history store (default: $BOUNDRY_REVIEW_STORE or ~/.boundry-review)")
     out = argparse.ArgumentParser(add_help=False)
     out.add_argument("--format", choices=["md", "json"], default="md")

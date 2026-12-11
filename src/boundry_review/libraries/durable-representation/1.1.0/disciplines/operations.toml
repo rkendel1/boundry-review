@@ -1,0 +1,123 @@
+[discipline]
+id = "operations"
+version = "1.1.0"
+calibration = "draft"
+title = "Operations Review"
+question = "Can we operate it without excessive human labor?"
+targets = ["repository", "document", "application", "organization"]
+dimensions = ["automation", "observability", "incident", "cost", "change", "dependencies", "people"]
+
+[discipline.labels]
+ready = "Operable at acceptable labor"
+conditional = "Operable, with labor or risk that must be addressed"
+blocked = "Not operable without excessive labor or risk"
+undetermined = "Operational burden not established"
+
+[[criteria]]
+id = "OP-01"
+title = "Routine operations are automated"
+question = "Are deploys, migrations, backups, renewals and other routine tasks automated rather than performed by hand?"
+dimension = "automation"
+severity = "high"
+scope = { repository = "partial" }
+evidence = "Automation definitions for each routine task; a list of any that remain manual."
+procedure = "Enumerate recurring operational tasks. For each, locate the automation or record it as manual with its frequency."
+recommendation = "Automate the most frequent manual task first."
+
+[[criteria]]
+id = "OP-02"
+title = "Failures are detected before customers report them"
+question = "Are there metrics and alerts on the signals that indicate customer-facing failure?"
+dimension = "observability"
+severity = "high"
+scope = { repository = "partial" }
+gate = true
+evidence = "Alert definitions and the signals they watch; who receives them."
+procedure = "Identify the top three customer-facing failure modes. For each, find the alert that would fire."
+recommendation = "Alert on customer-facing symptoms (errors, latency, failed jobs), routed to an owner."
+
+[[criteria]]
+id = "OP-03"
+title = "Incidents have a playbook and an owner"
+question = "When something breaks, is it clear who responds and what they do?"
+dimension = "incident"
+severity = "medium"
+scope = { repository = "partial" }
+document_is_subject = true
+evidence = "Runbooks, ownership/on-call definitions."
+procedure = "Find runbooks for the main failure modes and the named owner."
+recommendation = "Write runbooks for the top failure modes and name an owner."
+[[criteria.checks]]
+type = "path_exists"
+globs = ["RUNBOOK*", "runbook*", "*/runbooks/*", "docs/ops/*", "docs/operations/*", "OPERATIONS*", "ONCALL*"]
+found = "implemented"
+absent = "unverified"
+confidence = "medium"
+
+[[criteria]]
+id = "OP-04"
+title = "Human labor per unit is measured"
+question = "Is every manual step per customer, transaction or job identified and costed?"
+dimension = "cost"
+severity = "high"
+scope = { repository = "partial" }
+evidence = "List of human-in-the-loop steps with frequency and time per occurrence."
+procedure = "Walk the life of one customer and one transaction. Record every human touch. Estimate time. Undocumented touches are findings."
+recommendation = "Measure operator minutes per unit and set a target to reduce them."
+
+[[criteria]]
+id = "OP-05"
+title = "Run cost is known"
+question = "Is the infrastructure, vendor and model cost known per unit and at expected scale?"
+dimension = "cost"
+severity = "medium"
+scope = { repository = "partial" }
+evidence = "Cost data (bills, dashboards, calculations) with the unit it is expressed in."
+procedure = "Collect actual or modeled run costs. Express per unit (customer, request, job). Flag costs that scale super-linearly."
+recommendation = "Track cost per unit and alert on anomalies."
+
+[[criteria]]
+id = "OP-06"
+title = "Changes are safe to ship"
+question = "Can changes be released gradually and reverted quickly?"
+dimension = "change"
+severity = "medium"
+scope = { repository = "partial" }
+evidence = "Feature flags, staged rollout, rollback procedure and when it was last exercised."
+procedure = "Determine how a release reaches production and how it is undone. Ask when rollback was last performed."
+recommendation = "Add a rollback path and exercise it."
+
+[[criteria]]
+id = "OP-07"
+title = "Dependency failures are contained"
+question = "When a vendor, API or model provider is down, slow or rate-limited, does the system degrade predictably?"
+dimension = "dependencies"
+severity = "high"
+evidence = "Behavior under dependency failure: timeouts, fallbacks, queues, provider abstraction."
+procedure = "List third-party dependencies. For each, state the failure behavior and whether it has been tested."
+recommendation = "Define and test degraded behavior for each critical dependency."
+
+[[criteria]]
+id = "OP-08"
+title = "Background work is idempotent and recoverable"
+question = "Can scheduled jobs and queued work be retried safely and resumed after a crash?"
+dimension = "automation"
+severity = "medium"
+evidence = "Job definitions, idempotency keys, durable queue/state, recovery procedure."
+procedure = "Find background jobs. Determine what happens if each runs twice or stops halfway."
+recommendation = "Make jobs idempotent and record progress durably."
+
+[[criteria]]
+id = "OP-09"
+title = "Knowledge is not held by one person"
+question = "Could someone other than the original author operate and change this?"
+dimension = "people"
+severity = "low"
+evidence = "Contributor history; documentation sufficient for a second operator."
+procedure = "Check how many people have changed the system and whether operating knowledge is written down."
+recommendation = "Have a second person perform a deploy and an incident drill using only the docs."
+[[criteria.checks]]
+type = "git_contributors"
+minimum = 2
+found = "implemented"
+absent = "partial"

@@ -17,7 +17,7 @@ boundry-review = "boundry_review.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-boundry_review = ["library/*.toml", "library/disciplines/*.toml"]
+boundry_review = ["libraries/*/*/*.toml", "libraries/*/*/disciplines/*.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

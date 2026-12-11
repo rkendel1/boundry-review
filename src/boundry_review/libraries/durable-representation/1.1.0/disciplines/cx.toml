@@ -1,0 +1,114 @@
+[discipline]
+id = "cx"
+version = "1.1.0"
+calibration = "draft"
+title = "Customer Experience Review"
+question = "Would customers understand, trust, and enjoy it?"
+targets = ["repository", "document", "website", "application"]
+dimensions = ["clarity", "onboarding", "trust", "quality", "accessibility", "competitiveness", "exit"]
+
+[discipline.labels]
+ready = "Customers would adopt and trust it"
+conditional = "Usable, with experience gaps customers will notice"
+blocked = "Customers would not succeed or would not trust it"
+undetermined = "Customer experience not demonstrated"
+
+[[criteria]]
+id = "CX-01"
+title = "Value is clear immediately"
+question = "Can a new customer tell within seconds who this is for and what it does for them?"
+dimension = "clarity"
+severity = "high"
+scope = { repository = "partial" }
+document_is_subject = true
+evidence = "The first screen or first paragraph a customer sees, quoted."
+procedure = "Quote the first thing a customer reads. State who it is for and what outcome it promises. If you cannot, it is not clear."
+recommendation = "Lead with the customer and the outcome, not the technology."
+
+[[criteria]]
+id = "CX-02"
+title = "Time to first value is short and unaided"
+question = "Can a new customer reach a meaningful result without help? How many steps and how long?"
+dimension = "onboarding"
+severity = "high"
+gate = true
+pass_at = "verified"
+evidence = "An observed first-run: steps taken, time taken, where help was needed."
+procedure = "Perform the first-run as a new customer would. Count steps, measure time, record every point of confusion or required outside help."
+recommendation = "Remove steps between signup and first result; make the first result automatic where possible."
+
+[[criteria]]
+id = "CX-03"
+title = "Errors tell the customer what to do"
+question = "When something goes wrong, does the customer learn what happened and how to recover?"
+dimension = "quality"
+severity = "medium"
+evidence = "Error messages and states encountered or found in the implementation."
+procedure = "Trigger common errors (bad input, network loss, permission denied). Record what the customer sees."
+recommendation = "Rewrite errors to state the problem and the next action in customer language."
+
+[[criteria]]
+id = "CX-04"
+title = "The product earns trust"
+question = "Are pricing, data handling and automated (AI) behavior transparent and predictable to the customer?"
+dimension = "trust"
+severity = "high"
+scope = { repository = "partial" }
+evidence = "Pricing disclosure, privacy/data statements, how AI actions are shown and confirmed."
+procedure = "Find where the customer learns what it costs, what happens to their data, and what the system does on their behalf. Note surprises."
+recommendation = "Show costs, data use and automated actions before they happen."
+
+[[criteria]]
+id = "CX-05"
+title = "The customer is not doing the product's work"
+question = "Does the product deliver its promised outcome, or does the customer perform steps the product claims to automate?"
+dimension = "quality"
+severity = "high"
+scope = { repository = "partial" }
+evidence = "The promised outcome versus the steps the customer actually performs."
+procedure = "Compare the marketing/README promise with the observed workflow. Every manual step the promise hides is a finding."
+recommendation = "Automate the hidden steps or change the promise."
+
+[[criteria]]
+id = "CX-06"
+title = "Core flows have no dead ends"
+question = "Do the main flows complete without broken states, empty screens or unexplained waits?"
+dimension = "quality"
+severity = "medium"
+pass_at = "verified"
+evidence = "Observed runs of the core flows."
+procedure = "Run each core flow, including going back, refreshing and repeating. Record breakage."
+recommendation = "Fix broken states in the core flows before adding features."
+
+[[criteria]]
+id = "CX-07"
+title = "Accessibility basics are met"
+question = "Can it be used by keyboard, with a screen reader, and with sufficient contrast?"
+dimension = "accessibility"
+severity = "medium"
+scope = { repository = "partial" }
+evidence = "Accessibility audit output or observed keyboard/screen-reader use."
+procedure = "Run an automated accessibility audit and a keyboard-only pass through the core flow. Mark not_applicable with evidence if there is no user interface."
+recommendation = "Fix keyboard traps, missing labels and contrast failures in the core flow."
+
+[[criteria]]
+id = "CX-08"
+title = "The experience beats the customer's alternative"
+question = "Is the core experience at least as good as what the customer does today (competitor, spreadsheet, doing nothing)?"
+dimension = "competitiveness"
+severity = "high"
+scope = { repository = "partial" }
+evidence = "Side-by-side comparison of the core task against the named alternative."
+procedure = "Name the customer's current alternative. Perform the same task in both. Compare steps, time and result."
+recommendation = "Close the gap on the core task before competing on breadth."
+
+[[criteria]]
+id = "CX-09"
+title = "Customers can get help and can leave"
+question = "Is there a support path, and can customers export their data and cancel?"
+dimension = "exit"
+severity = "medium"
+scope = { repository = "partial" }
+evidence = "Support channel, data export, cancellation path."
+procedure = "Locate support, export and cancellation. Attempt each if possible."
+recommendation = "Provide a visible support path and self-service export and cancellation."

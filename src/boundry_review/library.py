@@ -8,6 +8,7 @@ different organization can supply its own library with --library.
 from __future__ import annotations
 
 import hashlib
+import re
 import tomllib
 from dataclasses import dataclass, field
 from importlib import resources
@@ -115,8 +116,41 @@ class Library:
         return None
 
 
+DEFAULT_LIBRARY = "durable-representation"
+
+
+def libraries_root() -> Path:
+    return Path(str(resources.files("boundry_review") / "libraries"))
+
+
+def _semver(v: str) -> tuple:
+    return tuple(int(x) for x in re.findall(r"\d+", v)[:3])
+
+
+def available_libraries() -> list[tuple[str, str, Path]]:
+    """Built-in libraries as (name, version, path), oldest first within each name."""
+    out = []
+    root = libraries_root()
+    for name_dir in sorted(p for p in root.iterdir() if p.is_dir()):
+        for v in sorted((p for p in name_dir.iterdir() if (p / "standard.toml").is_file()), key=lambda p: _semver(p.name)):
+            out.append((name_dir.name, v.name, v))
+    return out
+
+
+def library_path(spec: str | None = None) -> Path:
+    """Resolve a library: a directory path, 'name@version', 'name' (latest), or None (default, latest)."""
+    if spec and Path(spec).expanduser().is_dir():
+        return Path(spec).expanduser()
+    name, _, version = (spec or DEFAULT_LIBRARY).partition("@")
+    matches = [(v, p) for n, v, p in available_libraries() if n == name and (not version or v == version)]
+    if not matches:
+        known = ", ".join(f"{n}@{v}" for n, v, _ in available_libraries())
+        raise LibraryError([f"no library '{spec}'. Built-in: {known}"])
+    return matches[-1][1]
+
+
 def default_library_path() -> Path:
-    return Path(str(resources.files("boundry_review") / "library"))
+    return library_path(None)
 
 
 def _sha(data: bytes) -> str:

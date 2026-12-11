@@ -1,0 +1,828 @@
+{
+  "schema": "boundry-review/report@2",
+  "run_id": "20261211T162032370004Z-6279c5",
+  "created_at": "2026-12-11T16:20:32Z",
+  "as_of": "2026-12-11T16:20:32Z",
+  "engine": {
+    "name": "boundry-review",
+    "version": "0.2.0"
+  },
+  "standard": {
+    "id": "durable-representation",
+    "version": "1.1.0",
+    "sha256": "1d839ccd1e24ef7626fd2ed7fce5fe2ce5081ed5b376ed447915b2d2db7bd61d"
+  },
+  "library": {
+    "digest": "f84761c8e7120832f50330186ee87439d9aacd12f6a7b14477d1483c040b453c",
+    "calibration": "draft",
+    "calibration_note": "Criteria drafted from the founder's stated principles; not yet reviewed and accepted by the owner. See docs/calibration/."
+  },
+  "environment": {
+    "python": "3.13.18",
+    "implementation": "CPython",
+    "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+    "git": "git version 2.43.0"
+  },
+  "target": {
+    "kind": "document",
+    "ref": "/home/user/boundry-review/tests/fixtures/proposal.md",
+    "key": "path:/home/user/boundry-review/tests/fixtures/proposal.md",
+    "fingerprint": {
+      "type": "sha256",
+      "sha256": "0d6292dc0cc959b89b294eb9b1f6e13e85cecbea57839413c65164943c378045",
+      "path": "proposal.md",
+      "content_digest": "258832893fce41ae510243e92b092c918b421986b373de390dfe19a35f46d3c6"
+    },
+    "snapshot": {
+      "recoverable": true,
+      "how": "document content is stored in the review store by hash"
+    },
+    "scope": {
+      "files_visible": 1,
+      "files_unreadable": 0,
+      "unreadable_examples": [],
+      "links_leaving_target": [],
+      "file_listing": "single document",
+      "history": null,
+      "uninitialised_submodules": [],
+      "read_limit_bytes": 2000000,
+      "excluded_by_reviewer": {
+        "patterns": [],
+        "files": 0
+      }
+    }
+  },
+  "options": {
+    "allow_exec": false,
+    "exclude": []
+  },
+  "providers": [],
+  "previous_run": null,
+  "overall": {
+    "decision": "undetermined",
+    "provisional": true,
+    "evaluable_disciplines": 2,
+    "not_evaluable_disciplines": []
+  },
+  "disciplines": [
+    {
+      "id": "founder",
+      "version": "1.1.0",
+      "sha256": "4097ae5f1fd3204a6370738c1803d7adc3a73b1bfc73539e46be38b4cf7076de",
+      "title": "Founder / Investor Review",
+      "question": "Would I build, fund, or continue this?",
+      "calibration": "draft",
+      "evaluable": true,
+      "decision": "undetermined",
+      "label": "Not enough evidence to decide",
+      "reasons": [
+        "gate(s) not demonstrated: FR-01, FR-02, FR-03",
+        "evidence coverage 0% below the standard's minimum 70%"
+      ],
+      "coverage": 0.0,
+      "satisfaction": null,
+      "dimensions": [
+        {
+          "id": "problem",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "demand",
+          "criteria": 2,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "value",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "differentiation",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "economics",
+          "criteria": 2,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "execution",
+          "criteria": 3,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "risk",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        }
+      ],
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "gaps_by_reason": {
+        "not_examined": 10,
+        "inaccessible": 1
+      },
+      "gates": {
+        "pass": [],
+        "finding": [],
+        "gap": [
+          "FR-01",
+          "FR-02",
+          "FR-03"
+        ],
+        "not_applicable": []
+      },
+      "totals": {
+        "pass": 0,
+        "finding": 0,
+        "gap": 11,
+        "not_applicable": 0
+      }
+    },
+    {
+      "id": "architecture",
+      "version": "1.1.0",
+      "sha256": "0e3cd6243c8a8a8522004941f2c8d98a46ea16ea6b8e7e1fbbc4a5e0edd422f4",
+      "title": "Architecture Review",
+      "question": "Is the underlying design durable and extensible?",
+      "calibration": "draft",
+      "evaluable": true,
+      "decision": "undetermined",
+      "label": "Design durability not established",
+      "reasons": [
+        "gate(s) not demonstrated: AR-01",
+        "evidence coverage 0% below the standard's minimum 70%"
+      ],
+      "coverage": 0.0,
+      "satisfaction": null,
+      "dimensions": [
+        {
+          "id": "state",
+          "criteria": 2,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "boundaries",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "contracts",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "independence",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "simplicity",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "resilience",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "evolution",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "fidelity",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        }
+      ],
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "gaps_by_reason": {
+        "not_examined": 8,
+        "insufficient_evidence": 1
+      },
+      "gates": {
+        "pass": [],
+        "finding": [],
+        "gap": [
+          "AR-01"
+        ],
+        "not_applicable": []
+      },
+      "totals": {
+        "pass": 0,
+        "finding": 0,
+        "gap": 9,
+        "not_applicable": 0
+      }
+    }
+  ],
+  "findings": [],
+  "gaps": [
+    "founder/FR-01",
+    "founder/FR-02",
+    "founder/FR-03",
+    "founder/FR-04",
+    "founder/FR-05",
+    "founder/FR-06",
+    "founder/FR-07",
+    "founder/FR-08",
+    "founder/FR-09",
+    "founder/FR-10",
+    "founder/FR-11",
+    "architecture/AR-01",
+    "architecture/AR-02",
+    "architecture/AR-03",
+    "architecture/AR-04",
+    "architecture/AR-05",
+    "architecture/AR-06",
+    "architecture/AR-07",
+    "architecture/AR-08",
+    "architecture/AR-09"
+  ],
+  "outcomes": [
+    {
+      "id": "founder/FR-01",
+      "discipline": "founder",
+      "criterion": "FR-01",
+      "title": "A specific customer with a specific problem",
+      "question": "Does it name who has the problem, what the problem costs them today, and how they cope now?",
+      "dimension": "problem",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Name one customer segment, one painful situation, and what it costs them today.",
+      "required_evidence": "The statement of customer and problem, quoted from the target."
+    },
+    {
+      "id": "founder/FR-02",
+      "discipline": "founder",
+      "criterion": "FR-02",
+      "title": "Demand is evidenced, not asserted",
+      "question": "Is there evidence outside the founder's belief that people want this: usage, payment, commitments, waitlist conversion?",
+      "dimension": "demand",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "verified",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Get one external signal of demand (a payment, a commitment, repeated use) before building further.",
+      "required_evidence": "External records: revenue, signed LOIs, usage analytics, interview notes with named sources. A document claiming demand is 'designed'."
+    },
+    {
+      "id": "founder/FR-03",
+      "discipline": "founder",
+      "criterion": "FR-03",
+      "title": "Value survives without the model",
+      "question": "If the LLM were removed or swapped, would the product still deliver its core value?",
+      "dimension": "value",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Move value into owned workflows, state and integrations; put the model behind a replaceable interface.",
+      "required_evidence": "The capabilities, state, workflows and integrations that carry value, located in the implementation; how model calls are isolated."
+    },
+    {
+      "id": "founder/FR-04",
+      "discipline": "founder",
+      "criterion": "FR-04",
+      "title": "Differentiation is durable",
+      "question": "Is there something hard to copy: owned data, embedded workflow, integrations, distribution, trust?",
+      "dimension": "differentiation",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Identify and invest in one advantage that compounds with use.",
+      "required_evidence": "The specific advantage and why a competitor or a model provider could not replicate it in a quarter."
+    },
+    {
+      "id": "founder/FR-05",
+      "discipline": "founder",
+      "criterion": "FR-05",
+      "title": "Unit economics are plausible",
+      "question": "Is the cost to serve a customer known and below what the customer will pay?",
+      "dimension": "economics",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Measure cost to serve, including human labor, and price above it.",
+      "required_evidence": "Cost per unit (infrastructure, model, support, human labor) and price per unit, with sources."
+    },
+    {
+      "id": "founder/FR-06",
+      "discipline": "founder",
+      "criterion": "FR-06",
+      "title": "Customer and operator labor is counted",
+      "question": "Is work the customer or operator must do counted as cost rather than presented as automation?",
+      "dimension": "economics",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Either automate the manual steps or price and describe them honestly.",
+      "required_evidence": "The manual steps in the core workflow and who performs them."
+    },
+    {
+      "id": "founder/FR-07",
+      "discipline": "founder",
+      "criterion": "FR-07",
+      "title": "The core workflow works end to end",
+      "question": "Does the central promised workflow actually run, from input to outcome?",
+      "dimension": "execution",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "verified",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Make one workflow work completely before adding scope.",
+      "required_evidence": "A demonstrated run of the core workflow (execution or observation)."
+    },
+    {
+      "id": "founder/FR-08",
+      "discipline": "founder",
+      "criterion": "FR-08",
+      "title": "Scope is proportional to stage",
+      "question": "Is the work focused on the smallest thing that proves value, or spread across speculative scope?",
+      "dimension": "execution",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Cut or freeze speculative components until the core is proven.",
+      "required_evidence": "Inventory of components/features and which of them serve the core workflow."
+    },
+    {
+      "id": "founder/FR-09",
+      "discipline": "founder",
+      "criterion": "FR-09",
+      "title": "Momentum is sustained",
+      "question": "Is the work progressing steadily, or stalled?",
+      "dimension": "execution",
+      "gate": false,
+      "severity": "low",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "inaccessible",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:inconclusive",
+        "text": "git_recent_activity: no git history available"
+      },
+      "source": "check:inconclusive",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Decide explicitly to continue, pause, or stop.",
+      "required_evidence": "Recent commit or delivery history."
+    },
+    {
+      "id": "founder/FR-10",
+      "discipline": "founder",
+      "criterion": "FR-10",
+      "title": "Path to customers exists",
+      "question": "Is there a concrete way customers will find, try and buy this?",
+      "dimension": "demand",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Test one acquisition channel with real prospects.",
+      "required_evidence": "The distribution channel and evidence it works (conversions, pipeline, partner commitments)."
+    },
+    {
+      "id": "founder/FR-11",
+      "discipline": "founder",
+      "criterion": "FR-11",
+      "title": "Risks and assumptions are explicit",
+      "question": "Are the assumptions that would kill this stated, with a way to test each?",
+      "dimension": "risk",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Write down the three assumptions that would end this, and how you will test each.",
+      "required_evidence": "The list of key assumptions/risks in the target and how each will be tested."
+    },
+    {
+      "id": "architecture/AR-01",
+      "discipline": "architecture",
+      "criterion": "AR-01",
+      "title": "Every important state has one authoritative home",
+      "question": "For each important piece of state, is there exactly one source of truth, with caches and projections clearly subordinate?",
+      "dimension": "state",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Assign each piece of state one authoritative store; make the rest derived.",
+      "required_evidence": "Inventory of important state and where each is authoritatively stored; any duplicates."
+    },
+    {
+      "id": "architecture/AR-02",
+      "discipline": "architecture",
+      "criterion": "AR-02",
+      "title": "Responsibilities are separated at clear boundaries",
+      "question": "Are decision, authorization and execution separated, and do modules have single clear responsibilities?",
+      "dimension": "boundaries",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Separate deciding from executing and authorizing from executing at explicit interfaces.",
+      "required_evidence": "Module structure and the call paths for the core workflow."
+    },
+    {
+      "id": "architecture/AR-03",
+      "discipline": "architecture",
+      "criterion": "AR-03",
+      "title": "Contracts at boundaries are explicit and implementation-independent",
+      "question": "Are the interfaces between components defined independently of the language, framework or vendor behind them?",
+      "dimension": "contracts",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Define boundary contracts in implementation-neutral terms.",
+      "required_evidence": "Interface definitions between components and what they leak about implementation."
+    },
+    {
+      "id": "architecture/AR-04",
+      "discipline": "architecture",
+      "criterion": "AR-04",
+      "title": "Models and vendors are replaceable",
+      "question": "Are AI models and third-party providers behind interfaces the system owns, so they can be swapped?",
+      "dimension": "independence",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Route provider calls through one owned interface per capability.",
+      "required_evidence": "Where provider SDKs are called and whether those calls are isolated behind an owned interface."
+    },
+    {
+      "id": "architecture/AR-05",
+      "discipline": "architecture",
+      "criterion": "AR-05",
+      "title": "Complexity is proportional to need",
+      "question": "Does every service, abstraction, datastore and control plane have a demonstrated need?",
+      "dimension": "simplicity",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Remove or merge components without a demonstrated need.",
+      "required_evidence": "Inventory of components and the need each serves."
+    },
+    {
+      "id": "architecture/AR-06",
+      "discipline": "architecture",
+      "criterion": "AR-06",
+      "title": "Failure modes are identified and contained",
+      "question": "Are partial failures, retries and concurrency handled so one failure does not corrupt state or cascade?",
+      "dimension": "resilience",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Make state transitions atomic or idempotent and isolate failing dependencies.",
+      "required_evidence": "Handling of partial failure: transactions, idempotency, timeouts, isolation."
+    },
+    {
+      "id": "architecture/AR-07",
+      "discipline": "architecture",
+      "criterion": "AR-07",
+      "title": "Provenance and history are preserved",
+      "question": "For important state, can you tell where it came from, when it changed, and why?",
+      "dimension": "state",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Record who/what/when/why for changes to important state.",
+      "required_evidence": "Audit trails, event logs, versioning of important records."
+    },
+    {
+      "id": "architecture/AR-08",
+      "discipline": "architecture",
+      "criterion": "AR-08",
+      "title": "The design can evolve safely",
+      "question": "Are schemas, APIs and stored data versioned with a migration path?",
+      "dimension": "evolution",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "insufficient_evidence",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:inconclusive",
+        "text": "path_exists: no tracked files matching migrations/*, */migrations/*, db/migrate/*, alembic/*, prisma/migrations/*"
+      },
+      "source": "check:inconclusive",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Version schemas and interfaces; migrate data explicitly.",
+      "required_evidence": "Migrations, schema versions, API versioning."
+    },
+    {
+      "id": "architecture/AR-09",
+      "discipline": "architecture",
+      "criterion": "AR-09",
+      "title": "Documented architecture matches the implementation",
+      "question": "Does the code have the components, boundaries and flows the architecture documents describe?",
+      "dimension": "fidelity",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "scope": "full",
+      "status": "unverified",
+      "class": "gap",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "interpretation": {
+        "by": "check:none",
+        "text": "no deterministic check; requires assessment"
+      },
+      "source": "check:none",
+      "evidence": [],
+      "dissent": [],
+      "notes": [],
+      "recommendation": "Update the docs to match reality, or build what they describe.",
+      "required_evidence": "Each documented component or flow paired with its implementation, or cited as absent."
+    }
+  ],
+  "not_applicable": [],
+  "rejected_assessment_outcomes": [],
+  "artifacts": {
+    "library": {
+      "disciplines/architecture.toml": "0e3cd6243c8a8a8522004941f2c8d98a46ea16ea6b8e7e1fbbc4a5e0edd422f4",
+      "disciplines/cx.toml": "6dba78ace76cc6880728e4589026d7b318f57efb57b2fd4658dfefd685f4ddb4",
+      "disciplines/dx.toml": "2b9903b10a2f55fc3aa224192bbc0792e523b00c0bed2fb5adea3fd2f952ad43",
+      "disciplines/founder.toml": "4097ae5f1fd3204a6370738c1803d7adc3a73b1bfc73539e46be38b4cf7076de",
+      "disciplines/operations.toml": "446c357ead967a136e92d101a05b1933ac15f4689ef11f8e9f11ca5b921deb52",
+      "disciplines/production-readiness.toml": "ac19d3e7667beff3181373dad05e1120947f3a22bfa0163047b3c2bf35e8b34c",
+      "disciplines/security.toml": "fea976729fc041d245f8f1cf8eb474e628f04522641170ce6581929aafad12b0",
+      "standard.toml": "1d839ccd1e24ef7626fd2ed7fce5fe2ce5081ed5b376ed447915b2d2db7bd61d"
+    },
+    "assessments": [],
+    "cited_files": {},
+    "document": "0d6292dc0cc959b89b294eb9b1f6e13e85cecbea57839413c65164943c378045"
+  },
+  "integrity": {
+    "algorithm": "sha256-canonical-json",
+    "sha256": "452df3a75dc8f9faae3e272d42ffd1433d2e152dab33c1357f2870d46581b465"
+  }
+}
