@@ -8,8 +8,13 @@
   boundry-review history [<target>]
   boundry-review compare [<old-run> <new-run> | --target <target>]
   boundry-review report <run> [--format md|json]
+  boundry-review verify                      check every stored run and the evidence it relied on
+  boundry-review replay <run> [--source DIR] re-run a recorded review from its stored artifacts
+  boundry-review agreement <disciplines> <target> --assessment A --assessment B [--expected F]
+  boundry-review lint                        structural warnings about the criteria
 
 Exit codes for `run`: 0 ready, 1 conditional, 2 blocked, 3 undetermined, 64 usage/input error.
+`verify` and `replay` exit 0 when clean/reproduced, 1 otherwise.
 """
 
 from __future__ import annotations
@@ -20,8 +25,11 @@ import sys
 from pathlib import Path
 
 from . import __version__, assessment, brief, engine, render
+from .agreement import agreement, load_expectations
 from .library import LibraryError, load_library
-from .store import Store, compare, store_path
+from .lint import lint
+from .replay import ReplayError, replay
+from .store import Store, StoreProblem, compare, store_path
 from .targets import TargetError, key_for, resolve
 
 EXIT = {"ready": 0, "conditional": 1, "blocked": 2, "undetermined": 3}
@@ -45,8 +53,8 @@ def _emit(text: str, out: str | None):
 
 
 def _warn_unreadable(store: Store) -> None:
-    for line in store.unreadable:
-        print(f"warning: unreadable run file excluded from history: {line}", file=sys.stderr)
+    for line in store.problems:
+        print(f"warning: run excluded from history: {line}", file=sys.stderr)
 
 
 def cmd_disciplines(args):
@@ -83,7 +91,9 @@ def cmd_validate(args):
 
 
 def _target(args, store):
-    return resolve(args.target, store.cache)
+    t = resolve(args.target, store.cache)
+    t.exclude = tuple(getattr(args, "exclude", None) or ())
+    return t
 
 
 def cmd_run(args):
@@ -97,7 +107,7 @@ def cmd_run(args):
     _warn_unreadable(store)
     report["previous_run"] = prev["run_id"] if prev else None
     if not args.no_save:
-        path = store.save(report)
+        path = store.save(report, target=target, assessments=assessments, library=lib)
         print(f"saved run {report['run_id']} -> {path}", file=sys.stderr)
     if args.json_out:
         Path(args.json_out).write_text(json.dumps(report, indent=2) + "\n")
@@ -164,6 +174,54 @@ def cmd_report(args):
     return 0
 
 
+def cmd_verify(args):
+    store = Store(store_path(args.store))
+    v = store.verify()
+    if args.format == "json":
+        print(json.dumps(v, indent=2))
+    else:
+        print(f"{v['runs']} run(s) readable ({v['legacy_runs']} legacy), {v['blobs_checked']} artifact reference(s) checked")
+        for p in v["problems"]:
+            print(f"PROBLEM  {p}")
+        for t in v["interrupted_writes"]:
+            print(f"NOTE     interrupted write left {t} (not a run; safe to delete)")
+        print("ok" if not v["problems"] else f"{len(v['problems'])} problem(s)")
+    return 0 if not v["problems"] else 1
+
+
+def cmd_replay(args):
+    store = Store(store_path(args.store))
+    r = replay(store, args.run, source=args.source, allow_exec=args.allow_exec)
+    _emit(json.dumps(r, indent=2) if args.format == "json" else render.replay_md(r), args.out)
+    return 0 if r["reproduced"] else 1
+
+
+def cmd_agreement(args):
+    lib = _lib(args)
+    ds = _disciplines(lib, args.disciplines)
+    store = Store(store_path(args.store))
+    target = _target(args, store)
+    if not args.assessment or len(args.assessment) < 2:
+        print("error: agreement needs at least two --assessment files", file=sys.stderr)
+        return USAGE
+    assessments = [assessment.load(Path(p)) for p in args.assessment]
+    exp = load_expectations(Path(args.expected)) if args.expected else None
+    a = agreement(lib, ds, target, assessments, exp)
+    _emit(json.dumps(a, indent=2) if args.format == "json" else render.agreement_md(a), args.out)
+    return 0
+
+
+def cmd_lint(args):
+    lib = _lib(args)
+    items = lint(lib)
+    if args.format == "json":
+        print(json.dumps(items, indent=2))
+        return 0
+    for i in items:
+        print(f"{i['kind']:<24} {', '.join(i['criteria']):<22} {i['detail']}")
+    return 0
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="boundry-review", description="Evidence-backed, model-agnostic review engine.")
     p.add_argument("--version", action="version", version=f"boundry-review {__version__}")
@@ -173,6 +231,8 @@ def parser() -> argparse.ArgumentParser:
     out = argparse.ArgumentParser(add_help=False)
     out.add_argument("--format", choices=["md", "json"], default="md")
     out.add_argument("--out", help="write output to this file instead of stdout")
+    out.add_argument("--exclude", action="append", metavar="GLOB",
+                     help="leave matching paths out of the review (recorded in the report's scope); repeatable")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("disciplines", parents=[common], help="list disciplines").set_defaults(fn=cmd_disciplines)
@@ -206,6 +266,27 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--target", help="compare the two most recent runs of this target")
     c.set_defaults(fn=cmd_compare)
 
+    v = sub.add_parser("verify", parents=[common], help="check stored runs and their evidence")
+    v.add_argument("--format", choices=["md", "json"], default="md")
+    v.set_defaults(fn=cmd_verify)
+
+    rr = sub.add_parser("replay", parents=[common, out], help="re-run a recorded review from its stored artifacts")
+    rr.add_argument("run")
+    rr.add_argument("--source", help="git repository or directory holding the reviewed state")
+    rr.add_argument("--allow-exec", action="store_true", help="repeat test execution")
+    rr.set_defaults(fn=cmd_replay)
+
+    ag = sub.add_parser("agreement", parents=[common, out], help="compare assessors on the same target")
+    ag.add_argument("disciplines")
+    ag.add_argument("target")
+    ag.add_argument("--assessment", action="append")
+    ag.add_argument("--expected", help="expectations TOML for accuracy scoring")
+    ag.set_defaults(fn=cmd_agreement)
+
+    li = sub.add_parser("lint", parents=[common], help="structural warnings about the criteria")
+    li.add_argument("--format", choices=["md", "json"], default="md")
+    li.set_defaults(fn=cmd_lint)
+
     rp = sub.add_parser("report", parents=[common, out], help="render a recorded run")
     rp.add_argument("run")
     rp.set_defaults(fn=cmd_report)
@@ -216,7 +297,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
         return args.fn(args)
-    except (LibraryError, TargetError, assessment.AssessmentError, KeyError, FileNotFoundError) as e:
+    except (LibraryError, TargetError, assessment.AssessmentError, ReplayError, StoreProblem, KeyError, FileNotFoundError, ValueError) as e:
         msg = e.args[0] if isinstance(e, KeyError) and e.args else str(e)
         print(f"error: {msg}", file=sys.stderr)
         return USAGE

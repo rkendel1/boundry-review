@@ -121,5 +121,5 @@ def test_corrupt_history_is_reported_not_hidden(tmp_path, capsys):
     capsys.readouterr()
     assert main(["history", "--store", str(store)]) == 0
     out = capsys.readouterr()
-    assert "unreadable run file" in out.err and "bad.json" in out.err
+    assert "excluded from history" in out.err and "bad.json" in out.err
     assert len(out.out.strip().splitlines()) == 1

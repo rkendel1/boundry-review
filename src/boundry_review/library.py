@@ -40,6 +40,10 @@ class Criterion:
     recommendation: str
     document_is_subject: bool
     checks: tuple[dict, ...]
+    scope: dict  # target kind -> "full" | "partial"; unlisted kinds are "full"
+
+    def scope_for(self, kind: str) -> str:
+        return self.scope.get(kind, "full")
 
 
 @dataclass(frozen=True)
@@ -53,6 +57,7 @@ class Discipline:
     labels: dict
     criteria: tuple[Criterion, ...]
     sha256: str
+    calibration: str
 
 
 @dataclass(frozen=True)
@@ -65,6 +70,10 @@ class Standard:
     statuses: tuple[str, ...]  # every status id, ladder and off-ladder
     evidence_caps: dict        # evidence kind -> max status
     evidence_locators: dict    # evidence kind -> "file" | "free"
+    outside_target_kinds: frozenset  # evidence kinds that come from outside the target
+    gap_reasons: tuple[str, ...]
+    calibration: str
+    calibration_note: str
     severity_rank: dict
     target_kinds: tuple[str, ...]
     minimum_coverage: float
@@ -78,6 +87,14 @@ class Library:
     root: Path
     standard: Standard
     disciplines: dict  # id -> Discipline
+    files: dict        # relative path -> bytes: exactly what was loaded
+    digest: str        # sha256 over `files`; identifies this library version
+
+    @property
+    def calibration(self) -> str:
+        """'calibrated' only if the standard and every discipline say so."""
+        states = {self.standard.calibration} | {d.calibration for d in self.disciplines.values()}
+        return "calibrated" if states == {"calibrated"} else "draft"
 
     def select(self, names: list[str]) -> list[Discipline]:
         if not names or names == ["all"]:
@@ -114,6 +131,7 @@ def load_library(path: Path | None = None) -> Library:
     if not std_path.is_file():
         raise LibraryError([f"{std_path}: standard.toml not found"])
     std_bytes = std_path.read_bytes()
+    loaded = {"standard.toml": std_bytes}
     standard = _load_standard(tomllib.loads(std_bytes.decode()), _sha(std_bytes), problems)
 
     disciplines: dict[str, Discipline] = {}
@@ -123,6 +141,7 @@ def load_library(path: Path | None = None) -> Library:
         problems.append(f"{root / 'disciplines'}: no discipline files")
     for f in files:
         data = f.read_bytes()
+        loaded[f"disciplines/{f.name}"] = data
         try:
             parsed = tomllib.loads(data.decode())
         except tomllib.TOMLDecodeError as e:
@@ -141,7 +160,10 @@ def load_library(path: Path | None = None) -> Library:
 
     if problems:
         raise LibraryError(problems)
-    return Library(root=root, standard=standard, disciplines=disciplines)
+    h = hashlib.sha256()
+    for name in sorted(loaded):
+        h.update(f"{name}\0{_sha(loaded[name])}\n".encode())
+    return Library(root=root, standard=standard, disciplines=disciplines, files=loaded, digest=h.hexdigest())
 
 
 def _load_standard(raw: dict, sha: str, problems: list[str]) -> Standard:
@@ -161,6 +183,13 @@ def _load_standard(raw: dict, sha: str, problems: list[str]) -> Standard:
         caps[ek["id"]] = ek.get("max_status")
         locators[ek["id"]] = ek.get("locator", "free")
     sev = {x["id"]: x["rank"] for x in raw.get("severities", [])}
+    gap_reasons = tuple(x["id"] for x in raw.get("gap_reasons", []))
+    for required in ("not_examined", "inaccessible", "outside_target_scope", "insufficient_evidence", "verification_required"):
+        if required not in gap_reasons:
+            problems.append(f"standard.toml: gap reason '{required}' must be defined")
+    calibration = s.get("calibration", "draft")
+    if calibration not in ("draft", "calibrated"):
+        problems.append("standard.toml: calibration must be 'draft' or 'calibrated'")
     dec = raw.get("decision", {})
     return Standard(
         id=s.get("id", ""),
@@ -171,6 +200,10 @@ def _load_standard(raw: dict, sha: str, problems: list[str]) -> Standard:
         statuses=statuses,
         evidence_caps=caps,
         evidence_locators=locators,
+        outside_target_kinds=frozenset(e["id"] for e in raw.get("evidence_kinds", []) if e.get("outside_target")),
+        gap_reasons=gap_reasons,
+        calibration=calibration,
+        calibration_note=s.get("calibration_note", ""),
         severity_rank=sev,
         target_kinds=tuple(x["id"] for x in raw.get("target_kinds", [])),
         minimum_coverage=float(dec.get("minimum_coverage", 0.7)),
@@ -212,6 +245,12 @@ def _load_discipline(raw: dict, sha: str, std: Standard, fname: str, problems: l
         for t in ctargets:
             if t not in targets:
                 problems.append(f"{where}: target '{t}' not supported by discipline")
+        scope = dict(c.get("scope", {}))
+        for kind, val in scope.items():
+            if kind not in ctargets:
+                problems.append(f"{where}: scope given for '{kind}', which the criterion does not evaluate")
+            if val not in ("full", "partial"):
+                problems.append(f"{where}: scope for '{kind}' must be 'full' or 'partial'")
         for chk in c.get("checks", []):
             spec = CHECKS.get(chk.get("type"))
             if spec is None:
@@ -236,6 +275,7 @@ def _load_discipline(raw: dict, sha: str, std: Standard, fname: str, problems: l
             recommendation=c.get("recommendation", ""),
             document_is_subject=bool(c.get("document_is_subject", False)),
             checks=tuple(c.get("checks", [])),
+            scope=scope,
         ))
     if not criteria:
         problems.append(f"{fname}: discipline has no criteria")
@@ -249,4 +289,5 @@ def _load_discipline(raw: dict, sha: str, std: Standard, fname: str, problems: l
         labels=dict(d.get("labels", {})),
         criteria=tuple(criteria),
         sha256=sha,
+        calibration=d.get("calibration", "draft"),
     )

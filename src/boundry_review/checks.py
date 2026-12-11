@@ -13,8 +13,10 @@ classification, so the standard's evidence caps apply to checks too.
 from __future__ import annotations
 
 import json
+import platform
 import re
 import shutil
+import sys
 import subprocess
 import time
 from dataclasses import dataclass, field
@@ -29,12 +31,17 @@ class CheckResult:
     summary: str
     confidence: str = "medium"
     evidence: list[dict] = field(default_factory=list)
+    # When status is 'unverified': why. One of the standard's gap reasons.
+    gap_reason: str | None = None
 
 
 @dataclass
 class CheckContext:
     allow_exec: bool = False
     exec_timeout: int = 900
+    # Reference time for time-dependent checks. A replay passes the original
+    # run's time so the same evidence yields the same result later.
+    as_of: float = field(default_factory=time.time)
 
 
 @dataclass(frozen=True)
@@ -71,6 +78,9 @@ def _select(target, chk) -> list[str]:
 
 def _file_ev(target, path, excerpt=None, note=None) -> dict:
     ev = {"kind": target.kind_of(path), "locator": path}
+    digest = target.file_sha256(path)
+    if digest:
+        ev["sha256"] = digest
     if excerpt:
         ev["excerpt"] = excerpt
     if note:
@@ -93,6 +103,7 @@ def path_exists(target, chk, ctx) -> CheckResult:
             evidence=[_file_ev(target, h) for h in hits[:EVIDENCE_LIMIT]],
         )
     return CheckResult(
+        gap_reason="insufficient_evidence",
         status=chk.get("absent", "missing"),
         summary=f"no tracked files matching {desc}",
         confidence=conf,
@@ -123,7 +134,8 @@ def content_match(target, chk, ctx) -> CheckResult:
             evidence=[_file_ev(target, f"{f}", excerpt=line, note=f"line {i}") | {"locator": f"{f}:{i}"} for f, i, line in hits],
         )
     absent = chk.get("absent", "unverified")
-    return CheckResult(status=absent, summary="pattern not found", confidence="low", evidence=[])
+    return CheckResult(status=absent, summary="pattern not found", confidence="low", evidence=[],
+                       gap_reason="insufficient_evidence")
 
 
 SECRET_PATTERNS = [
@@ -144,7 +156,8 @@ def secret_scan(target, chk, ctx) -> CheckResult:
     found = []
     for f in target.files:
         if ENV_FILE.search(f) and not ENV_SAFE.search(f):
-            found.append({"kind": "config", "locator": f, "note": "environment file is tracked in source control"})
+            found.append({"kind": "config", "locator": f, "sha256": target.file_sha256(f),
+                          "note": "environment file is tracked in source control"})
             continue
         text = target.read(f)
         if text is None:
@@ -155,7 +168,8 @@ def secret_scan(target, chk, ctx) -> CheckResult:
                 if m:
                     s = m.group(0)
                     redacted = s[:6] + "…" + s[-2:] if len(s) > 10 else "…"
-                    found.append({"kind": target.kind_of(f), "locator": f"{f}:{i}", "note": f"possible {label} ({redacted})"})
+                    found.append({"kind": target.kind_of(f), "locator": f"{f}:{i}", "sha256": target.file_sha256(f),
+                                  "note": f"possible {label} ({redacted})"})
                     break
         if len(found) >= EVIDENCE_LIMIT:
             break
@@ -217,16 +231,16 @@ def dependency_lock(target, chk, ctx) -> CheckResult:
             locks = [p for p in files if p.startswith(d) and re.search(r"requirements[^/]*\.(txt|lock)$", p)]
         (locked if locks else unlocked).append((f, locks))
     if unlocked:
-        ev = [{"kind": "config", "locator": f, "note": "declares dependencies; no lockfile beside it"} for f, _ in unlocked]
+        ev = [_file_ev(target, f, note="declares dependencies; no lockfile beside it") for f, _ in unlocked]
         status = "partial" if locked else "missing"
         return CheckResult(status, f"{len(unlocked)} manifest(s) without a lockfile", "high", ev[:EVIDENCE_LIMIT])
     if locked:
-        ev = [{"kind": "config", "locator": lk[0], "note": f"lockfile for {f}"} for f, lk in locked]
+        ev = [_file_ev(target, lk[0], note=f"lockfile for {f}") for f, lk in locked]
         return CheckResult("implemented", f"{len(locked)} manifest(s), all locked", "high", ev[:EVIDENCE_LIMIT])
     if nodeps:
-        ev = [{"kind": "config", "locator": f, "note": "manifest declares no third-party dependencies"} for f in nodeps]
+        ev = [_file_ev(target, f, note="manifest declares no third-party dependencies") for f in nodeps]
         return CheckResult("implemented", "no third-party dependencies declared; nothing to lock", "high", ev[:EVIDENCE_LIMIT])
-    return CheckResult("unverified", "no recognised dependency manifest", "low")
+    return CheckResult("unverified", "no recognised dependency manifest", "low", gap_reason="insufficient_evidence")
 
 
 def _test_command(target) -> tuple[list[str], str] | None:
@@ -255,15 +269,17 @@ def _test_command(target) -> tuple[list[str], str] | None:
 
 def tests_run(target, chk, ctx) -> CheckResult:
     if target.kind != "repository":
-        return CheckResult("unverified", "not a repository", "low")
+        return CheckResult("unverified", "not a repository", "low", gap_reason="outside_target_scope")
     if not ctx.allow_exec:
-        return CheckResult("unverified", "test execution not permitted (run with --allow-exec to execute the target's tests)", "low")
+        return CheckResult("unverified", "test execution not permitted (run with --allow-exec to execute the target's tests)",
+                           "low", gap_reason="inaccessible")
     cmd = _test_command(target)
     if cmd is None:
-        return CheckResult("unverified", "no runnable test command detected", "low")
+        return CheckResult("unverified", "no runnable test command detected", "low", gap_reason="insufficient_evidence")
     argv, how = cmd
     if "not installed" in how:
-        return CheckResult("unverified", "npm test is defined but node_modules is absent; install dependencies first", "low")
+        return CheckResult("unverified", "npm test is defined but node_modules is absent; install dependencies first",
+                           "low", gap_reason="inaccessible")
     started = time.time()
     try:
         r = subprocess.run(argv, cwd=target.root, capture_output=True, text=True, timeout=ctx.exec_timeout)
@@ -271,11 +287,12 @@ def tests_run(target, chk, ctx) -> CheckResult:
         return CheckResult("partial", f"`{' '.join(argv)}` timed out after {ctx.exec_timeout}s", "medium",
                            [{"kind": "execution", "locator": f"command: {' '.join(argv)}", "note": "timed out"}])
     except OSError as e:
-        return CheckResult("unverified", f"could not run `{' '.join(argv)}`: {e}", "low")
+        return CheckResult("unverified", f"could not run `{' '.join(argv)}`: {e}", "low", gap_reason="inaccessible")
     secs = round(time.time() - started, 1)
     tail = "\n".join((r.stdout + r.stderr).strip().splitlines()[-15:])
     ev = [{"kind": "execution", "locator": f"command: {' '.join(argv)}",
-           "excerpt": tail, "note": f"exit {r.returncode} in {secs}s at {target.fingerprint.get('commit') or 'working tree'}"}]
+           "excerpt": tail, "note": f"exit {r.returncode} in {secs}s at {target.fingerprint.get('commit') or 'working tree'}",
+           "environment": {"runner": how, "python": sys.version.split()[0], "platform": platform.platform()}}]
     if r.returncode == 0:
         return CheckResult("verified", f"`{' '.join(argv)}` passed in {secs}s", "high", ev)
     if how == "pytest" and r.returncode == 5:
@@ -287,9 +304,9 @@ def git_recent_activity(target, chk, ctx) -> CheckResult:
     days = int(chk.get("days", 60))
     out = target.git("log", "-1", "--format=%H %ct")
     if not out:
-        return CheckResult("unverified", "no git history available", "low")
+        return CheckResult("unverified", "no git history available", "low", gap_reason="inaccessible")
     commit, ts = out.split()
-    age = (time.time() - int(ts)) / 86400
+    age = (ctx.as_of - int(ts)) / 86400
     ev = [{"kind": "source", "locator": f"git:{commit}", "note": f"last commit {age:.0f} days ago"}]
     if age <= days:
         return CheckResult(chk.get("found", "implemented"), f"last commit {age:.0f} days ago (threshold {days})", "high", ev)
@@ -300,10 +317,10 @@ def git_contributors(target, chk, ctx) -> CheckResult:
     minimum = int(chk.get("minimum", 2))
     out = target.git("shortlog", "-sne", "HEAD")
     if out is None:
-        return CheckResult("unverified", "no git history available", "low")
+        return CheckResult("unverified", "no git history available", "low", gap_reason="inaccessible")
     people = [l.strip() for l in out.splitlines() if l.strip()]
-    if (target.root / ".git" / "shallow").exists():
-        return CheckResult("unverified", "shallow clone: contributor history incomplete", "low")
+    if (target.git("rev-parse", "--is-shallow-repository") or "").strip() == "true":
+        return CheckResult("unverified", "shallow clone: contributor history incomplete", "low", gap_reason="inaccessible")
     ev = [{"kind": "source", "locator": "git:shortlog", "note": f"{len(people)} distinct author(s)"}]
     if len(people) >= minimum:
         return CheckResult(chk.get("found", "implemented"), f"{len(people)} authors", "medium", ev)
@@ -313,12 +330,12 @@ def git_contributors(target, chk, ctx) -> CheckResult:
 def git_tags(target, chk, ctx) -> CheckResult:
     out = target.git("tag", "--list")
     if out is None:
-        return CheckResult("unverified", "no git history available", "low")
+        return CheckResult("unverified", "no git history available", "low", gap_reason="inaccessible")
     tags = [t for t in out.split() if t]
     if tags:
         return CheckResult(chk.get("found", "implemented"), f"{len(tags)} tag(s)", "high",
                            [{"kind": "config", "locator": f"git:tag/{t}"} for t in tags[-EVIDENCE_LIMIT:]])
-    return CheckResult(chk.get("absent", "unverified"), "no tags", "low")
+    return CheckResult(chk.get("absent", "unverified"), "no tags", "low", gap_reason="insufficient_evidence")
 
 
 CHECKS: dict[str, CheckSpec] = {

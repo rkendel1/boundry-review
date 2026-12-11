@@ -7,9 +7,13 @@
 
 [standard]
 id = "durable-representation"
-version = "1.0.0"
+version = "1.1.0"
 title = "Durable Representation Review Standard"
 owner = "Randy"
+# Calibration state of the criteria. While 'draft', every report says its
+# decisions are provisional. Executable is not the same as authoritative.
+calibration = "draft"
+calibration_note = "Criteria drafted from the founder's stated principles; not yet reviewed and accepted by the owner. See docs/calibration/."
 
 # ---------------------------------------------------------------------------
 # Principles. `enforcement` says how the engine applies each one, so that it
@@ -51,6 +55,21 @@ enforcement = "Criteria are owned by this library; assessors (models, agents, pe
 id = "say-what-was-not-evaluated"
 statement = "When a target or discipline cannot be evaluated, say so. Never manufacture an answer."
 enforcement = "Unverified criteria are reported as coverage gaps; criteria that do not apply to the target kind are listed separately."
+
+[[principles]]
+id = "scope-is-part-of-the-finding"
+statement = "Examined everything, examined part, could not access, found no evidence, and does not apply are different conclusions."
+enforcement = "Every gap carries a gap reason. Criteria declare which target kinds can only partially establish them; from those, neither a pass nor an absence is concluded without evidence from outside the target."
+
+[[principles]]
+id = "observation-is-not-interpretation"
+statement = "What was observed (evidence) is recorded separately from what it was taken to mean (interpretation), and each is attributed."
+enforcement = "Evidence items carry provenance and content hashes; summaries are recorded as the interpretation of a named source."
+
+[[principles]]
+id = "disagreement-is-preserved"
+statement = "When assessors disagree, the disagreement is recorded, not averaged away."
+enforcement = "The most conservative status is used for the decision, and every dissenting outcome is kept in the outcome's notes and in agreement reports."
 
 [[principles]]
 id = "gates-are-not-averages"
@@ -101,6 +120,41 @@ id = "not_applicable"
 meaning = "The criterion does not apply to this target. Requires evidence and a reason, like any other status."
 
 # ---------------------------------------------------------------------------
+# Why a criterion is a gap. Every gap carries exactly one.
+# ---------------------------------------------------------------------------
+
+[[gap_reasons]]
+id = "not_examined"
+meaning = "No check and no assessor addressed the criterion."
+
+[[gap_reasons]]
+id = "inaccessible"
+meaning = "Relevant evidence could not be reached: execution not permitted, dependencies absent, shallow history, or the assessor reports no access."
+
+[[gap_reasons]]
+id = "outside_target_scope"
+meaning = "This kind of target cannot establish the criterion (e.g. a repository cannot show deployed alerting). Evidence from outside the target is required."
+
+[[gap_reasons]]
+id = "insufficient_evidence"
+meaning = "The criterion was examined but the evidence found, or the evidence that survived verification, does not support a conclusion."
+
+[[gap_reasons]]
+id = "verification_required"
+meaning = "The capability exists but the criterion requires it to be demonstrated."
+
+# ---------------------------------------------------------------------------
+# Criterion scope per target kind (criteria declare `scope = { kind = "partial" }`).
+#   full     the target can establish the criterion either way
+#   partial  the target shows part of the picture. Without evidence of a kind
+#            marked outside_target (observation, external: running code in a
+#            checkout says nothing about the deployed system), a passing
+#            status, 'missing' or 'designed' becomes a gap (outside_target_scope):
+#            the capability may live outside the target. Positive evidence of a
+#            weakness (contradicted, partial) remains a finding.
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
 # Evidence kinds and the highest status each can support on its own.
 # ---------------------------------------------------------------------------
 
@@ -114,12 +168,14 @@ meaning = "Output of running something: a test run, a command, a build. Excerpt 
 id = "observation"
 max_status = "verified"
 locator = "free"
+outside_target = true
 meaning = "Direct observation of a running system or real use: a session, a screenshot, a measured timing."
 
 [[evidence_kinds]]
 id = "external"
 max_status = "verified"
 locator = "free"
+outside_target = true
 meaning = "Records from outside the target: revenue, usage analytics, signed contracts, market data, third-party reports."
 
 [[evidence_kinds]]

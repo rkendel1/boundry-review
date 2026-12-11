@@ -1,6 +1,7 @@
 [discipline]
 id = "production-readiness"
-version = "1.0.0"
+version = "1.1.0"
+calibration = "draft"
 title = "Production Readiness"
 question = "Can this safely go live?"
 targets = ["repository", "application"]
@@ -111,6 +112,7 @@ title = "Errors are logged and reported"
 question = "When something fails in production, will someone find out and have what they need to diagnose it?"
 dimension = "observability"
 severity = "medium"
+scope = { repository = "partial" }
 evidence = "Structured logging, error reporting integration, and no swallowed exceptions on critical paths."
 procedure = "Trace the core workflow's failure paths. Note swallowed errors and log statements that lose context."
 recommendation = "Log failures with context and route them to an alerting destination."
@@ -131,6 +133,7 @@ title = "Data is durable and migrations are controlled"
 question = "Is persistent data backed up, and are schema changes versioned and reversible?"
 dimension = "data"
 severity = "high"
+scope = { repository = "partial" }
 evidence = "Versioned migrations; backup and restore configuration; a tested restore."
 procedure = "Find the authoritative datastore. Find migrations and backup configuration. Ask whether a restore has ever been performed."
 recommendation = "Version schema migrations and schedule backups with a periodic restore test."
@@ -147,6 +150,7 @@ title = "Deployment is automated and reversible"
 question = "Is deployment a repeatable automated step with a defined rollback?"
 dimension = "delivery"
 severity = "high"
+scope = { repository = "partial" }
 evidence = "Deployment definitions (container, platform config, IaC, deploy workflow) and a rollback procedure."
 procedure = "Find how the system is deployed. Determine how a bad release is rolled back and how long it takes."
 recommendation = "Automate deployment and document and test rollback."

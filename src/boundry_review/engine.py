@@ -4,7 +4,9 @@ Order of work for each criterion:
   1. Not applicable to this target kind?  -> listed under not_applicable.
   2. Run deterministic checks in order; the first definitive result wins.
   3. Normalize every assessor outcome for the criterion (see assessment.py).
-  4. Merge (rules in `_merge`), then classify as pass / finding / gap / not_applicable.
+  4. Merge (rules in `_merge`), then classify as pass / finding / gap /
+     not_applicable, taking the criterion's scope for this target kind into
+     account. Every gap gets a reason.
 Then per discipline: coverage, per-dimension satisfaction, gates, decision.
 The decision rules come from the standard; scores never override gates.
 """
@@ -12,24 +14,29 @@ The decision rules come from the standard; scores never override gates.
 from __future__ import annotations
 
 import datetime as _dt
+import platform
 import secrets
-from dataclasses import dataclass
+import subprocess
+import sys
+import time
+from dataclasses import dataclass, field
 
 from . import __version__
 from . import assessment as asmt
 from .checks import CheckContext, run_check
 
-REPORT_SCHEMA = "boundry-review/report@1"
+REPORT_SCHEMA = "boundry-review/report@2"
 
 
 @dataclass
 class Inputs:
     assessments: list[dict]
     allow_exec: bool = False
+    as_of: float = field(default_factory=time.time)  # reference time for time-dependent checks
 
 
-def _now() -> str:
-    return _dt.datetime.now(_dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+def _iso(ts: float) -> str:
+    return _dt.datetime.fromtimestamp(ts, _dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
 def new_run_id() -> str:
@@ -37,9 +44,18 @@ def new_run_id() -> str:
     return f"{ts}-{secrets.token_hex(3)}"
 
 
+def environment() -> dict:
+    try:
+        git = subprocess.run(["git", "--version"], capture_output=True, text=True, timeout=10).stdout.strip()
+    except OSError:
+        git = None
+    return {"python": sys.version.split()[0], "implementation": platform.python_implementation(),
+            "platform": platform.platform(), "git": git}
+
+
 def deterministic(criterion, target, ctx: CheckContext, std) -> dict:
     """Run a criterion's checks. First definitive (non-unverified) result wins."""
-    tried = []
+    tried, reasons = [], []
     for chk in criterion.checks:
         res = run_check(target, chk, ctx)
         doc_subject = chk.get("document_is_subject", criterion.document_is_subject)
@@ -51,11 +67,15 @@ def deterministic(criterion, target, ctx: CheckContext, std) -> dict:
                 notes.append("earlier checks inconclusive: " + "; ".join(tried[:-1]))
             return {"status": status, "confidence": res.confidence, "summary": res.summary,
                     "evidence": [e | {"provenance": "engine"} for e in res.evidence],
-                    "notes": notes, "source": f"check:{chk['type']}", "recommendation": None}
+                    "notes": notes, "source": f"check:{chk['type']}", "recommendation": None, "gap_reason": None}
+        reasons.append(res.gap_reason or "insufficient_evidence")
+    # Most informative reason: lack of access outranks lack of findings.
+    order = ["inaccessible", "outside_target_scope", "insufficient_evidence", "not_examined"]
+    reason = min(reasons, key=order.index) if reasons else "not_examined"
     return {"status": "unverified", "confidence": "low",
             "summary": "; ".join(tried) if tried else "no deterministic check; requires assessment",
             "evidence": [], "notes": [], "source": "check:none" if not tried else "check:inconclusive",
-            "recommendation": None}
+            "recommendation": None, "gap_reason": reason}
 
 
 def _merge(det: dict, cands: list[dict], std) -> dict:
@@ -86,29 +106,45 @@ def _merge(det: dict, cands: list[dict], std) -> dict:
                          + f"; most conservative kept ({chosen['status']})")
     if det["status"] != "unverified" and chosen is not det and det["status"] != chosen["status"]:
         notes.append(f"deterministic check said '{det['status']}' ({det['summary']}); assessment said '{chosen['status']}'")
+    gap_reason = chosen.get("gap_reason")
+    if chosen is det and det["status"] == "unverified" and cands:
+        # Assessors addressed it but could not settle it: use their reason, unless the check had a stronger one.
+        a_reasons = [c["gap_reason"] for c in cands if c.get("gap_reason")]
+        if a_reasons and det["gap_reason"] in ("not_examined", "insufficient_evidence"):
+            gap_reason = "inaccessible" if "inaccessible" in a_reasons else a_reasons[0]
     recommendation = next((c["recommendation"] for c in [chosen, *cands] if c.get("recommendation")), None)
     return {
         "status": chosen["status"],
         "confidence": chosen["confidence"],
-        "summary": chosen["summary"],
+        "interpretation": {"by": chosen["source"], "text": chosen["summary"]},
         "source": chosen["source"],
         "evidence": evidence,
         "notes": det["notes"] + notes if chosen is det else notes + (det["notes"] if det["status"] != "unverified" else []),
         "recommendation": recommendation,
+        "gap_reason": gap_reason,
+        "dissent": [{"by": c["source"], "status": c["status"]} for c in definitive
+                    if c is not chosen and c["status"] != chosen["status"]],
     }
 
 
-def classify(status: str, pass_at: str, std) -> str:
+def classify(status: str, pass_at: str, std, *, scope: str = "full", evidence: list | None = None) -> tuple[str, str | None]:
+    """Return (class, gap_reason)."""
     rank = std.status_rank
     if status == "not_applicable":
-        return "not_applicable"
+        return "not_applicable", None
     if status == "unverified":
-        return "gap"
+        return "gap", None  # reason supplied by the merge
+    if scope == "partial" and not any(e["kind"] in std.outside_target_kinds for e in evidence or []):
+        # The target shows only part of the picture. A pass, an absence, or a claim
+        # ('designed') is not conclusive; only positive evidence of a weakness
+        # (contradicted, partial) is.
+        if status not in ("contradicted", "partial"):
+            return "gap", "outside_target_scope"
     if rank[status] >= rank[pass_at]:
-        return "pass"
+        return "pass", None
     if status == "implemented" and pass_at == "verified":
-        return "gap"  # exists but not demonstrated: a verification gap, not a defect
-    return "finding"
+        return "gap", "verification_required"  # exists but not demonstrated: not a defect
+    return "finding", None
 
 
 def _decision(outcomes: list[dict], coverage: float | None, std) -> tuple[str, list[str]]:
@@ -117,21 +153,23 @@ def _decision(outcomes: list[dict], coverage: float | None, std) -> tuple[str, l
     criticals = [o["criterion"] for o in outcomes if o["class"] == "finding" and o["severity"] == "critical"]
     gate_gaps = [o["criterion"] for o in outcomes if o["gate"] and o["class"] == "gap"]
     highs = [o["criterion"] for o in outcomes if o["class"] == "finding" and o["severity"] == "high"]
+    gate_na = [o["criterion"] for o in outcomes if o["gate"] and o["class"] == "not_applicable"]
+    note = [f"gate(s) marked not applicable by an assessor: {', '.join(gate_na)}"] if gate_na else []
     if gate_findings or criticals:
         if gate_findings:
             why.append("gate(s) failed: " + ", ".join(gate_findings))
         if criticals:
             why.append("critical finding(s): " + ", ".join(criticals))
-        return "blocked", why
+        return "blocked", why + note
     if gate_gaps:
         why.append("gate(s) not demonstrated: " + ", ".join(gate_gaps))
     if coverage is None or coverage < std.minimum_coverage:
         why.append(f"evidence coverage {_pct(coverage)} below the standard's minimum {_pct(std.minimum_coverage)}")
     if why:
-        return "undetermined", why
+        return "undetermined", why + note
     if highs:
-        return "conditional", ["open high finding(s): " + ", ".join(highs)]
-    return "ready", ["all gates passed, no critical or high findings, coverage meets minimum"]
+        return "conditional", ["open high finding(s): " + ", ".join(highs)] + note
+    return "ready", ["all gates passed, no critical or high findings, coverage meets minimum"] + note
 
 
 def _pct(x: float | None) -> str:
@@ -144,26 +182,33 @@ def _ratio(n: int, d: int) -> float | None:
 
 def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
     std = library.standard
-    ctx = CheckContext(allow_exec=inputs.allow_exec)
+    ctx = CheckContext(allow_exec=inputs.allow_exec, as_of=inputs.as_of)
     selected_ids = {c.id: c for d in disciplines for c in d.criteria}
 
-    # Normalize assessments up front; reject outcomes for unknown/unselected criteria.
+    # Normalize assessments up front; reject outcomes for unknown/unselected or duplicated criteria.
     by_criterion: dict[str, list[dict]] = {}
     rejected, providers = [], []
     for a in inputs.assessments:
         aid = a["assessor"]["id"]
         stale = asmt.is_stale(a, target)
+        dups = asmt.duplicate_criteria(a)
         providers.append({"id": aid, "kind": a["assessor"].get("kind"), "model": a["assessor"].get("model"),
+                          "version": a["assessor"].get("version"), "produced_at": a.get("produced_at"),
                           "file": a["_source"]["path"], "sha256": a["_source"]["sha256"],
                           "standard_version": a.get("standard_version"), "stale": stale})
         for raw in a["outcomes"]:
             cid = raw.get("criterion") if isinstance(raw, dict) else None
             crit = selected_ids.get(cid)
+            if cid in dups:
+                rejected.append({"assessor": aid, "criterion": cid,
+                                 "reason": "assessor answered this criterion more than once; all its answers are void"})
+                continue
             if crit is None:
                 rejected.append({"assessor": aid, "criterion": cid, "reason": "criterion not in the reviewed disciplines"})
                 continue
             if target.kind not in crit.targets:
-                rejected.append({"assessor": aid, "criterion": cid, "reason": f"criterion does not apply to target kind '{target.kind}'"})
+                rejected.append({"assessor": aid, "criterion": cid,
+                                 "reason": f"criterion does not apply to target kind '{target.kind}'"})
                 continue
             by_criterion.setdefault(cid, []).append(asmt.normalize(raw, crit, target, std, aid, stale))
 
@@ -174,7 +219,8 @@ def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
             not_applicable.append({"discipline": d.id, "criterion": None,
                                    "reason": f"discipline does not evaluate target kind '{target.kind}' (supports {', '.join(d.targets)})"})
             report_disciplines.append({"id": d.id, "version": d.version, "sha256": d.sha256, "title": d.title,
-                                       "question": d.question, "evaluable": False, "decision": None, "label": None,
+                                       "question": d.question, "calibration": d.calibration, "evaluable": False,
+                                       "decision": None, "label": None,
                                        "reasons": [f"target kind '{target.kind}' not supported"]})
             continue
         for c in d.criteria:
@@ -184,7 +230,12 @@ def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
                 continue
             det = deterministic(c, target, ctx, std)
             merged = _merge(det, by_criterion.get(c.id, []), std)
-            cls = classify(merged["status"], c.pass_at, std)
+            scope = c.scope_for(target.kind)
+            cls, scope_reason = classify(merged["status"], c.pass_at, std, scope=scope, evidence=merged["evidence"])
+            gap_reason = (scope_reason or merged["gap_reason"] or "insufficient_evidence") if cls == "gap" else None
+            if scope_reason == "outside_target_scope":
+                merged["notes"].append(f"from a {target.kind}, this criterion can only be partly established; "
+                                       "a conclusion needs observation or external evidence")
             outcomes.append({
                 "id": f"{d.id}/{c.id}",
                 "discipline": d.id,
@@ -195,12 +246,15 @@ def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
                 "gate": c.gate,
                 "severity": c.severity,
                 "pass_at": c.pass_at,
+                "scope": scope,
                 "status": merged["status"],
                 "class": cls,
+                "gap_reason": gap_reason,
                 "confidence": merged["confidence"],
-                "summary": merged["summary"],
+                "interpretation": merged["interpretation"],
                 "source": merged["source"],
                 "evidence": merged["evidence"],
+                "dissent": merged["dissent"],
                 "notes": merged["notes"],
                 "recommendation": merged["recommendation"] or (c.recommendation if cls in ("finding", "gap") else None),
                 "required_evidence": c.evidence,
@@ -217,15 +271,18 @@ def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
             dims.append({"id": dim, "criteria": len(ds), "evaluated": len(ev),
                          "coverage": _ratio(len(ev), len(ds)),
                          "satisfaction": _ratio(sum(o["class"] == "pass" for o in ev), len(ev))})
-        decision, reasons = _decision(applicable, coverage, std)
+        decision, reasons = _decision(outcomes, coverage, std)  # all outcomes: N/A gates must be visible
         counts = {s: sum(o["class"] == "finding" and o["severity"] == s for o in outcomes) for s in std.severity_rank}
         report_disciplines.append({
             "id": d.id, "version": d.version, "sha256": d.sha256, "title": d.title, "question": d.question,
+            "calibration": d.calibration,
             "evaluable": True, "decision": decision, "label": d.labels.get(decision, decision),
             "reasons": reasons, "coverage": coverage,
             "satisfaction": _ratio(sum(o["class"] == "pass" for o in evaluated), len(evaluated)),
             "dimensions": dims,
             "findings_by_severity": counts,
+            "gaps_by_reason": {r: sum(o["gap_reason"] == r for o in outcomes) for r in std.gap_reasons
+                               if any(o["gap_reason"] == r for o in outcomes)},
             "gates": {k: [o["criterion"] for o in outcomes if o["gate"] and o["class"] == k]
                       for k in ("pass", "finding", "gap", "not_applicable")},
             "totals": {k: sum(o["class"] == k for o in outcomes) for k in ("pass", "finding", "gap", "not_applicable")},
@@ -238,18 +295,25 @@ def evaluate(library, disciplines, target, inputs: Inputs) -> dict:
     sev_rank = std.severity_rank
     findings = sorted((o for o in all_outcomes if o["class"] == "finding"),
                       key=lambda o: (-sev_rank[o["severity"]], not o["gate"], o["id"]))
+    calibration = library.calibration
+    now = time.time()
     return {
         "schema": REPORT_SCHEMA,
         "run_id": new_run_id(),
-        "created_at": _now(),
+        "created_at": _iso(now),
+        "as_of": _iso(inputs.as_of),
         "engine": {"name": "boundry-review", "version": __version__},
         "standard": {"id": std.id, "version": std.version, "sha256": std.sha256},
+        "library": {"digest": library.digest, "calibration": calibration,
+                    "calibration_note": std.calibration_note},
+        "environment": environment(),
         "target": target.describe(),
-        "options": {"allow_exec": inputs.allow_exec},
+        "options": {"allow_exec": inputs.allow_exec, "exclude": list(target.exclude)},
         "providers": providers,
         "previous_run": None,
         "overall": {
             "decision": overall,
+            "provisional": calibration != "calibrated",
             "evaluable_disciplines": len(evaluable),
             "not_evaluable_disciplines": [d["id"] for d in report_disciplines if not d["evaluable"]],
         },

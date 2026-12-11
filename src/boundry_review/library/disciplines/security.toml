@@ -1,6 +1,7 @@
 [discipline]
 id = "security"
-version = "1.0.0"
+version = "1.1.0"
+calibration = "draft"
 title = "Security Review"
 question = "What can go wrong, and how effectively is it contained?"
 targets = ["repository", "document", "application"]
@@ -67,6 +68,7 @@ title = "Credentials and permissions follow least privilege"
 question = "Do services, tokens and agents hold only the permissions their work requires?"
 dimension = "access"
 severity = "high"
+scope = { repository = "partial" }
 evidence = "Scopes of tokens, service roles and agent tool permissions."
 procedure = "List credentials and their scopes. Compare with what each component actually needs."
 recommendation = "Narrow each credential to the operations it performs."
@@ -77,6 +79,7 @@ title = "Sensitive data is protected"
 question = "Is sensitive data identified, encrypted in transit and at rest, and retained only as long as needed?"
 dimension = "data"
 severity = "high"
+scope = { repository = "partial" }
 evidence = "Data classification, encryption configuration, retention rules."
 procedure = "Identify sensitive data. Find how it is stored, transmitted and deleted."
 recommendation = "Classify sensitive data, encrypt it, and define retention."
@@ -97,6 +100,7 @@ title = "Security events are recorded"
 question = "Are authentication, authorization failures and privileged actions logged for later investigation?"
 dimension = "detection"
 severity = "medium"
+scope = { repository = "partial" }
 evidence = "Audit logging of security-relevant events."
 procedure = "Find where security-relevant events are logged and how long logs are kept."
 recommendation = "Log security events with actor, action, target and time."

@@ -1,6 +1,7 @@
 [discipline]
 id = "founder"
-version = "1.0.0"
+version = "1.1.0"
+calibration = "draft"
 title = "Founder / Investor Review"
 question = "Would I build, fund, or continue this?"
 targets = ["repository", "document", "business"]
@@ -30,6 +31,7 @@ title = "Demand is evidenced, not asserted"
 question = "Is there evidence outside the founder's belief that people want this: usage, payment, commitments, waitlist conversion?"
 dimension = "demand"
 severity = "high"
+scope = { repository = "partial" }
 gate = true
 pass_at = "verified"
 evidence = "External records: revenue, signed LOIs, usage analytics, interview notes with named sources. A document claiming demand is 'designed'."
@@ -53,6 +55,7 @@ title = "Differentiation is durable"
 question = "Is there something hard to copy: owned data, embedded workflow, integrations, distribution, trust?"
 dimension = "differentiation"
 severity = "high"
+scope = { repository = "partial" }
 evidence = "The specific advantage and why a competitor or a model provider could not replicate it in a quarter."
 procedure = "Name the closest alternatives. State what this does that they cannot easily do. Features and prompts are not moats."
 recommendation = "Identify and invest in one advantage that compounds with use."
@@ -63,6 +66,7 @@ title = "Unit economics are plausible"
 question = "Is the cost to serve a customer known and below what the customer will pay?"
 dimension = "economics"
 severity = "high"
+scope = { repository = "partial" }
 evidence = "Cost per unit (infrastructure, model, support, human labor) and price per unit, with sources."
 procedure = "Build the per-customer cost: infra, model calls, third-party fees, support and operator time. Compare with price. Missing numbers are findings."
 recommendation = "Measure cost to serve, including human labor, and price above it."
@@ -119,6 +123,7 @@ title = "Path to customers exists"
 question = "Is there a concrete way customers will find, try and buy this?"
 dimension = "demand"
 severity = "high"
+scope = { repository = "partial" }
 document_is_subject = false
 evidence = "The distribution channel and evidence it works (conversions, pipeline, partner commitments)."
 procedure = "Identify the acquisition channel and any results from it. A channel described but untested is 'designed'."

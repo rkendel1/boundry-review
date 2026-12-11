@@ -27,13 +27,15 @@ def build(library, disciplines, target, allow_exec: bool) -> dict:
             if target.kind not in c.targets:
                 continue
             det = deterministic(c, target, ctx, std)
-            cls = classify(det["status"], c.pass_at, std)
+            scope = c.scope_for(target.kind)
+            cls, _ = classify(det["status"], c.pass_at, std, scope=scope, evidence=det["evidence"])
             if cls == "pass" and det["confidence"] == "high":
                 continue  # settled with high confidence; nothing for an assessor to add
             items.append({
                 "criterion": c.id, "discipline": d.id, "title": c.title, "question": c.question,
                 "gate": c.gate, "severity": c.severity, "pass_at": c.pass_at,
                 "document_is_subject": c.document_is_subject,
+                "scope": scope,
                 "required_evidence": c.evidence, "procedure": c.procedure,
                 "deterministic": {"status": det["status"], "summary": det["summary"],
                                   "evidence": [e["locator"] for e in det["evidence"]]},
@@ -47,14 +49,19 @@ def build(library, disciplines, target, allow_exec: bool) -> dict:
         "statuses": {s["id"]: s["meaning"] for s in std.raw.get("statuses", [])},
         "evidence_kinds": [{"id": e["id"], "max_status": e["max_status"], "locator": e["locator"], "meaning": e["meaning"]}
                            for e in std.raw.get("evidence_kinds", [])],
+        "gap_reasons": {g["id"]: g["meaning"] for g in std.raw.get("gap_reasons", [])},
+        "calibration": library.calibration,
         "criteria": items,
         "skipped": skipped,
         "response_skeleton": {
             "schema": SCHEMA_ID,
-            "assessor": {"id": "REPLACE: who/what produced this", "kind": "agent|human|tool", "model": None},
+            "assessor": {"id": "REPLACE: who/what produced this", "kind": "agent|human|tool", "model": None,
+                         "version": None},
+            "produced_at": None,
             "standard_version": std.version,
             "target": {"ref": target.ref, "fingerprint": fp.get("commit") or fp.get("sha256")},
-            "outcomes": [{"criterion": i["criterion"], "status": "unverified", "confidence": "low",
+            "outcomes": [{"criterion": i["criterion"], "status": "unverified", "gap_reason": "not_examined",
+                          "confidence": "low", "scope": "partial", "limitations": "",
                           "summary": "", "evidence": [], "recommendation": ""} for i in items],
         },
     }
@@ -87,13 +94,22 @@ def to_markdown(b: dict) -> str:
           "the file; reclassify file evidence by its path (a README is `document` whatever you call it); cap your "
           "status at what the surviving evidence supports; downgrade anything left without evidence to `unverified`. "
           "When you cannot find evidence, answer `unverified` — that is a correct answer, not a failure.",
+          "", "## Scope and gaps", "",
+          "For each outcome, say how much you examined: `scope` is `complete` or `partial`, and `limitations` says what you "
+          "could not see. If you answer `unverified`, give a `gap_reason`:", ""]
+    L += [f"- `{k}` — {v}" for k, v in b["gap_reasons"].items()]
+    L += ["",
+          "Your `summary` is your interpretation; `evidence` is what you observed. Keep them separate: do not put "
+          "conclusions in evidence notes, and do not cite evidence you did not look at.",
           "", "## Criteria to assess", ""]
     for i in b["criteria"]:
         L += [f"### {i['criterion']} — {i['title']} ({i['discipline']})",
               "",
               f"- Question: {i['question']}",
               f"- Passes at: `{i['pass_at']}` · severity {i['severity']}{' · GATE' if i['gate'] else ''}"
-              + (" · the document itself is the subject" if i["document_is_subject"] else ""),
+              + (" · the document itself is the subject" if i["document_is_subject"] else "")
+              + (f" · from a {t['kind']} this is only partly establishable: a conclusion needs observation or external evidence"
+                 if i["scope"] == "partial" else ""),
               f"- Required evidence: {i['required_evidence']}",
               f"- Procedure: {i['procedure']}",
               f"- Deterministic result: `{i['deterministic']['status']}` — {i['deterministic']['summary']}",

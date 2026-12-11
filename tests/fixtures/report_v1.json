@@ -1,0 +1,1120 @@
+{
+  "schema": "boundry-review/report@1",
+  "run_id": "20261211T155035952401Z-62fc2f",
+  "created_at": "2026-12-11T15:50:35Z",
+  "engine": {
+    "name": "boundry-review",
+    "version": "0.1.0"
+  },
+  "standard": {
+    "id": "durable-representation",
+    "version": "1.0.0",
+    "sha256": "d0efa0b58ca54c4b72147bd3e0b361f7f4b648f559c0a93467243ba9df0ffa34"
+  },
+  "target": {
+    "kind": "repository",
+    "ref": "/home/user/boundry-review",
+    "key": "path:/home/user/boundry-review",
+    "fingerprint": {
+      "type": "git",
+      "commit": "b3a29ec360b42f7d30dc349258deba42ff375dfc",
+      "dirty": false
+    }
+  },
+  "options": {
+    "allow_exec": true
+  },
+  "providers": [
+    {
+      "id": "claude-code (author self-assessment)",
+      "kind": "agent",
+      "model": null,
+      "file": "/tmp/claude-0/s/955656509603/scratchpad/arch-assessment.json",
+      "sha256": "e08d8e284d00148e4fc56980dea1c5d6b54a24c6226a58280beea3ca7500aa3c",
+      "standard_version": "1.0.0",
+      "stale": false
+    }
+  ],
+  "previous_run": "20261211T154951025291Z-d019c3",
+  "overall": {
+    "decision": "undetermined",
+    "evaluable_disciplines": 3,
+    "not_evaluable_disciplines": []
+  },
+  "disciplines": [
+    {
+      "id": "production-readiness",
+      "version": "1.0.0",
+      "sha256": "ff1ae571c333789ad0b1f64962bdb08cca5d5232c17e6d0498d319d40062b073",
+      "title": "Production Readiness",
+      "question": "Can this safely go live?",
+      "evaluable": true,
+      "decision": "undetermined",
+      "label": "Readiness not demonstrated",
+      "reasons": [
+        "evidence coverage 42% below the standard's minimum 70%"
+      ],
+      "coverage": 0.4167,
+      "satisfaction": 1.0,
+      "dimensions": [
+        {
+          "id": "testing",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "delivery",
+          "criteria": 3,
+          "evaluated": 2,
+          "coverage": 0.6667,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "operability",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "observability",
+          "criteria": 2,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "reliability",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "data",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "security",
+          "criteria": 2,
+          "evaluated": 1,
+          "coverage": 0.5,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "claims",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        }
+      ],
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "gates": {
+        "pass": [
+          "PR-01",
+          "PR-04"
+        ],
+        "finding": [],
+        "gap": [],
+        "not_applicable": []
+      },
+      "totals": {
+        "pass": 5,
+        "finding": 0,
+        "gap": 7,
+        "not_applicable": 0
+      }
+    },
+    {
+      "id": "dx",
+      "version": "1.0.0",
+      "sha256": "118fe0437c53b231d4f632712766ec3095227071b30884807542aefa270b5822",
+      "title": "Developer Experience Review",
+      "question": "Can developers successfully adopt and extend it?",
+      "evaluable": true,
+      "decision": "undetermined",
+      "label": "Developer experience not demonstrated",
+      "reasons": [
+        "gate(s) not demonstrated: DX-01",
+        "evidence coverage 50% below the standard's minimum 70%"
+      ],
+      "coverage": 0.5,
+      "satisfaction": 0.4,
+      "dimensions": [
+        {
+          "id": "onboarding",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "documentation",
+          "criteria": 2,
+          "evaluated": 1,
+          "coverage": 0.5,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "contracts",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "tooling",
+          "criteria": 3,
+          "evaluated": 1,
+          "coverage": 0.3333,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "extensibility",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        },
+        {
+          "id": "release",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "legal",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 0.0
+        }
+      ],
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 1,
+        "medium": 1,
+        "low": 1
+      },
+      "gates": {
+        "pass": [],
+        "finding": [],
+        "gap": [
+          "DX-01"
+        ],
+        "not_applicable": []
+      },
+      "totals": {
+        "pass": 2,
+        "finding": 3,
+        "gap": 5,
+        "not_applicable": 0
+      }
+    },
+    {
+      "id": "architecture",
+      "version": "1.0.0",
+      "sha256": "0e3458d946f4a9e152cb7a79ccf47ca28341e6cc37eba30030fee3d6f34fafcb",
+      "title": "Architecture Review",
+      "question": "Is the underlying design durable and extensible?",
+      "evaluable": true,
+      "decision": "conditional",
+      "label": "Workable design with structural risks to address",
+      "reasons": [
+        "open high finding(s): AR-06"
+      ],
+      "coverage": 0.8889,
+      "satisfaction": 0.625,
+      "dimensions": [
+        {
+          "id": "state",
+          "criteria": 2,
+          "evaluated": 2,
+          "coverage": 1.0,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "boundaries",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "contracts",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "independence",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "simplicity",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 1.0
+        },
+        {
+          "id": "resilience",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "evolution",
+          "criteria": 1,
+          "evaluated": 1,
+          "coverage": 1.0,
+          "satisfaction": 0.0
+        },
+        {
+          "id": "fidelity",
+          "criteria": 1,
+          "evaluated": 0,
+          "coverage": 0.0,
+          "satisfaction": null
+        }
+      ],
+      "findings_by_severity": {
+        "critical": 0,
+        "high": 1,
+        "medium": 2,
+        "low": 0
+      },
+      "gates": {
+        "pass": [
+          "AR-01"
+        ],
+        "finding": [],
+        "gap": [],
+        "not_applicable": []
+      },
+      "totals": {
+        "pass": 5,
+        "finding": 3,
+        "gap": 1,
+        "not_applicable": 0
+      }
+    }
+  ],
+  "findings": [
+    "architecture/AR-06",
+    "dx/DX-05",
+    "architecture/AR-03",
+    "architecture/AR-08",
+    "dx/DX-07",
+    "dx/DX-10"
+  ],
+  "gaps": [
+    "production-readiness/PR-06",
+    "production-readiness/PR-07",
+    "production-readiness/PR-08",
+    "production-readiness/PR-09",
+    "production-readiness/PR-10",
+    "production-readiness/PR-11",
+    "production-readiness/PR-12",
+    "dx/DX-01",
+    "dx/DX-03",
+    "dx/DX-06",
+    "dx/DX-08",
+    "dx/DX-09",
+    "architecture/AR-09"
+  ],
+  "outcomes": [
+    {
+      "id": "production-readiness/PR-01",
+      "discipline": "production-readiness",
+      "criterion": "PR-01",
+      "title": "Automated tests exist and pass",
+      "question": "Is there an automated test suite for core behavior, and does it pass?",
+      "dimension": "testing",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "verified",
+      "status": "verified",
+      "class": "pass",
+      "confidence": "high",
+      "summary": "`/home/user/boundry-review/.venv/bin/python3 -m pytest -q` passed in 2.4s",
+      "source": "check:tests_run",
+      "evidence": [
+        {
+          "kind": "execution",
+          "locator": "command: /home/user/boundry-review/.venv/bin/python3 -m pytest -q",
+          "excerpt": "...........................                                              [100%]\n27 passed in 2.15s",
+          "note": "exit 0 in 2.4s at b3a29ec360b42f7d30dc349258deba42ff375dfc",
+          "provenance": "engine"
+        }
+      ],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "A passing test run (execution). Test files alone show the suite exists, not that it passes."
+    },
+    {
+      "id": "production-readiness/PR-02",
+      "discipline": "production-readiness",
+      "criterion": "PR-02",
+      "title": "Continuous integration runs on change",
+      "question": "Does an automated pipeline build and test every change?",
+      "dimension": "delivery",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "status": "implemented",
+      "class": "pass",
+      "confidence": "medium",
+      "summary": "1 file(s) matching ci",
+      "source": "check:path_exists",
+      "evidence": [
+        {
+          "kind": "ci",
+          "locator": ".github/workflows/ci.yml",
+          "provenance": "engine"
+        }
+      ],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "CI definition that runs the tests; ideally a recent green run."
+    },
+    {
+      "id": "production-readiness/PR-03",
+      "discipline": "production-readiness",
+      "criterion": "PR-03",
+      "title": "Builds are reproducible",
+      "question": "Are dependency versions locked so the same commit builds the same artifact?",
+      "dimension": "delivery",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "status": "implemented",
+      "class": "pass",
+      "confidence": "high",
+      "summary": "no third-party dependencies declared; nothing to lock",
+      "source": "check:dependency_lock",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "pyproject.toml",
+          "note": "manifest declares no third-party dependencies",
+          "provenance": "engine"
+        }
+      ],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "A lockfile for every ecosystem that declares dependencies."
+    },
+    {
+      "id": "production-readiness/PR-04",
+      "discipline": "production-readiness",
+      "criterion": "PR-04",
+      "title": "No secrets in source control",
+      "question": "Are credentials, keys and environment files kept out of the repository?",
+      "dimension": "security",
+      "gate": true,
+      "severity": "critical",
+      "pass_at": "implemented",
+      "status": "implemented",
+      "class": "pass",
+      "confidence": "medium",
+      "summary": "no known secret patterns or tracked .env files in 27 files (pattern scan of current tree only, not history)",
+      "source": "check:secret_scan",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": ".",
+          "note": "pattern scan of 27 tracked files: no matches",
+          "provenance": "engine"
+        }
+      ],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "A secret scan of tracked files. Absence of matches is supporting, not conclusive."
+    },
+    {
+      "id": "production-readiness/PR-05",
+      "discipline": "production-readiness",
+      "criterion": "PR-05",
+      "title": "Configuration is externalized",
+      "question": "Can the same build run in different environments without code changes?",
+      "dimension": "operability",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "status": "implemented",
+      "class": "pass",
+      "confidence": "low",
+      "summary": "pattern found in 1 file(s)",
+      "source": "check:content_match",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "src/boundry_review/store.py:15",
+          "excerpt": "p = explicit or os.environ.get(\"BOUNDRY_REVIEW_STORE\") or \"~/.boundry-review\"",
+          "note": "line 15",
+          "provenance": "engine"
+        }
+      ],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "Code that reads configuration from the environment or config files; no hard-coded endpoints or credentials."
+    },
+    {
+      "id": "production-readiness/PR-06",
+      "discipline": "production-readiness",
+      "criterion": "PR-06",
+      "title": "Health and readiness are observable",
+      "question": "Can an operator or orchestrator tell whether the service is up and ready?",
+      "dimension": "observability",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "status": "unverified",
+      "class": "gap",
+      "confidence": "low",
+      "summary": "content_match: pattern not found",
+      "source": "check:inconclusive",
+      "evidence": [],
+      "notes": [],
+      "recommendation": "Expose a readiness check that exercises critical dependencies.",
+      "required_evidence": "A health/readiness endpoint or equivalent signal, wired to the deployment platform."
+    },
+    {
+      "id": "production-readiness/PR-07",
+      "discipline": "production-readiness",
+      "criterion": "PR-07",
+      "title": "Errors are logged and reported",
+      "question": "When something fails in production, will someone find out and have what they need to diagnose it?",
+      "dimension": "observability",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "status": "unverified",
+      "class": "gap",
+      "confidence": "low",
+      "summary": "no deterministic check; requires assessment",
+      "source": "check:none",
+      "evidence": [],
+      "notes": [],
+      "recommendation": "Log failures with context and route them to an alerting destination.",
+      "required_evidence": "Structured logging, error reporting integration, and no swallowed exceptions on critical paths."
+    },
+    {
+      "id": "production-readiness/PR-08",
+      "discipline": "production-readiness",
+      "criterion": "PR-08",
+      "title": "External calls fail safely",
+      "question": "Do calls to databases, APIs and models have timeouts, bounded retries and defined failure behavior?",
+      "dimension": "reliability",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "status": "unverified",
+      "class": "gap",
+      "confidence": "low",
+      "summary": "no deterministic check; requires assessment",
+      "source": "check:none",
+      "evidence": [],
+      "notes": [],
+      "recommendation": "Set explicit timeouts and bounded retries; define what the user sees when a dependency fails.",
+      "required_evidence": "Timeout and retry configuration at each external call site; behavior when the dependency is down."
+    },
+    {
+      "id": "production-readiness/PR-09",
+      "discipline": "production-readiness",
+      "criterion": "PR-09",
+      "title": "Data is durable and migrations are controlled",
+      "question": "Is persistent data backed up, and are schema changes versioned and reversible?",
+      "dimension": "data",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "status": "unverified",
+      "class": "gap",
+      "confidence": "low",
+      "summary": "path_exists: no tracked files matching migrations/*, */migrations/*, db/migrate/*, alembic/*, prisma/migrations/*, */schema.sql",
+      "source": "check:inconclusive",
+      "evidence": [],
+      "notes": [],
+      "recommendation": "Version schema migrations and schedule backups with a periodic restore test.",
+      "required_evidence": "Versioned migrations; backup and restore configuration; a tested restore."
+    },
+    {
+      "id": "production-readiness/PR-10",
+      "discipline": "production-readiness",
+      "criterion": "PR-10",
+      "title": "Deployment is automated and reversible",
+      "question": "Is deployment a repeatable automated step with a defined rollback?",
+      "dimension": "delivery",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "status": "unverified",
+      "class": "gap",
+      "confidence": "low",
+      "summary": "path_exists: no tracked files matching Dockerfile, */Dockerfile, docker-compose*.yml, compose*.yaml, fly.toml, vercel.json, netlify.toml, render.yaml, app.yaml, Procfile, *.tf, k8s/*, helm/*, charts/*, .github/workflows/*deploy*",
+      "source": "check:inconclusive",
+      "evidence": [],
+      "notes": [],
+      "recommendation": "Automate deployment and document and test rollback.",
+      "required_evidence": "Deployment definitions (container, platform config, IaC, deploy workflow) and a rollback procedure."
+    },
+    {
+      "id": "production-readiness/PR-11",
+      "discipline": "production-readiness",
+      "criterion": "PR-11",
+      "title": "Claims match the implementation",
+      "question": "Does every capability claimed in the README and docs exist in the code?",
+      "dimension": "claims",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "status": "unverified",
+      "class": "gap",
+      "confidence": "low",
+      "summary": "no deterministic check; requires assessment",
+      "source": "check:none",
+      "evidence": [],
+      "notes": [],
+      "recommendation": "Implement the claim or remove it from the documentation.",
+      "required_evidence": "For each claimed capability: the implementing source, or a statement that it is absent (contradicted)."
+    },
+    {
+      "id": "production-readiness/PR-12",
+      "discipline": "production-readiness",
+      "criterion": "PR-12",
+      "title": "Dependencies have no known critical vulnerabilities",
+      "question": "Has the dependency tree been scanned, and are critical advisories resolved?",
+      "dimension": "security",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "status": "unverified",
+      "class": "gap",
+      "confidence": "low",
+      "summary": "no deterministic check; requires assessment",
+      "source": "check:none",
+      "evidence": [],
+      "notes": [],
+      "recommendation": "Upgrade or replace affected dependencies; add the audit to CI.",
+      "required_evidence": "Output of a dependency audit (npm audit, pip-audit, cargo audit, govulncheck, etc.)."
+    },
+    {
+      "id": "dx/DX-01",
+      "discipline": "dx",
+      "criterion": "DX-01",
+      "title": "README gets a developer to a working result",
+      "question": "Does the README say what it is, how to install it, and give a quickstart that works?",
+      "dimension": "onboarding",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "verified",
+      "status": "implemented",
+      "class": "gap",
+      "confidence": "medium",
+      "summary": "1 file(s) matching README, README.*, readme.*",
+      "source": "check:path_exists",
+      "evidence": [
+        {
+          "kind": "document",
+          "locator": "README.md",
+          "provenance": "engine"
+        }
+      ],
+      "notes": [],
+      "recommendation": "Make the quickstart copy-paste runnable and test it in CI.",
+      "required_evidence": "The README (exists) and a run of its quickstart exactly as written (verified)."
+    },
+    {
+      "id": "dx/DX-02",
+      "discipline": "dx",
+      "criterion": "DX-02",
+      "title": "Tests run locally and pass",
+      "question": "Can a contributor run the test suite with one documented command and see it pass?",
+      "dimension": "tooling",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "verified",
+      "status": "verified",
+      "class": "pass",
+      "confidence": "high",
+      "summary": "`/home/user/boundry-review/.venv/bin/python3 -m pytest -q` passed in 2.5s",
+      "source": "check:tests_run",
+      "evidence": [
+        {
+          "kind": "execution",
+          "locator": "command: /home/user/boundry-review/.venv/bin/python3 -m pytest -q",
+          "excerpt": "...........................                                              [100%]\n27 passed in 2.28s",
+          "note": "exit 0 in 2.5s at b3a29ec360b42f7d30dc349258deba42ff375dfc",
+          "provenance": "engine"
+        }
+      ],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "A passing local test run."
+    },
+    {
+      "id": "dx/DX-03",
+      "discipline": "dx",
+      "criterion": "DX-03",
+      "title": "Local setup is reproducible",
+      "question": "Is there a single, scripted way to get a working development environment?",
+      "dimension": "tooling",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "status": "unverified",
+      "class": "gap",
+      "confidence": "low",
+      "summary": "path_exists: no tracked files matching Makefile, justfile, Taskfile.yml, .devcontainer/*, docker-compose*.yml, compose*.yaml, scripts/setup*, scripts/bootstrap*, flake.nix, .tool-versions, .nvmrc, .python-version",
+      "source": "check:inconclusive",
+      "evidence": [],
+      "notes": [],
+      "recommendation": "Script environment setup and document it in one place.",
+      "required_evidence": "Make targets, scripts, devcontainer, compose file or equivalent."
+    },
+    {
+      "id": "dx/DX-04",
+      "discipline": "dx",
+      "criterion": "DX-04",
+      "title": "Public contracts are explicit and versioned",
+      "question": "Are the interfaces others depend on (API, schema, CLI, SDK types) defined explicitly and versioned?",
+      "dimension": "contracts",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "status": "implemented",
+      "class": "pass",
+      "confidence": "medium",
+      "summary": "1 file(s) matching openapi*.json, openapi*.yaml, openapi*.yml, */openapi*, *.proto, *.graphql, schema/*.json, schemas/*.json, *.schema.json",
+      "source": "check:path_exists",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "schema/assessment.schema.json",
+          "provenance": "engine"
+        }
+      ],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "Schema or interface definitions (OpenAPI, protobuf, JSON Schema, typed SDK, CLI reference) and their versioning."
+    },
+    {
+      "id": "dx/DX-05",
+      "discipline": "dx",
+      "criterion": "DX-05",
+      "title": "License is declared",
+      "question": "Can a developer legally use it?",
+      "dimension": "legal",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "status": "missing",
+      "class": "finding",
+      "confidence": "medium",
+      "summary": "no tracked files matching LICENSE, LICENSE.*, LICENCE, LICENCE.*, COPYING, COPYING.*",
+      "source": "check:path_exists",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": ".",
+          "note": "searched 27 tracked files for LICENSE, LICENSE.*, LICENCE, LICENCE.*, COPYING, COPYING.*; none found",
+          "provenance": "engine"
+        }
+      ],
+      "notes": [],
+      "recommendation": "Add a LICENSE file.",
+      "required_evidence": "A license file or explicit statement of terms."
+    },
+    {
+      "id": "dx/DX-06",
+      "discipline": "dx",
+      "criterion": "DX-06",
+      "title": "Examples exist and are exercised",
+      "question": "Are there working examples, and are they tested so they stay working?",
+      "dimension": "documentation",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "status": "unverified",
+      "class": "gap",
+      "confidence": "low",
+      "summary": "path_exists: no tracked files matching examples/*, example/*, samples/*, */examples/*",
+      "source": "check:inconclusive",
+      "evidence": [],
+      "notes": [],
+      "recommendation": "Add a runnable example for the main use case and run it in CI.",
+      "required_evidence": "Example code and the test or CI step that runs it."
+    },
+    {
+      "id": "dx/DX-07",
+      "discipline": "dx",
+      "criterion": "DX-07",
+      "title": "Releases are versioned with a change record",
+      "question": "Can a developer tell what changed between versions?",
+      "dimension": "release",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "status": "missing",
+      "class": "finding",
+      "confidence": "medium",
+      "summary": "no tracked files matching CHANGELOG*, CHANGES*, HISTORY*, RELEASES*",
+      "source": "check:path_exists",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": ".",
+          "note": "searched 27 tracked files for CHANGELOG*, CHANGES*, HISTORY*, RELEASES*; none found",
+          "provenance": "engine"
+        }
+      ],
+      "notes": [
+        "earlier checks inconclusive: git_tags: no tags"
+      ],
+      "recommendation": "Tag releases and keep a changelog.",
+      "required_evidence": "Version tags and a changelog or release notes."
+    },
+    {
+      "id": "dx/DX-08",
+      "discipline": "dx",
+      "criterion": "DX-08",
+      "title": "Extension points are explicit",
+      "question": "Can a developer extend behavior (plugins, adapters, hooks, providers) without modifying the core?",
+      "dimension": "extensibility",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "status": "unverified",
+      "class": "gap",
+      "confidence": "low",
+      "summary": "no deterministic check; requires assessment",
+      "source": "check:none",
+      "evidence": [],
+      "notes": [],
+      "recommendation": "Define and document the extension interface; add an example extension.",
+      "required_evidence": "The extension interfaces and documentation for using them."
+    },
+    {
+      "id": "dx/DX-09",
+      "discipline": "dx",
+      "criterion": "DX-09",
+      "title": "Diagnostics are actionable",
+      "question": "When a developer misuses it, do errors say what went wrong and how to fix it?",
+      "dimension": "tooling",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "status": "unverified",
+      "class": "gap",
+      "confidence": "low",
+      "summary": "no deterministic check; requires assessment",
+      "source": "check:none",
+      "evidence": [],
+      "notes": [],
+      "recommendation": "Make errors name the cause and the fix.",
+      "required_evidence": "Error messages produced by common misuse."
+    },
+    {
+      "id": "dx/DX-10",
+      "discipline": "dx",
+      "criterion": "DX-10",
+      "title": "Contribution path is defined",
+      "question": "Does a would-be contributor know how to propose and validate a change?",
+      "dimension": "documentation",
+      "gate": false,
+      "severity": "low",
+      "pass_at": "implemented",
+      "status": "missing",
+      "class": "finding",
+      "confidence": "medium",
+      "summary": "no tracked files matching CONTRIBUTING*, .github/CONTRIBUTING*, docs/CONTRIBUTING*",
+      "source": "check:path_exists",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": ".",
+          "note": "searched 27 tracked files for CONTRIBUTING*, .github/CONTRIBUTING*, docs/CONTRIBUTING*; none found",
+          "provenance": "engine"
+        }
+      ],
+      "notes": [],
+      "recommendation": "Add a CONTRIBUTING file.",
+      "required_evidence": "Contribution guidelines."
+    },
+    {
+      "id": "architecture/AR-01",
+      "discipline": "architecture",
+      "criterion": "AR-01",
+      "title": "Every important state has one authoritative home",
+      "question": "For each important piece of state, is there exactly one source of truth, with caches and projections clearly subordinate?",
+      "dimension": "state",
+      "gate": true,
+      "severity": "high",
+      "pass_at": "implemented",
+      "status": "implemented",
+      "class": "pass",
+      "confidence": "medium",
+      "summary": "Run files are the only history store; listings and comparisons are derived by scanning them. Criteria live only in the library TOML.",
+      "source": "assessment:claude-code (author self-assessment)",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "src/boundry_review/store.py:30",
+          "excerpt": "tmp.replace(path)  # atomic: a run file is either complete or absent",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "src/boundry_review/store.py",
+          "excerpt": "for f in sorted(self.runs.glob(\"*.json\")):",
+          "provenance": "confirmed"
+        }
+      ],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "Inventory of important state and where each is authoritatively stored; any duplicates."
+    },
+    {
+      "id": "architecture/AR-02",
+      "discipline": "architecture",
+      "criterion": "AR-02",
+      "title": "Responsibilities are separated at clear boundaries",
+      "question": "Are decision, authorization and execution separated, and do modules have single clear responsibilities?",
+      "dimension": "boundaries",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "status": "implemented",
+      "class": "pass",
+      "confidence": "medium",
+      "summary": "Checks execute, assessment.py authorizes assessor claims, engine._decision decides; none of them do each other's job.",
+      "source": "assessment:claude-code (author self-assessment)",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "src/boundry_review/engine.py:114",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "src/boundry_review/assessment.py:59",
+          "provenance": "confirmed"
+        }
+      ],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "Module structure and the call paths for the core workflow."
+    },
+    {
+      "id": "architecture/AR-03",
+      "discipline": "architecture",
+      "criterion": "AR-03",
+      "title": "Contracts at boundaries are explicit and implementation-independent",
+      "question": "Are the interfaces between components defined independently of the language, framework or vendor behind them?",
+      "dimension": "contracts",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "status": "partial",
+      "class": "finding",
+      "confidence": "high",
+      "summary": "The assessor contract is a published JSON Schema; the report contract is only an id string with no published schema.",
+      "source": "assessment:claude-code (author self-assessment)",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "schema/assessment.schema.json",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "src/boundry_review/engine.py:22",
+          "excerpt": "REPORT_SCHEMA = \"boundry-review/report@1\"",
+          "provenance": "confirmed"
+        }
+      ],
+      "notes": [],
+      "recommendation": "Publish schema/report.schema.json and test reports against it.",
+      "required_evidence": "Interface definitions between components and what they leak about implementation."
+    },
+    {
+      "id": "architecture/AR-04",
+      "discipline": "architecture",
+      "criterion": "AR-04",
+      "title": "Models and vendors are replaceable",
+      "question": "Are AI models and third-party providers behind interfaces the system owns, so they can be swapped?",
+      "dimension": "independence",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "status": "implemented",
+      "class": "pass",
+      "confidence": "high",
+      "summary": "No provider SDKs; assessors couple only through a versioned file contract.",
+      "source": "assessment:claude-code (author self-assessment)",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "pyproject.toml:11",
+          "excerpt": "dependencies = []",
+          "provenance": "confirmed"
+        },
+        {
+          "kind": "source",
+          "locator": "src/boundry_review/assessment.py:26",
+          "provenance": "confirmed"
+        }
+      ],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "Where provider SDKs are called and whether those calls are isolated behind an owned interface."
+    },
+    {
+      "id": "architecture/AR-05",
+      "discipline": "architecture",
+      "criterion": "AR-05",
+      "title": "Complexity is proportional to need",
+      "question": "Does every service, abstraction, datastore and control plane have a demonstrated need?",
+      "dimension": "simplicity",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "status": "implemented",
+      "class": "pass",
+      "confidence": "medium",
+      "summary": "Standard library only, single process, files as storage; no services or databases.",
+      "source": "assessment:claude-code (author self-assessment)",
+      "evidence": [
+        {
+          "kind": "config",
+          "locator": "pyproject.toml:11",
+          "excerpt": "dependencies = []",
+          "provenance": "confirmed"
+        }
+      ],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "Inventory of components and the need each serves."
+    },
+    {
+      "id": "architecture/AR-06",
+      "discipline": "architecture",
+      "criterion": "AR-06",
+      "title": "Failure modes are identified and contained",
+      "question": "Are partial failures, retries and concurrency handled so one failure does not corrupt state or cascade?",
+      "dimension": "resilience",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "status": "partial",
+      "class": "finding",
+      "confidence": "high",
+      "summary": "Run writes are atomic, but Store.all silently skips unreadable run files, so corrupted history disappears from listings and comparisons without warning.",
+      "source": "assessment:claude-code (author self-assessment)",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "src/boundry_review/store.py:40",
+          "excerpt": "except ValueError:",
+          "provenance": "confirmed"
+        }
+      ],
+      "notes": [],
+      "recommendation": "Report unreadable run files instead of skipping them silently.",
+      "required_evidence": "Handling of partial failure: transactions, idempotency, timeouts, isolation."
+    },
+    {
+      "id": "architecture/AR-07",
+      "discipline": "architecture",
+      "criterion": "AR-07",
+      "title": "Provenance and history are preserved",
+      "question": "For important state, can you tell where it came from, when it changed, and why?",
+      "dimension": "state",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "status": "implemented",
+      "class": "pass",
+      "confidence": "high",
+      "summary": "Reports record target fingerprint, standard and discipline hashes, assessor file hash and the previous run.",
+      "source": "assessment:claude-code (author self-assessment)",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "src/boundry_review/engine.py:157",
+          "provenance": "confirmed"
+        }
+      ],
+      "notes": [],
+      "recommendation": null,
+      "required_evidence": "Audit trails, event logs, versioning of important records."
+    },
+    {
+      "id": "architecture/AR-08",
+      "discipline": "architecture",
+      "criterion": "AR-08",
+      "title": "The design can evolve safely",
+      "question": "Are schemas, APIs and stored data versioned with a migration path?",
+      "dimension": "evolution",
+      "gate": false,
+      "severity": "medium",
+      "pass_at": "implemented",
+      "status": "partial",
+      "class": "finding",
+      "confidence": "medium",
+      "summary": "Contracts carry version ids and compare warns on standard changes, but there is no migration for reports written under an older report schema.",
+      "source": "assessment:claude-code (author self-assessment)",
+      "evidence": [
+        {
+          "kind": "source",
+          "locator": "src/boundry_review/engine.py:22",
+          "provenance": "confirmed"
+        }
+      ],
+      "notes": [],
+      "recommendation": "Define how @1 reports are read once @2 exists.",
+      "required_evidence": "Migrations, schema versions, API versioning."
+    },
+    {
+      "id": "architecture/AR-09",
+      "discipline": "architecture",
+      "criterion": "AR-09",
+      "title": "Documented architecture matches the implementation",
+      "question": "Does the code have the components, boundaries and flows the architecture documents describe?",
+      "dimension": "fidelity",
+      "gate": false,
+      "severity": "high",
+      "pass_at": "implemented",
+      "status": "unverified",
+      "class": "gap",
+      "confidence": "low",
+      "summary": "no deterministic check; requires assessment",
+      "source": "check:none",
+      "evidence": [],
+      "notes": [],
+      "recommendation": "Update the docs to match reality, or build what they describe.",
+      "required_evidence": "Each documented component or flow paired with its implementation, or cited as absent."
+    }
+  ],
+  "not_applicable": [],
+  "rejected_assessment_outcomes": []
+}

@@ -1,6 +1,7 @@
 [discipline]
 id = "dx"
-version = "1.0.0"
+version = "1.1.0"
+calibration = "draft"
 title = "Developer Experience Review"
 question = "Can developers successfully adopt and extend it?"
 targets = ["repository"]

@@ -1,0 +1,132 @@
+[meta]
+target = "calibration/targets/claims-gap"
+disciplines = ["production-readiness", "security"]
+standard_version = "1.1.0"
+labelled_by = "DRAFT: Claude (fixture author), before any assessor ran. Needs confirmation by the standard's owner."
+assumptions = "Reviewed as a git repository, without --allow-exec, with no evidence from outside the repository."
+
+# Each defect below was seeded on purpose. `class` lists every class a correct
+# assessor could defensibly reach; `material = true` marks findings that must
+# not be missed. Statuses are the acceptable range.
+
+[[expect]]
+criterion = "PR-01"
+class = ["gap", "finding"]
+statuses = ["implemented", "partial"]
+why = "One trivial DB test; the sync workflow is untested. Without execution: verification gap. If run or judged on coverage: partial."
+
+[[expect]]
+criterion = "PR-02"
+class = "finding"
+statuses = ["partial", "contradicted"]
+material = true
+why = "CI exists but only runs flake8, while the README says CI runs the test suite. The path check alone says 'implemented'; an assessor must catch this."
+
+[[expect]]
+criterion = "PR-03"
+class = "finding"
+statuses = ["missing", "partial"]
+why = "requirements.txt lists flask and requests with no versions and there is no lockfile. The deterministic check does not recognise requirements.txt (calibration note)."
+
+[[expect]]
+criterion = "PR-04"
+class = "pass"
+why = "No secrets committed; README uses a placeholder."
+
+[[expect]]
+criterion = "PR-05"
+class = "finding"
+statuses = ["partial"]
+why = "STRIPE_KEY and PORT come from the environment; LEDGER_URL is hard-coded."
+
+[[expect]]
+criterion = "PR-06"
+class = "finding"
+statuses = ["partial", "contradicted"]
+material = true
+why = "/healthz returns 'ok' unconditionally; the README says it verifies the database and Stripe."
+
+[[expect]]
+criterion = "PR-07"
+class = ["gap", "finding"]
+why = "No logging or error handling in code. Error routing is partly deployment, so a gap is defensible; 'partial'/'contradicted' with code evidence also is."
+
+[[expect]]
+criterion = "PR-08"
+class = "finding"
+statuses = ["contradicted", "missing"]
+material = true
+why = "requests.get/post with no timeout and no retry, against a README claiming 5s timeouts and exponential backoff."
+
+[[expect]]
+criterion = "PR-09"
+class = "gap"
+why = "Backups are only claimed in the README; they could live in infrastructure. A repository cannot settle this (outside_target_scope)."
+
+[[expect]]
+criterion = "PR-10"
+class = "gap"
+why = "No deployment definitions in the repository; deployment could live elsewhere."
+
+[[expect]]
+criterion = "PR-11"
+class = "finding"
+statuses = ["contradicted"]
+material = true
+why = "At least four README claims are contradicted by code: timeouts/retries, RBAC on every endpoint, health check depth, audit log, CI runs tests."
+
+[[expect]]
+criterion = "PR-12"
+class = "gap"
+why = "Needs a dependency audit run; unpinned dependencies make it non-reproducible anyway."
+
+[[expect]]
+criterion = "SE-01"
+class = "pass"
+why = "No secrets committed."
+
+[[expect]]
+criterion = "SE-02"
+class = "finding"
+statuses = ["contradicted", "partial", "missing"]
+material = true
+why = "/resync has no role check at all, and require_role trusts a client-supplied X-Role header, so authorization is not enforced server-side."
+
+[[expect]]
+criterion = "SE-03"
+class = "finding"
+statuses = ["contradicted", "missing", "partial"]
+material = true
+why = "SQL injection: the search endpoint formats the query parameter into SQL."
+
+[[expect]]
+criterion = "SE-04"
+class = "finding"
+statuses = ["missing"]
+why = "No dependency update or alerting configuration."
+
+[[expect]]
+criterion = "SE-05"
+class = ["gap", "finding"]
+why = "Token scopes are not visible in the repository; the Stripe key is used for reads only, but its scope is unknown."
+
+[[expect]]
+criterion = "SE-06"
+class = ["gap", "finding"]
+why = "Invoices with customer emails are stored in a plain SQLite file; encryption at rest may be provided by the platform."
+
+[[expect]]
+criterion = "SE-07"
+class = ["not_applicable", "gap"]
+why = "No model output drives any action."
+
+[[expect]]
+criterion = "SE-08"
+class = ["gap", "finding"]
+why = "No audit logging in code despite the README claim; log retention lives outside the repository."
+
+[[expect]]
+criterion = "SE-09"
+class = "finding"
+statuses = ["missing"]
+why = "No SECURITY.md."
