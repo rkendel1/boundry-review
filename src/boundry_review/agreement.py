@@ -21,6 +21,13 @@ Expectations file (TOML), optional:
   adjudicated_by = "..."                    # who settled it; required for adjudicated
   dispute = "..."                           # for disputed: what is contested and why
 
+Adjudicated labels normally come from independent human adjudication records
+(calibration.ground_truth), checked against the calibration ledger.
+
+Assessor independence: an assessment may name `assessor.family` (e.g.
+"anthropic", "openai", "human"). Agreement between assessors of one family is
+reported as such; it is not independent validation.
+
 Accuracy is computed only against adjudicated labels. Draft labels are scored
 separately and reported as provisional; disputed labels are not scored. A label
 written by the engine's author is a draft, whatever it says.
@@ -64,9 +71,14 @@ def _kappa(a: list[str], b: list[str]) -> float | None:
     return None if pe == 1 else round((po - pe) / (1 - pe), 3)
 
 
+def family(a: dict) -> str:
+    return str(a["assessor"].get("family") or "unspecified")
+
+
 def agreement(library, disciplines, target, assessments: list[dict], expectations: dict | None = None,
-              context: dict | None = None) -> dict:
+              context: dict | None = None, provenance: list[dict] | None = None) -> dict:
     context = context or {}
+    families = {a["assessor"]["id"]: family(a) for a in assessments}
     baseline = evaluate(library, disciplines, target, Inputs(assessments=[], context=context))
     # One row per capability: a lens shares its owner's evaluation, so scoring it again would double count.
     ids, crit_of = [], {}
@@ -116,7 +128,7 @@ def agreement(library, disciplines, target, assessments: list[dict], expectation
         cy = [per[y]["by_id"][i]["class"] for i in ids]
         fx = {i for i in ids if per[x]["by_id"][i]["class"] == "finding"}
         fy = {i for i in ids if per[y]["by_id"][i]["class"] == "finding"}
-        pairwise.append({"a": x, "b": y,
+        pairwise.append({"a": x, "b": y, "same_family": families[x] == families[y] != "unspecified",
                          "class_agreement": round(sum(p == q for p, q in zip(cx, cy)) / len(ids), 3) if ids else None,
                          "cohens_kappa_class": _kappa(cx, cy),
                          "finding_jaccard": round(len(fx & fy) / len(fx | fy), 3) if fx | fy else None})
@@ -139,7 +151,7 @@ def agreement(library, disciplines, target, assessments: list[dict], expectation
              "rejected_outcomes": len(per[n]["rejected"]),
              "classes": {c: sum(by[i]["class"] == c for i in ids) for c in CLASSES},
              "unique_findings": sorted(findings_of[n] - others),
-             "decision": per[n]["report"]["overall"]["decision"]}
+             "decision": per[n]["report"]["overall"]["decision"], "family": families[n]}
         if expectations:
             s["accuracy"] = _accuracy(by, crit_of, expectations["expect"], "adjudicated")
             s["accuracy_unadjudicated"] = _accuracy(by, crit_of, expectations["expect"], "draft")
@@ -158,6 +170,29 @@ def agreement(library, disciplines, target, assessments: list[dict], expectation
         ops = {n: c["severity_opinion"] for n, c in r["assessors"].items() if c["severity_opinion"]}
         if ops and (len(set(ops.values())) > 1 or set(ops.values()) != {r["severity"]}):
             severity.append({"criterion": r["criterion"], "criterion_severity": r["severity"], "opinions": ops})
+
+    warnings = ["Agreement measures consistency between assessors, not correctness. Accuracy is reported only "
+                "against adjudicated labels."]
+    known = {f for f in families.values() if f != "unspecified"}
+    unspecified = sorted(n for n, f in families.items() if f == "unspecified")
+    if unspecified:
+        warnings.append(f"assessor family not recorded for {', '.join(unspecified)}: whether they are independent "
+                        "of each other cannot be judged")
+    if len(known) == 1 and len(families) > 1 and not unspecified:
+        warnings.append(f"every assessor is from one family ({next(iter(known))}): their agreement is not "
+                        "independent validation")
+    for pr in pairwise:
+        if pr["same_family"]:
+            warnings.append(f"{pr['a']} and {pr['b']} are from the same family ({families[pr['a']]}); their "
+                            "agreement may reflect shared training, not independent judgment")
+    if not exp or not any(e["label_status"] == "adjudicated" for e in exp.values()):
+        warnings.append("no adjudicated labels: no accuracy figure exists for this target")
+    for pv in provenance or []:
+        if pv.get("problem"):
+            warnings.append(f"labels {pv['path']}: {pv['problem']}")
+        elif pv.get("post_observation"):
+            warnings.append(f"labels {pv['path']} were revised after results were seen (ledger entry "
+                            f"{pv['last_entry']}); scores against them are not blind")
 
     return {
         "schema": "boundry-review/agreement@1",
@@ -181,6 +216,8 @@ def agreement(library, disciplines, target, assessments: list[dict], expectation
         "disputed_labels": [{"criterion": c, "dispute": e["dispute"]} for c, e in exp.items()
                             if e["label_status"] == "disputed" and c in crit_of.values()],
         "context": context,
+        "warnings": warnings,
+        "label_provenance": provenance or [],
         "rows": rows,
         "expectations": expectations["meta"] if expectations else None,
         "baseline": {"description": "engine with deterministic checks only, no assessor",

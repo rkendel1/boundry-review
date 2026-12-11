@@ -278,6 +278,8 @@ def agreement_md(a: dict) -> str:
          f"- Same status from all assessors: {_pct(a['overall']['status_agreement_all'])}",
          f"- Material findings found by all, of those found by any: {_pct(a['overall']['material_finding_agreement'])}", "",
          "Agreement is not accuracy: assessors can agree and both be wrong.", ""]
+    if a.get("warnings"):
+        L += ["## Read this first", ""] + [f"- {w}" for w in a["warnings"]] + [""]
     exp = a.get("expectations")
     if exp:
         lab = a.get("labels") or {}
@@ -286,11 +288,11 @@ def agreement_md(a: dict) -> str:
               f"{lab.get('disputed', 0)} disputed. Accuracy is scored only against adjudicated labels; "
               "draft-label accuracy is shown separately and is provisional.", ""]
     L += ["## Assessors", "",
-          "| Assessor | Addressed | Evidence rejected | Over-claims capped | Pass | Finding | Gap | N/A | Decision | Challenges |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
+          "| Assessor | Family | Addressed | Evidence rejected | Over-claims capped | Pass | Finding | Gap | N/A | Decision | Challenges |",
+          "|---|---|---|---|---|---|---|---|---|---|---|"]
     for n, s in a["assessors"].items():
         c = s["classes"]
-        L.append(f"| {n} | {s['addressed']} | {_pct(s.get('evidence_rejection_rate'))} of {s['evidence_submitted']} "
+        L.append(f"| {n} | {s.get('family', 'unspecified')} | {s['addressed']} | {_pct(s.get('evidence_rejection_rate'))} of {s['evidence_submitted']} "
                  f"| {s['over_claims_capped']} | {c['pass']} | {c['finding']} | {c['gap']} | {c['not_applicable']} "
                  f"| {s['decision']} | {len(s.get('challenges') or [])} |")
     if exp:

@@ -12,6 +12,10 @@
   boundry-review replay <run> [--source DIR] re-run a recorded review from its stored artifacts
   boundry-review agreement <disciplines> <target> --assessment A --assessment B [--expected F]
   boundry-review lint                        structural warnings about the criteria
+  boundry-review packet <disciplines> <target> --name NEUTRAL-NAME --out DIR
+                                             blinded adjudication packet (no labels, no assessments, no results)
+  boundry-review adjudication <record> [--packet DIR]   validate a completed adjudication record
+  boundry-review ledger verify|show|append   the calibration ledger (append-only, hash-chained)
 
 Exit codes for `run`: 0 ready, 1 conditional, 2 blocked, 3 undetermined, 64 usage/input error.
 `verify` and `replay` exit 0 when clean/reproduced, 1 otherwise.
@@ -25,6 +29,7 @@ import sys
 from pathlib import Path
 
 from . import __version__, assessment, brief, engine, mapping, render
+from . import calibration
 from .agreement import agreement, load_expectations
 from .applicability import parse_context
 from .library import LibraryError, available_libraries, library_path, load_library
@@ -208,8 +213,77 @@ def cmd_agreement(args):
         return USAGE
     assessments = [assessment.load(Path(p)) for p in args.assessment]
     exp = load_expectations(Path(args.expected)) if args.expected else None
-    a = agreement(lib, ds, target, assessments, exp, parse_context(args.context))
+    provenance = []
+    ledger = calibration.Ledger(Path(args.ledger)) if args.ledger else None
+    if args.ground_truth:
+        if ledger is None:
+            print("error: --ground-truth needs --ledger: ground truth is used only if its record is in the ledger",
+                  file=sys.stderr)
+            return USAGE
+        records = []
+        for g in args.ground_truth:
+            pv = ledger.provenance(g, Path(g))
+            if pv.get("problem") or pv.get("last_kind") != "adjudication_recorded":
+                print(f"error: {g}: {pv.get('problem') or 'last ledger entry is not an adjudication'}", file=sys.stderr)
+                return USAGE
+            provenance.append(pv)
+            records.append(calibration.load_adjudication(Path(g), lib))
+        gt = calibration.ground_truth(records, lib, target.kind)
+        exp = {"meta": (exp or {}).get("meta", {}) | {"ground_truth": gt["meta"]},
+               "expect": ((exp or {}).get("expect", {})) | gt["expect"]}
+    if args.expected and ledger is not None:
+        provenance.append(ledger.provenance(args.expected, Path(args.expected)))
+    a = agreement(lib, ds, target, assessments, exp, parse_context(args.context), provenance)
     _emit(json.dumps(a, indent=2) if args.format == "json" else render.agreement_md(a), args.out)
+    return 0
+
+
+def cmd_packet(args):
+    lib = _lib(args)
+    ds = _disciplines(lib, args.disciplines)
+    target = _target(args, Store(store_path(args.store)))
+    m = calibration.build_packet(lib, ds, target, Path(args.out), args.name)
+    print(f"packet {m['packet_digest']} ({len(m['criteria'])} criteria, {len(m['files'])} files) -> {args.out}")
+    return 0
+
+
+def cmd_adjudication(args):
+    lib = _lib(args)
+    manifest = None
+    if args.packet:
+        problems = calibration.verify_packet(Path(args.packet))
+        if problems:
+            print("packet altered:\n  " + "\n  ".join(problems), file=sys.stderr)
+            return 1
+        manifest = json.loads((Path(args.packet) / "MANIFEST.json").read_text())
+    rec = calibration.load_adjudication(Path(args.record), lib, manifest)
+    n = len(rec["criteria"])
+    det = sum(c.get("applies") == "yes" and c.get("determinable") for c in rec["criteria"])
+    print(f"ok: {rec['adjudicator']['name']}, packet {rec['packet'][:12]}, {n} criteria ({det} determinable)")
+    return 0
+
+
+def cmd_ledger(args):
+    led = calibration.Ledger(Path(args.ledger))
+    if args.action == "verify":
+        v = led.verify(Path(args.root) if args.root else None)
+        for p in v["problems"]:
+            print(f"problem: {p}")
+        print(f"{v['entries']} entries, {len(v['problems'])} problem(s)")
+        return 0 if not v["problems"] else 1
+    if args.action == "show":
+        for e in led.entries():
+            extra = " post-observation" if e.get("post_observation") else ""
+            print(f"{e['seq']:>3} {e['recorded_at']} {e['kind']:<22} {e['fixture']:<18} "
+                  f"{e['actor'].get('kind')}:{e['actor'].get('id')}{extra}  {', '.join(e['files'])}")
+        return 0
+    if not (args.kind and args.fixture and args.file and args.actor_id):
+        print("error: append needs --kind, --fixture, --file and --actor-id", file=sys.stderr)
+        return USAGE
+    e = led.append(args.kind, args.fixture, {f: Path(f) for f in args.file},
+                   {"kind": args.actor_kind, "id": args.actor_id}, args.note or "",
+                   git_commit=args.git_commit, packet=args.packet)
+    print(f"entry {e['seq']} {e['kind']} {e['hash'][:12]}")
     return 0
 
 
@@ -299,7 +373,38 @@ def parser() -> argparse.ArgumentParser:
     ag.add_argument("target")
     ag.add_argument("--assessment", action="append")
     ag.add_argument("--expected", help="expectations TOML for accuracy scoring")
+    ag.add_argument("--ground-truth", action="append",
+                    help="completed adjudication record (repeatable); must be recorded in --ledger")
+    ag.add_argument("--ledger", help="calibration ledger: checks the provenance of --expected and --ground-truth")
     ag.set_defaults(fn=cmd_agreement)
+
+    pk = sub.add_parser("packet", parents=[common], help="write a blinded adjudication packet")
+    pk.add_argument("disciplines")
+    pk.add_argument("target")
+    pk.add_argument("--name", required=True,
+                    help="the only name the adjudicator sees; use a neutral one (target-1): fixture names can hint at answers")
+    pk.add_argument("--out", required=True, help="empty directory for the packet")
+    pk.add_argument("--exclude", action="append", metavar="GLOB")
+    pk.set_defaults(fn=cmd_packet)
+
+    ad = sub.add_parser("adjudication", parents=[common], help="validate a completed adjudication record")
+    ad.add_argument("record")
+    ad.add_argument("--packet", help="packet directory the record answers (checked for alteration)")
+    ad.set_defaults(fn=cmd_adjudication)
+
+    lg = sub.add_parser("ledger", help="calibration ledger: verify, show, append")
+    lg.add_argument("action", choices=["verify", "show", "append"])
+    lg.add_argument("--ledger", default="calibration/ledger.jsonl")
+    lg.add_argument("--root", help="with verify: git repository to check entries that cite a commit")
+    lg.add_argument("--kind", choices=list(calibration.KINDS))
+    lg.add_argument("--fixture")
+    lg.add_argument("--file", action="append", help="file to record (path as given is the recorded name)")
+    lg.add_argument("--actor-kind", choices=["human", "agent"], default="agent")
+    lg.add_argument("--actor-id")
+    lg.add_argument("--note")
+    lg.add_argument("--git-commit")
+    lg.add_argument("--packet", help="packet digest (packet_issued, adjudication_recorded)")
+    lg.set_defaults(fn=cmd_ledger)
 
     mp = sub.add_parser("map", parents=[common, out], help="criterion ownership and cross-reference map")
     mp.set_defaults(fn=cmd_map)
@@ -319,7 +424,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
         return args.fn(args)
-    except (LibraryError, TargetError, assessment.AssessmentError, ReplayError, StoreProblem, KeyError, FileNotFoundError, ValueError) as e:
+    except (LibraryError, TargetError, assessment.AssessmentError, ReplayError, StoreProblem, KeyError, FileNotFoundError,
+            ValueError, calibration.LedgerError) as e:
         msg = e.args[0] if isinstance(e, KeyError) and e.args else str(e)
         print(f"error: {msg}", file=sys.stderr)
         return USAGE
