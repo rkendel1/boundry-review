@@ -22,3 +22,10 @@ def deterministic_repo(dest: Path, source: Path) -> str:
     subprocess.run(["git", "-C", str(dest), "-c", "commit.gpgsign=false", "commit", "-qm", "fixture"], check=True, env=env)
     return subprocess.run(["git", "-C", str(dest), "rev-parse", "HEAD"], check=True, env=env,
                           capture_output=True, text=True).stdout.strip()
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) != 3:
+        sys.exit("usage: python tests/detrepo.py SOURCE_DIR DEST_DIR")
+    print(deterministic_repo(Path(sys.argv[2]), Path(sys.argv[1])))

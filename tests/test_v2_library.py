@@ -439,3 +439,39 @@ def test_lint_reports_possible_compound_criteria(lib2):
     items = lint(lib2)
     assert any(i["kind"] == "possible_compound" and i["criteria"] == ["PR-08"] for i in items)
     assert not any(i["kind"] == "duplicate_check" and {"PR-04", "SE-01"} <= set(i["criteria"]) for i in items)
+
+
+def test_naming_a_technology_is_not_using_it(lib2, repo):
+    """Found by reviewing this repository: detection patterns matched the file that defines them."""
+    t = repo(dict(GOOD_REPO, **{"src/patterns.py": 'KNOWN = ["actix_web", "axum::", "diesel::", "sqlx::", "bedrock-runtime",\n'
+                                                     '         "/v1/chat/completions", "FastMCP", "@tool", "tool_choice",\n'
+                                                     '         "@modelcontextprotocol/sdk", "api.openai.com"]\n'}))
+    r = run(lib2, t, ["ai-systems", "production-readiness"])
+    facts = {k: v["value"] for k, v in r["applicability"].items()}
+    assert facts["has_ai_components"] is False and facts["is_deployed_service"] is None
+    assert facts.get("has_persistent_data") is None
+
+
+EXP = __import__("pathlib").Path(__file__).resolve().parent.parent / "calibration" / "experiments" / "2026-12-v2"
+
+
+def test_experiment_2026_12_v2_is_reproduced(lib2, tmp_path):
+    """Regression on the recorded round: later engine changes must not silently change its result."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).parent))
+    from detrepo import deterministic_repo
+    from boundry_review.targets import resolve
+    root = Path(__file__).resolve().parent.parent / "calibration" / "targets"
+    recorded = json.loads((EXP / "claude-results.json").read_text())
+    for fx, discs in (("claims-gap", ["production-readiness", "security"]), ("agent-overreach", ["ai-systems"])):
+        deterministic_repo(tmp_path / fx, root / fx)
+        t = resolve(str(tmp_path / fx), tmp_path / "cache")
+        r = evaluate(lib2, lib2.select(discs), t,
+                     Inputs(assessments=[asmt.load(EXP / "assessments" / f"{fx}.claude.json")]))
+        want = recorded[fx]
+        assert not r["providers"][0]["stale"]
+        assert {c: sum(o["class"] == c for o in r["outcomes"]) for c in want["classes"]} == want["classes"]
+        assert r["overall"]["decision"] == want["decision"]
+        assert r["rejected_assessment_outcomes"] == want["rejected_outcomes"]
+        assert len(r.get("challenges", [])) == len(want["challenges"])

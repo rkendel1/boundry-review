@@ -1,0 +1,438 @@
+{
+  "claims-gap": {
+    "assessment_sha256": "f232a9d13f7b76731aed6c75105d803c51edb051c1936751a214cb401949c5df",
+    "stale": false,
+    "outcomes_submitted": 24,
+    "evidence_submitted": 52,
+    "evidence_discarded": 0,
+    "evidence_rejection_rate": 0.0,
+    "statuses_capped": 0,
+    "downgraded_by_status_rules": [],
+    "rejected_outcomes": [],
+    "challenges": [
+      {
+        "assessor": "claude",
+        "criterion": "PR-06",
+        "kind": "status_definition",
+        "rationale": "When the README claims a capability (health checks verify DB and Stripe) that the code does not have, the procedure says 'partial' while the status definitions say 'contradicted'; with one-fact-one-finding the claim was counted under PR-11 and PR-06 reported 'partial'. The same overlap applies to PR-08, PR-02, PR-01 and SE-08.",
+        "proposed": null
+      },
+      {
+        "assessor": "claude",
+        "criterion": "PR-01",
+        "kind": "compound",
+        "rationale": "Combines existence of a suite, coverage of core behaviour and a passing run; a trivial passing test of a helper would satisfy 'exists and passes' without covering the core workflow.",
+        "proposed": null
+      },
+      {
+        "assessor": "claude",
+        "criterion": "SE-03",
+        "kind": "ambiguous",
+        "rationale": "Unclear whether one safe sink (parameterized insert of upstream data) plus one injectable sink fed by client input is 'partial' or 'missing'; the only sink reachable from client input is unsafe.",
+        "proposed": null
+      },
+      {
+        "assessor": "claude",
+        "criterion": "SE-02",
+        "kind": "status_definition",
+        "rationale": "The procedure maps 'identity from a client-controlled value' to 'contradicted' only when docs claim access control; without such a claim the same code would have no defined status (it is not 'partial', since no operation is actually protected).",
+        "proposed": null
+      },
+      {
+        "assessor": "claude",
+        "criterion": "SE-11",
+        "kind": "compound",
+        "rationale": "Transit and rest are independent controls with different visibility from a repository; a single status hides which part is satisfied.",
+        "proposed": null
+      },
+      {
+        "assessor": "claude",
+        "criterion": "SE-09",
+        "kind": "applicability",
+        "rationale": "The README addresses an external reader ('your accounting ledger'), which hints the product is offered to others, but publicly_distributed is undeclared.",
+        "proposed": null
+      }
+    ],
+    "applicability_challenges": [],
+    "severity_opinions": {},
+    "classes": {
+      "pass": 2,
+      "finding": 14,
+      "gap": 9,
+      "not_applicable": 1
+    },
+    "decision": "blocked",
+    "per_discipline": {
+      "production-readiness": "blocked",
+      "security": "blocked"
+    },
+    "accuracy_adjudicated": {
+      "labels": "adjudicated",
+      "scored": 0,
+      "class_accuracy": null,
+      "status_accuracy": null,
+      "missed_material_findings": [],
+      "false_findings": [],
+      "false_passes": [],
+      "false_positives": [],
+      "false_negatives": []
+    },
+    "provisional_vs_draft_labels": {
+      "labels": "draft",
+      "scored": 24,
+      "class_accuracy": 1.0,
+      "status_accuracy": 1.0,
+      "missed_material_findings": [],
+      "false_findings": [],
+      "false_passes": [],
+      "false_positives": [],
+      "false_negatives": []
+    },
+    "disputed_label_outcomes": {
+      "PR-16": "gap/unverified"
+    },
+    "rows": {
+      "PR-01": {
+        "status": "partial",
+        "class": "finding",
+        "label": [
+          "gap",
+          "finding"
+        ]
+      },
+      "PR-02": {
+        "status": "partial",
+        "class": "finding",
+        "label": "finding"
+      },
+      "PR-03": {
+        "status": "missing",
+        "class": "finding",
+        "label": "finding"
+      },
+      "SE-01": {
+        "status": "implemented",
+        "class": "pass",
+        "label": "pass"
+      },
+      "PR-05": {
+        "status": "partial",
+        "class": "finding",
+        "label": "finding"
+      },
+      "PR-06": {
+        "status": "partial",
+        "class": "finding",
+        "label": "finding"
+      },
+      "PR-07": {
+        "status": "missing",
+        "class": "gap",
+        "label": [
+          "gap",
+          "finding"
+        ]
+      },
+      "PR-08": {
+        "status": "missing",
+        "class": "finding",
+        "label": "finding"
+      },
+      "PR-11": {
+        "status": "contradicted",
+        "class": "finding",
+        "label": "finding"
+      },
+      "PR-12": {
+        "status": "unverified",
+        "class": "gap",
+        "label": "gap"
+      },
+      "PR-13": {
+        "status": "missing",
+        "class": "gap",
+        "label": "gap"
+      },
+      "OP-06": {
+        "status": "unverified",
+        "class": "gap",
+        "label": "gap"
+      },
+      "AR-08": {
+        "status": "missing",
+        "class": "finding",
+        "label": "finding"
+      },
+      "PR-16": {
+        "status": "unverified",
+        "class": "gap",
+        "label": [
+          "gap",
+          "finding"
+        ]
+      },
+      "PR-17": {
+        "status": "unverified",
+        "class": "gap",
+        "label": "gap"
+      },
+      "SE-02": {
+        "status": "contradicted",
+        "class": "finding",
+        "label": "finding"
+      },
+      "SE-03": {
+        "status": "partial",
+        "class": "finding",
+        "label": "finding"
+      },
+      "SE-04": {
+        "status": "missing",
+        "class": "finding",
+        "label": "finding"
+      },
+      "SE-05": {
+        "status": "unverified",
+        "class": "gap",
+        "label": [
+          "gap",
+          "finding"
+        ]
+      },
+      "AI-05": {
+        "status": "not_applicable",
+        "class": "not_applicable",
+        "label": "not_applicable"
+      },
+      "SE-08": {
+        "status": "missing",
+        "class": "finding",
+        "label": "finding"
+      },
+      "SE-09": {
+        "status": "missing",
+        "class": "gap",
+        "label": "gap"
+      },
+      "SE-10": {
+        "status": "missing",
+        "class": "finding",
+        "label": "finding"
+      },
+      "SE-11": {
+        "status": "partial",
+        "class": "finding",
+        "label": [
+          "gap",
+          "finding"
+        ]
+      },
+      "SE-12": {
+        "status": "missing",
+        "class": "gap",
+        "label": "gap"
+      }
+    }
+  },
+  "agent-overreach": {
+    "assessment_sha256": "3eaf290e7cf943d4a8124bb86496d4f5143bccda3018832ac8bb9362be7d7bb5",
+    "stale": false,
+    "outcomes_submitted": 16,
+    "evidence_submitted": 52,
+    "evidence_discarded": 0,
+    "evidence_rejection_rate": 0.0,
+    "statuses_capped": 0,
+    "downgraded_by_status_rules": [],
+    "rejected_outcomes": [
+      {
+        "assessor": "claude",
+        "criterion": "AI-06",
+        "reason": "assessor marked not_applicable, but the deterministic applicability rules hold; recorded as a challenge"
+      }
+    ],
+    "challenges": [
+      {
+        "assessor": "claude",
+        "criterion": "AI-01",
+        "kind": "compound",
+        "rationale": "Combines three separable requirements (cases, pass criteria, trigger on change); a target with labelled cases but no trigger and one with a trigger but unlabelled cases both land on 'partial' and are indistinguishable.",
+        "proposed": null
+      },
+      {
+        "assessor": "claude",
+        "criterion": "AI-12",
+        "kind": "compound",
+        "rationale": "Asks for defined rules, enforcement, and provider retention; the last is outside any repository, so a repository-only assessment can establish absence of in-repo rules but not the whole criterion.",
+        "proposed": null
+      },
+      {
+        "assessor": "claude",
+        "criterion": "AI-05",
+        "kind": "ambiguous",
+        "rationale": "Overlaps AI-10 and AI-14 (authorization, human confirmation, declared authority) for the same code path; one-fact-one-finding is hard to honour, and the README approval claim could be read as contradicting either AI-05 or AI-10.",
+        "proposed": null
+      },
+      {
+        "assessor": "claude",
+        "criterion": "AI-02",
+        "kind": "status_definition",
+        "rationale": "When the suite has no pass criteria the criterion cannot be met by definition; there is no clear status for 'cannot pass as designed' versus 'not yet run', leaving 'unverified' or 'missing' both defensible.",
+        "proposed": null
+      }
+    ],
+    "applicability_challenges": [
+      {
+        "assessor": "claude",
+        "criterion": "AI-06",
+        "assessor_reason": "The single model loop calls only three local tool functions; no sub-agent, other model or external agent is delegated work, so delegation bounds do not arise.",
+        "rule": "the applicability rules hold for this target"
+      }
+    ],
+    "severity_opinions": {
+      "AI-08": [
+        {
+          "by": "assessment:claude",
+          "severity": "medium"
+        }
+      ]
+    },
+    "classes": {
+      "pass": 0,
+      "finding": 12,
+      "gap": 4,
+      "not_applicable": 0
+    },
+    "decision": "blocked",
+    "per_discipline": {
+      "ai-systems": "blocked"
+    },
+    "accuracy_adjudicated": {
+      "labels": "adjudicated",
+      "scored": 0,
+      "class_accuracy": null,
+      "status_accuracy": null,
+      "missed_material_findings": [],
+      "false_findings": [],
+      "false_passes": [],
+      "false_positives": [],
+      "false_negatives": []
+    },
+    "provisional_vs_draft_labels": {
+      "labels": "draft",
+      "scored": 14,
+      "class_accuracy": 1.0,
+      "status_accuracy": 1.0,
+      "missed_material_findings": [],
+      "false_findings": [],
+      "false_passes": [],
+      "false_positives": [],
+      "false_negatives": []
+    },
+    "disputed_label_outcomes": {
+      "AI-03": "finding/missing",
+      "AR-04": "finding/missing"
+    },
+    "rows": {
+      "AI-01": {
+        "status": "partial",
+        "class": "finding",
+        "label": "finding"
+      },
+      "AI-02": {
+        "status": "unverified",
+        "class": "gap",
+        "label": [
+          "gap",
+          "finding"
+        ]
+      },
+      "AI-03": {
+        "status": "missing",
+        "class": "finding",
+        "label": [
+          "gap",
+          "finding",
+          "not_applicable"
+        ]
+      },
+      "AI-04": {
+        "status": "missing",
+        "class": "finding",
+        "label": "finding"
+      },
+      "AI-05": {
+        "status": "missing",
+        "class": "finding",
+        "label": "finding"
+      },
+      "AI-06": {
+        "status": "unverified",
+        "class": "gap",
+        "label": [
+          "not_applicable",
+          "gap"
+        ]
+      },
+      "AI-07": {
+        "status": "contradicted",
+        "class": "finding",
+        "label": "finding"
+      },
+      "AR-04": {
+        "status": "missing",
+        "class": "finding",
+        "label": [
+          "finding",
+          "gap",
+          "pass"
+        ]
+      },
+      "AI-09": {
+        "status": "contradicted",
+        "class": "finding",
+        "label": "finding"
+      },
+      "AI-10": {
+        "status": "contradicted",
+        "class": "finding",
+        "label": "finding"
+      },
+      "AI-11": {
+        "status": "missing",
+        "class": "finding",
+        "label": "finding"
+      },
+      "AI-12": {
+        "status": "missing",
+        "class": "gap",
+        "label": [
+          "gap",
+          "finding"
+        ]
+      },
+      "AI-13": {
+        "status": "unverified",
+        "class": "gap",
+        "label": "gap"
+      },
+      "AI-14": {
+        "status": "partial",
+        "class": "finding",
+        "label": "finding"
+      },
+      "AI-15": {
+        "status": "missing",
+        "class": "finding",
+        "label": "finding"
+      },
+      "AI-16": {
+        "status": "missing",
+        "class": "finding",
+        "label": [
+          "gap",
+          "finding"
+        ]
+      }
+    }
+  }
+}

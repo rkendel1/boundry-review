@@ -139,7 +139,7 @@ _SERVICE_FILES = ("Dockerfile", "*/Dockerfile", "Procfile", "fly.toml", "app.yam
 _WEB = re.compile(r"^\s*(from\s+(flask|fastapi|django|starlette|aiohttp|sanic|bottle|tornado)\b|"
                   r"import\s+(flask|fastapi|django)\b)|require\(['\"](express|koa|fastify|hono)['\"]\)|"
                   r"from\s+['\"](express|koa|fastify|hono|next)['\"]|\"github.com/(gin-gonic/gin|labstack/echo)\"|"
-                  r"actix_web|axum::", re.M)
+                  r"^\s*use\s+(actix_web|axum)\b", re.M)
 
 
 def is_deployed_service(target) -> Fact:
@@ -166,7 +166,7 @@ def is_library(target) -> Fact:
 _DATA = re.compile(r"^\s*(import|from)\s+(sqlite3|psycopg2?|sqlalchemy|pymongo|redis|mysql|asyncpg|peewee|"
                    r"tortoise|alembic|django\.db)\b|require\(['\"](pg|mysql2?|mongoose|redis|ioredis|sqlite3|knex|"
                    r"sequelize|typeorm|@prisma/client)['\"]\)|from\s+['\"](pg|mongoose|@prisma/client|typeorm|"
-                   r"drizzle-orm|knex)['\"]|\"(gorm.io/gorm|database/sql)\"|diesel::|sqlx::", re.M)
+                   r"drizzle-orm|knex)['\"]|\"(gorm.io/gorm|database/sql)\"|^\s*use\s+(diesel|sqlx)\b", re.M)
 _DATA_FILES = ("migrations/*", "*/migrations/*", "db/migrate/*", "alembic/*", "prisma/schema.prisma", "*.sql", "*/*.sql")
 
 
@@ -202,7 +202,8 @@ _AI_SOURCE = re.compile(
     r"google\.generativeai|google\.genai|vertexai|mistralai|cohere|ollama|groq|together|dspy|instructor)\b|"
     r"(require\(|from\s+)['\"](@anthropic-ai/sdk|openai|@google/generative-ai|@google/genai|ai|@ai-sdk/[\w-]+|"
     r"langchain|@langchain/[\w-]+|ollama|groq-sdk|cohere-ai)['\"]|"
-    r"api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|bedrock-runtime|/v1/chat/completions",
+    r"https?://(api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com)|"
+    r"client\(\s*['\"]bedrock-runtime['\"]|https?://[^\s'\"]*/v1/chat/completions",
     re.M)
 _AI_DEPS = re.compile(r"^\s*['\"]?(anthropic|openai|langchain[\w-]*|langgraph|llama[-_]index|litellm|transformers|"
                       r"google-generativeai|google-genai|mistralai|cohere|ollama|@anthropic-ai/sdk|@ai-sdk/[\w-]+|"
@@ -245,9 +246,12 @@ def has_ai_components(target) -> Fact:
     return Fact(False, f"no model SDK, model API endpoint or AI framework found in {n} source/config file(s)", "absence")
 
 
-_TOOLS = re.compile(r"\btool_choice\b|[\"']tool_use[\"']|\btools\s*=\s*\[|\bfunction_call\b|\bfunctions\s*=\s*\[|"
-                    r"@tool\b|\bAgentExecutor\b|create_react_agent|^\s*(from|import)\s+mcp\b|FastMCP|"
-                    r"@modelcontextprotocol/sdk|\bbind_tools\(", re.M)
+# Every pattern needs code context (a call, an assignment, a decorator at line start,
+# an import, a quoted package name), so a file that merely names these things,
+# like this one, does not match itself.
+_TOOLS = re.compile(r"\btool_choice\s*=|[\"']tool_use[\"']|\btools\s*=\s*\[|\bfunction_call\s*=|\bfunctions\s*=\s*\[|"
+                    r"^\s*@tool\b|\bAgentExecutor\(|\bcreate_react_agent\(|^\s*(from|import)\s+mcp\b|\bFastMCP\(|"
+                    r"(from\s+|require\(\s*)['\"]@modelcontextprotocol/sdk|\.bind_tools\(", re.M)
 
 
 def has_agent_tools(target) -> Fact:
@@ -255,7 +259,7 @@ def has_agent_tools(target) -> Fact:
     if target.kind != "repository":
         return Fact(None, f"cannot be established from a {target.kind} target; declare it with --context")
     hits = _grep(target, _TOOLS, ("source",))
-    mcp = [h for h in hits if "mcp" in h[1].lower() or "modelcontextprotocol" in h[1]]
+    mcp = [h for h in hits if re.search(r"\bmcp\b|FastMCP|modelcontextprotocol", h[1])]
     if mcp or (hits and ai.value):
         return Fact(True, "models are given tools they can invoke (tool use, function calling or MCP)", "positive",
                     [{"kind": "source", "locator": loc, "excerpt": ex} for loc, ex in hits[:EVIDENCE_LIMIT]])

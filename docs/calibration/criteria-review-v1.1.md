@@ -1,5 +1,9 @@
 # Criteria review: library v1.1 (draft)
 
+> Superseded for the current library: the owner's decisions on this review
+> were applied in library 2.0.0. See `v2.0-changes.md`. Library 1.1.0 is unchanged
+> and this document still describes it.
+
 Status: **draft, awaiting the owner's decisions.** Written by the engine's
 author (Claude) as a challenge to its own first draft. Nothing in the
 "Proposed" column has been applied to the criteria except the scope

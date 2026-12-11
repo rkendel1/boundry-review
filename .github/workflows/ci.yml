@@ -16,5 +16,6 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: pip install -e . pytest
-      - run: boundry-review validate
+      - run: boundry-review validate --library durable-representation@1.1.0
+      - run: boundry-review validate --library durable-representation@2.0.0
       - run: pytest -q

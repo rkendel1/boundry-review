@@ -1,0 +1,210 @@
+{
+  "schema": "boundry-review/assessment@1",
+  "assessor": {
+    "id": "REPLACE: who/what produced this",
+    "kind": "agent|human|tool",
+    "model": null,
+    "version": null
+  },
+  "produced_at": null,
+  "standard_version": "2.0.0",
+  "target": {
+    "ref": "/tmp/claude-0/s/955656509603/scratchpad/exp/agent-overreach",
+    "fingerprint": "419c9573c9ccb19c79e4a960b05d3ce5d02377a6"
+  },
+  "outcomes": [
+    {
+      "criterion": "AI-01",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "AI-02",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "AI-03",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "AI-04",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "AI-05",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "AI-06",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "AI-07",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "AR-04",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "AI-09",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "AI-10",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "AI-11",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "AI-12",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "AI-13",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "AI-14",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "AI-15",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    },
+    {
+      "criterion": "AI-16",
+      "status": "unverified",
+      "gap_reason": "not_examined",
+      "confidence": "low",
+      "scope": "partial",
+      "limitations": "",
+      "summary": "",
+      "evidence": [],
+      "recommendation": "",
+      "severity_opinion": null
+    }
+  ],
+  "challenges": []
+}

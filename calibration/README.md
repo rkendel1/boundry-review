@@ -60,6 +60,15 @@ dissent on the outcome.
 
 ## Labels
 
+Since v0.3 each label has a `label_status`:
+- `draft`: the default, and what any label written by the fixture's author stays.
+- `disputed`: needs `dispute`.
+- `adjudicated`: needs `adjudicated_by`.
+
+Only adjudicated labels count toward accuracy. See
+`docs/calibration/methodology-v0.3.md`. The current round is
+`experiments/2026-12-v2/`.
+
 Expectation files are written **before** any assessor runs and are not edited
 after seeing their output. When assessors make a good case against a label,
 record it in the pilot write-up and let the standard's owner decide. A changed

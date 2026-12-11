@@ -122,7 +122,15 @@ A review states what it could not see:
 
 ## The standard
 
-`src/boundry_review/library/standard.toml` holds the rules every discipline
+Libraries are versioned and ship side by side under
+`src/boundry_review/libraries/<name>/<version>/`. The default is the latest,
+`durable-representation@2.0.0`. `--library durable-representation@1.1.0`
+selects the previous one, and `--library DIR` uses any other. A run records
+the library it used and replays against that library, never against a newer
+one. `boundry-review libraries` lists them. What changed in 2.0.0:
+`docs/calibration/v2.0-changes.md`.
+
+`standard.toml` holds the rules every discipline
 inherits. The engine reads them from that file rather than hard-coding them,
 and each principle states how it is enforced:
 
@@ -138,9 +146,27 @@ and each principle states how it is enforced:
 | Scope is part of the finding | Every gap carries a reason; partial-scope criteria need outside evidence |
 | Observation is not interpretation | Evidence and interpretation are recorded separately and attributed |
 | Disagreement is preserved | The most conservative status decides; every dissent is kept on the outcome |
+| Standards can be inadequate (2.0) | "An evaluation system must be capable of finding its own standards inadequate." Assessors file `challenges` and `severity_opinion`; both are reported and never applied |
+| One fact, one finding (2.0) | A capability has one owning criterion; other disciplines hold lenses (`ref`) evaluated through it and counted once |
+| Applicability is a conclusion (2.0) | Applies / not applicable / unknown are decided by deterministic predicates with recorded evidence; unknown is never a pass or a finding |
+| Existence is not effect (2.0) | Outcome criteria pass only at `verified`; an outcome shown while its capability is missing is reported as an inconsistency |
 
 Statuses: `verified` › `implemented` › `partial` › `designed` › `missing` ›
-`contradicted`, plus `unverified` and `not_applicable`. The engine also
+`contradicted`, plus `unverified` and `not_applicable`. In 2.0 each has a
+formal definition. For example, `missing` means "the required capability does
+not exist, based on adequate inspection", so an assessor's `missing` counts
+only when they declare scope `complete`. A status is never combined with a
+gap reason.
+
+**Applicability (2.0).** Criteria may declare `applies_when` /
+`applies_unless` predicates:
+- `has_dependencies`, `publicly_distributed`, `is_deployed_service`, `is_library`
+- `has_persistent_data`, `has_user_interface`, `has_ai_components`, `has_agent_tools`
+
+Each predicate is true, false or unknown, with its basis and evidence.
+Facts the target cannot show are declared with
+`--context publicly_distributed=false` and recorded in the report. A
+declaration never overrides positive evidence. The engine also
 re-derives file evidence kinds from the path, so an assessor cannot relabel
 a README as source code.
 
@@ -170,17 +196,22 @@ status wins. Every disagreement is written into the outcome's notes.
 
 | Discipline | Question | Criteria | Gates |
 |---|---|---|---|
-| `production-readiness` | Can this safely go live? | 12 | tests pass, no secrets |
-| `founder` | Would I build, fund, or continue this? | 11 | specific customer/problem, evidenced demand, value survives without the model |
-| `operations` | Can we operate it without excessive human labor? | 9 | failures detected before customers |
-| `cx` | Would customers understand, trust, and enjoy it? | 9 | unaided time to first value |
+Counts are for 2.0.0 and include lenses.
+
+| Discipline | Question | Criteria | Gates |
+|---|---|---|---|
+| `production-readiness` | Can this safely go live? | 15 | tests pass, no secrets (lens on SE-01) |
+| `founder` | Would I build, fund, or continue this? | 11 | specific customer/problem, value survives without the model (AI products only) |
+| `operations` | Can we operate it without excessive human labor? | 10 | failures detected before customers |
+| `cx` | Would customers understand, trust, and enjoy it? | 13 | unaided time to first value |
 | `dx` | Can developers successfully adopt and extend it? | 10 | README quickstart works |
 | `architecture` | Is the underlying design durable and extensible? | 9 | one authoritative home per state |
-| `security` | What can go wrong, and how effectively is it contained? | 9 | no secrets, server-side access control |
+| `security` | What can go wrong, and how effectively is it contained? | 11 | no secrets, server-side access control |
+| `ai-systems` | Does the AI behave reliably, stay within its authority, and fail safely? | 16 | system-authorized actions, contained autonomy. Applies only to products with AI components |
 
 `boundry-review show <discipline>` prints every criterion. Not yet authored:
 business viability, product, competitive, cost, strategic. Adding one is a
-TOML file in `library/disciplines/` with no engine change (see
+TOML file in the library's `disciplines/` with no engine change (see
 `tests/test_cli_and_store.py::test_new_discipline_needs_no_code`).
 `boundry-review validate` checks a library. `--library DIR` runs any review
 against a different library, for example an organization's own standard.
@@ -200,9 +231,11 @@ against a different library, for example an organization's own standard.
 | `verify` | Check every stored run's integrity and the artifacts it relied on |
 | `replay <run>` | Re-run a recorded review from its stored artifacts; `--source DIR`, `--allow-exec` |
 | `agreement <d> <target> --assessment A --assessment B` | Compare assessors; `--expected F` scores them against labelled expectations |
-| `lint` | Structural warnings about the criteria: double counting, weak gates, judgment-only share |
+| `lint` | Structural warnings about the criteria: double counting, possible compound criteria, weak gates, judgment-only share |
+| `map` | Criterion ownership and cross-reference map: capabilities, owners, lenses, outcomes, applicability rules, retired ids (`docs/criteria-map.md`) |
+| `libraries` | List built-in library versions |
 
-`run`, `brief` and `agreement` accept `--exclude GLOB` (repeatable). Exclusions
+`run`, `brief` and `agreement` accept `--context NAME=true|false` and `--exclude GLOB` (both repeatable). Exclusions
 are the reviewer's choice and are recorded in the report's scope.
 
 ## Trust boundaries
@@ -226,10 +259,19 @@ Claude, an OpenAI model and a human). `docs/calibration/pilot-2026-12.md`
 reports the first pilot. It used two Claude assessors, so it is not the
 cross-family experiment.
 
+v0.3 separates agreement from accuracy. Labels carry `label_status`
+(draft / disputed / adjudicated), and accuracy is computed only against
+adjudicated labels. **None is adjudicated yet**, because the only labeller so far
+also wrote the fixtures and the engine. The 2026-12-v2 experiment packet
+(`calibration/experiments/2026-12-v2/`) is ready for Claude, OpenAI and human
+assessors; only the Claude assessment has been run. Method:
+`docs/calibration/methodology-v0.3.md`. Label disputes:
+`docs/calibration/label-review-2026-12.md`.
+
 ## Not built yet
 
-- Criterion references (one fact owned by one criterion, shown in several
-  disciplines) and `applies_when` conditions. Both are proposed in the criteria review.
+- Independent adjudication of the calibration labels, and the OpenAI and human assessments.
+- A versioned path classifier (`requirements*.txt` is classified as a document).
 - Adapters for websites, running applications, business data and organizations.
 - An execution provider that calls a model API directly. The brief/assessment
   contract is deliberately the only coupling, so any agent can do this today.
@@ -241,9 +283,11 @@ cross-family experiment.
 
 ```
 src/boundry_review/
-  library/standard.toml        universal rules (versioned)
-  library/disciplines/*.toml   audit disciplines (versioned)
-  library.py   load + validate the library
+  libraries/<name>/<version>/standard.toml        universal rules
+  libraries/<name>/<version>/disciplines/*.toml   audit disciplines
+  library.py   load + validate a library; resolve NAME@VERSION
+  applicability.py  applicability predicates and --context
+  mapping.py   ownership / cross-reference map
   targets.py   evidence adapters (repository, document, github)
   checks.py    deterministic checks
   assessment.py  verify assessor output: paths, excerpts, provenance, kind, caps
@@ -255,6 +299,7 @@ src/boundry_review/
   lint.py      structural warnings about the library
   render.py    Markdown views
 schema/assessment.schema.json  the assessor contract
-calibration/                   fixtures, expectations, pilot data
-docs/calibration/              criteria review, pilot write-ups
+calibration/                   fixtures, expectations, pilots and experiments
+docs/calibration/              criteria review, label review, methodology, v2.0 changes and comparison
+docs/criteria-map.md           generated by `boundry-review map`
 ```
