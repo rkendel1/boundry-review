@@ -216,6 +216,9 @@ dimension = "data"
 severity = "high"
 lens = "Going live needs schema changes that are versioned and can be reversed."
 
+# PR-18 has no applicability rule on purpose: whose job backup is cannot be settled
+# by a predicate, and a rule would turn a correct not_applicable into a challenge
+# (the AI-06 defect found in v0.3).
 [[criteria]]
 id = "PR-18"
 capability = "application-backups"
@@ -224,7 +227,7 @@ question = "Where the application itself is responsible for backing up its data 
 dimension = "data"
 severity = "high"
 evidence = "Backup code or jobs in the target (dump, snapshot, copy to another store) and their schedule and retention."
-procedure = "Decide first whether backup is the application's job: it is when the application runs its own datastore (a local file database, a self-managed server) or claims to implement backups. If it is not (no persistent data, or a managed database whose provider or the infrastructure backs it up), answer not_applicable citing what shows that, and leave infrastructure backups to PR-19. (No applicability rule: whose job backup is cannot be settled by a predicate, and a rule would turn a correct not_applicable into a challenge, the AI-06 defect.) When it is the application's job, find the backup implementation. None after complete inspection is 'missing'; a claim that the application implements backups, refuted by complete inspection, is 'contradicted' (citing claim and code)."
+procedure = "Decide first whether backup is the application's job: it is when the application runs its own datastore (a local file database, a self-managed server) or claims to implement backups. If it is not (no persistent data, or a managed database whose provider or the infrastructure backs it up), answer not_applicable citing what shows that, and leave infrastructure backups to PR-19. When it is the application's job, find the backup implementation. None after complete inspection is 'missing'; a claim that the application implements backups, refuted by complete inspection, is 'contradicted' (citing claim and code)."
 recommendation = "Implement an automated backup with defined retention, or move the data to a store whose backups are managed and record that (PR-19)."
 
 [[criteria]]

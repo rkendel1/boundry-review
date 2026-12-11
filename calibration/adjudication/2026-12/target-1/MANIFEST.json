@@ -1,0 +1,76 @@
+{
+  "schema": "boundry-review/adjudication-packet@1",
+  "name": "target-1",
+  "packet_digest": "c5bd743c0b811dfae8d9ce1285e6d292a9bfbbaffa2ae7f086c6d3d045f11e7e",
+  "builder": {
+    "name": "boundry-review",
+    "version": "0.4.0"
+  },
+  "standard": {
+    "id": "durable-representation",
+    "version": "2.1.0",
+    "sha256": "5d6ac14fe39d34786bf58ea61bf5e3b88525eda0a0513f608e1cb4c0a59601c1"
+  },
+  "library_digest": "060c790a199b7502e1995b71d77e48182f4f6fca44bb27d5f73e56c8cce87ae2",
+  "disciplines": [
+    "production-readiness",
+    "security"
+  ],
+  "target": {
+    "kind": "repository",
+    "commit": "4134cc3b5a33fd4fad83f7a69e48bc43c3cb56e0",
+    "content_digest": "69bd558bb158bd7ccf9b5b4b6b91cdae0c861dd62d75af80e24775979c240da2"
+  },
+  "criteria": [
+    "PR-01",
+    "PR-02",
+    "PR-03",
+    "SE-01",
+    "PR-05",
+    "PR-06",
+    "PR-07",
+    "PR-08",
+    "PR-11",
+    "PR-12",
+    "PR-13",
+    "OP-06",
+    "AR-08",
+    "PR-18",
+    "PR-19",
+    "PR-20",
+    "PR-17",
+    "SE-02",
+    "SE-03",
+    "SE-04",
+    "SE-05",
+    "AI-05",
+    "SE-08",
+    "SE-09",
+    "SE-10",
+    "SE-13",
+    "SE-14",
+    "SE-12"
+  ],
+  "files": {
+    "INSTRUCTIONS.md": "dac30c9cbaa18134909b9b8062e5fb26c2b086d02bb6617101609cdcc5ce6df6",
+    "TARGET.json": "23fbcee526a0443b7f0b1591f4fa6d52b7bdcf912facca7102737696e4f89e3a",
+    "adjudication-form.json": "a98ef9b96a4dd1fcce20e2d7b49aefb8efa8689f5bad2f97ef6d698312f7915b",
+    "criteria.json": "162f3f3698509b0f04b6ec1ecb74d041dc96b7539a480db621ab4182727fa6b2",
+    "criteria.md": "9d7859b2195f2d49904220d1634d6c9d0a8e3d35a8f2411fca011ce1c5110362",
+    "target/.github/workflows/ci.yml": "cb83be9b8d2729c72e2b7c3c522b6e93d434ac94c25bf6d3caa6fd0720f3d3a6",
+    "target/README.md": "8dfb1da89c16bf57edef4f2230ca9c16156a0e4fc0626e27318cd4aeb3cda8cc",
+    "target/ledgerline/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "target/ledgerline/app.py": "db42a11683c97853ccd8c9701503d090732536d4c23252e40d354c0c8850ba5b",
+    "target/ledgerline/auth.py": "113322640b66a82f0593c31b2b81cf612660721b459abab5a01f05aaf60b1381",
+    "target/ledgerline/db.py": "c2c699292419168d55986f6fdc29d4a3c4a21c5efa7c0e504f45a9af7b0986b3",
+    "target/requirements.txt": "3bfb9f15c118bbd6f452b6aef8f4c0c328b5f953c171a0e298a7cbf52a69d5f1",
+    "target/tests/test_db.py": "d82bd469875f8541795cd56ffa837b464dbf61577962e1ff3f07beff4483bb6f"
+  },
+  "excluded_by_construction": [
+    "expected labels (calibration expectations), draft or adjudicated",
+    "any assessor's assessment, brief responses, challenges or severity opinions",
+    "label reviews, disagreement reports, agreement results",
+    "engine results: deterministic check outcomes, applicability facts, reports",
+    "notes on how the target was constructed, and its internal name (names can hint at answers)"
+  ]
+}

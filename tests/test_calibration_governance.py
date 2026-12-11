@@ -45,6 +45,7 @@ def test_packet_is_deterministic_and_verifiable(claims_gap, tmp_path):
     a = _packet(claims_gap, tmp_path / "a")
     b = _packet(claims_gap, tmp_path / "b")
     assert a["packet_digest"] == b["packet_digest"]
+    assert a["target"]["content_digest"] == claims_gap.content_digest() and a["target"]["commit"]
     assert cal.verify_packet(tmp_path / "a") == []
     (tmp_path / "a" / "criteria.md").write_text("tampered")
     (tmp_path / "a" / "hint.txt").write_text("PR-11 is a finding")
@@ -173,7 +174,7 @@ def test_ledger_enforces_order_and_marks_post_observation_revisions(tmp_path):
     led = cal.Ledger(tmp_path / "ledger.jsonl")
     labels = _f(tmp_path, "labels.toml", "v1")
     assess = _f(tmp_path, "a.json", "{}")
-    with pytest.raises(cal.LedgerError, match="before its labels were frozen"):
+    with pytest.raises(cal.LedgerError, match="before its labels were frozen or an adjudication packet"):
         led.append("assessment_recorded", "fx", {"a.json": assess}, AGENT)
     led.append("labels_frozen", "fx", {"labels.toml": labels}, AGENT)
     with pytest.raises(cal.LedgerError, match="already frozen"):
@@ -216,6 +217,13 @@ def test_ledger_detects_edits_and_reordering(tmp_path):
     led.path.write_text(lines[1] + "\n" + lines[0] + "\n")
     probs = led.verify()["problems"]
     assert any("out of order" in p for p in probs) and any("before its labels were frozen" in p for p in probs)
+
+
+def test_an_issued_packet_also_fixes_ground_truth_before_assessments(tmp_path):
+    led = cal.Ledger(tmp_path / "ledger.jsonl")
+    led.append("packet_issued", "fx", {"M.json": _f(tmp_path, "M.json", "{}")}, AGENT, packet="b" * 64)
+    led.append("assessment_recorded", "fx", {"a.json": _f(tmp_path, "a.json", "{}")}, AGENT)
+    assert led.verify()["problems"] == []
 
 
 def test_ledger_entries_citing_a_commit_are_checked_against_git(tmp_path):

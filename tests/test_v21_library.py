@@ -338,3 +338,27 @@ def test_compare_across_versions_maps_retired_criteria(repo):
     r = next(x for x in c["retired"] if x["id"] == "architecture/AR-02")
     assert [x["id"] for x in r["replaced_by"]] == ["architecture/AR-10", "architecture/AR-11"]
     assert any("2.0.0 -> 2.1.0" in w for w in c["warnings"])
+
+
+# --- replay of 2.1.0 runs -----------------------------------------------------------------
+
+def test_2_1_0_runs_replay_with_context_and_assessments(tmp_path, capsys):
+    root = make_repo(tmp_path / "r", GOOD_REPO | {"src/agent.py": TOOLS_SRC, "requirements.txt": "flask==3.0.0\n"})
+    a = tmp_path / "a.json"
+    a.write_text(json.dumps({"schema": "boundry-review/assessment@1",
+                             "assessor": {"id": "t", "kind": "agent", "family": "test"}, "target": {"fingerprint": None},
+                             "outcomes": [{"criterion": "AI-17", "status": "not_applicable", "confidence": "high",
+                                           "summary": "no work is delegated", "scope": "complete",
+                                           "evidence": [{"kind": "source", "locator": "src/agent.py:4"}]},
+                                          {"criterion": "SE-04", "status": "implemented", "confidence": "high",
+                                           "summary": "pinned", "scope": "complete",
+                                           "evidence": [{"kind": "config", "locator": "requirements.txt:1"}]}]}))
+    store = str(tmp_path / "s")
+    main(["run", "all", str(root), "--store", store, "--assessment", str(a), "--context", "public_source=true",
+          "--library", V21, "--format", "json"])
+    r = json.loads(capsys.readouterr().out)
+    assert r["standard"]["version"] == "2.1.0" and r["engine"]["version"] == "0.4.0"
+    assert outcome(r, "AI-17")["class"] == "not_applicable"
+    assert main(["replay", r["run_id"], "--store", store, "--format", "json"]) == 0
+    rep = json.loads(capsys.readouterr().out)
+    assert rep["reproduced"] and not rep["unexpected_differences"]

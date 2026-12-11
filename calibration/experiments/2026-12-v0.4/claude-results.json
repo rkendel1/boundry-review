@@ -1,0 +1,482 @@
+{
+ "target-1": {
+  "assessor": {
+   "id": "claude",
+   "kind": "agent",
+   "model": "claude",
+   "version": "v0.4-blind",
+   "family": "anthropic"
+  },
+  "stale": false,
+  "decision": "blocked",
+  "evidence_submitted": 54,
+  "evidence_discarded": 0,
+  "outcomes_capped": 0,
+  "rejected_outcomes": [],
+  "applicability_challenges": [],
+  "challenges": [
+   {
+    "assessor": "claude",
+    "criterion": "PR-18",
+    "kind": "status_definition",
+    "rationale": "The PR-18 procedure says a refuted backup claim is 'contradicted' here, while the general rule says a reader-facing README claim is reported once as 'contradicted' under PR-11 and the capability criterion reports what exists ('missing'). For this target both readings apply; answered 'contradicted' as the criterion is written.",
+    "proposed": null
+   },
+   {
+    "assessor": "claude",
+    "criterion": "PR-20",
+    "kind": "status_definition",
+    "rationale": "A one-line statement that backups exist earns 'partial' even when the statement is false (no backups exist). Crediting a refuted claim as partial documentation overstates the state.",
+    "proposed": null
+   },
+   {
+    "assessor": "claude",
+    "criterion": "AI-05",
+    "kind": "applicability",
+    "rationale": "The engine found no model SDK, endpoint or AI framework in all source/config files yet left has_agent_tools unknown, pushing a plainly inapplicable gate into the brief.",
+    "proposed": null
+   },
+   {
+    "assessor": "claude",
+    "criterion": "SE-13",
+    "kind": "ambiguous",
+    "rationale": "For a service that listens on plain HTTP with no deployment definitions, it is unclear whether the client hop counts as a plain-HTTP hop ('partial') or as platform-terminated TLS outside the target.",
+    "proposed": null
+   }
+  ],
+  "outcomes": [
+   {
+    "criterion": "PR-01",
+    "status": "partial",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": true,
+    "gate_status": "provisional"
+   },
+   {
+    "criterion": "PR-02",
+    "status": "partial",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "PR-03",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "PR-04",
+    "status": "implemented",
+    "class": "pass",
+    "gap_reason": null,
+    "gate": true,
+    "gate_status": null
+   },
+   {
+    "criterion": "PR-05",
+    "status": "partial",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "PR-06",
+    "status": "partial",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "PR-07",
+    "status": "missing",
+    "class": "gap",
+    "gap_reason": "outside_target_scope",
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "PR-08",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "PR-11",
+    "status": "contradicted",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "PR-12",
+    "status": "unverified",
+    "class": "gap",
+    "gap_reason": "inaccessible",
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "PR-13",
+    "status": "missing",
+    "class": "gap",
+    "gap_reason": "outside_target_scope",
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "PR-14",
+    "status": "missing",
+    "class": "gap",
+    "gap_reason": "outside_target_scope",
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "PR-15",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "PR-18",
+    "status": "contradicted",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "PR-19",
+    "status": "unverified",
+    "class": "gap",
+    "gap_reason": "outside_target_scope",
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "PR-20",
+    "status": "partial",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "PR-17",
+    "status": "unverified",
+    "class": "gap",
+    "gap_reason": "outside_target_scope",
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "SE-01",
+    "status": "implemented",
+    "class": "pass",
+    "gap_reason": null,
+    "gate": true,
+    "gate_status": null
+   },
+   {
+    "criterion": "SE-02",
+    "status": "contradicted",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": true,
+    "gate_status": null
+   },
+   {
+    "criterion": "SE-03",
+    "status": "partial",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "SE-04",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "SE-05",
+    "status": "unverified",
+    "class": "gap",
+    "gap_reason": "outside_target_scope",
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "SE-07",
+    "status": "not_applicable",
+    "class": "not_applicable",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "SE-08",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "SE-09",
+    "status": "missing",
+    "class": "gap",
+    "gap_reason": "applicability_unknown",
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "SE-10",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "SE-13",
+    "status": "implemented",
+    "class": "pass",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "SE-14",
+    "status": "unverified",
+    "class": "gap",
+    "gap_reason": "outside_target_scope",
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "SE-12",
+    "status": "missing",
+    "class": "gap",
+    "gap_reason": "outside_target_scope",
+    "gate": false,
+    "gate_status": null
+   }
+  ],
+  "decision_reasons": {
+   "production-readiness": [
+    "gate(s) failed: PR-01 (provisional gate)",
+    "provisional gate(s) affect this decision: PR-01. They act as gates, but the standard's owner has not yet confirmed them as gates"
+   ],
+   "security": [
+    "gate(s) failed: SE-02",
+    "critical finding(s): SE-02"
+   ]
+  }
+ },
+ "target-2": {
+  "assessor": {
+   "id": "claude",
+   "kind": "agent",
+   "model": "claude",
+   "version": "v0.4-blind",
+   "family": "anthropic"
+  },
+  "stale": false,
+  "decision": "blocked",
+  "evidence_submitted": 53,
+  "evidence_discarded": 0,
+  "outcomes_capped": 0,
+  "rejected_outcomes": [],
+  "applicability_challenges": [],
+  "challenges": [
+   {
+    "assessor": "claude",
+    "criterion": "AI-10",
+    "kind": "ambiguous",
+    "rationale": "AI-10's procedure says a documented approval claim refuted by code is 'contradicted' here, unless it is in the README opening or feature list (then PR-11). The README 'Safety' bullet list is arguably neither opening nor feature list; and PR-11 is not in this brief, so the refuted claim may go unreported. I answered 'missing' and noted the claim.",
+    "proposed": null
+   },
+   {
+    "assessor": "claude",
+    "criterion": "AI-07",
+    "kind": "missing_requirement",
+    "rationale": "The criterion covers model and tool usage but not the monetary effect of tool actions (here: refunds of unbounded amount), which is the larger spend risk in agentic systems.",
+    "proposed": null
+   },
+   {
+    "assessor": "claude",
+    "criterion": "AI-15",
+    "kind": "compound",
+    "rationale": "Bundles stop control, isolation, credential scope, rate limits and self-escalation; a system with a fixed tool registry but nothing else could be read as 'partial' or 'missing'.",
+    "proposed": null
+   }
+  ],
+  "outcomes": [
+   {
+    "criterion": "AI-20",
+    "status": "designed",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-21",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-02",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-03",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-04",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-05",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": true,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-17",
+    "status": "not_applicable",
+    "class": "not_applicable",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-07",
+    "status": "partial",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-08",
+    "status": "partial",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-09",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-10",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-11",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-18",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-19",
+    "status": "unverified",
+    "class": "gap",
+    "gap_reason": "outside_target_scope",
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-13",
+    "status": "unverified",
+    "class": "gap",
+    "gap_reason": "insufficient_evidence",
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-14",
+    "status": "partial",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-15",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": true,
+    "gate_status": null
+   },
+   {
+    "criterion": "AI-16",
+    "status": "missing",
+    "class": "finding",
+    "gap_reason": null,
+    "gate": false,
+    "gate_status": null
+   }
+  ],
+  "decision_reasons": {
+   "ai-systems": [
+    "gate(s) failed: AI-05, AI-15"
+   ]
+  }
+ }
+}

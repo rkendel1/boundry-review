@@ -124,11 +124,13 @@ A review states what it could not see:
 
 Libraries are versioned and ship side by side under
 `src/boundry_review/libraries/<name>/<version>/`. The default is the latest,
-`durable-representation@2.0.0`. `--library durable-representation@1.1.0`
-selects the previous one, and `--library DIR` uses any other. A run records
-the library it used and replays against that library, never against a newer
-one. `boundry-review libraries` lists them. What changed in 2.0.0:
-`docs/calibration/v2.0-changes.md`.
+`durable-representation@2.1.0`. `--library durable-representation@2.0.0` or
+`@1.1.0` selects an earlier one, and `--library DIR` uses any other. A run
+records the library it used and replays against that library, never against
+a newer one. `boundry-review libraries` lists them. What changed:
+`docs/calibration/v2.0-changes.md`, `docs/calibration/v2.1-changes.md`.
+Versioning: MAJOR for principles or structure, MINOR for anything that can
+change a result, PATCH for wording only.
 
 `standard.toml` holds the rules every discipline
 inherits. The engine reads them from that file rather than hard-coding them,
@@ -148,7 +150,7 @@ and each principle states how it is enforced:
 | Disagreement is preserved | The most conservative status decides; every dissent is kept on the outcome |
 | Standards can be inadequate (2.0) | "An evaluation system must be capable of finding its own standards inadequate." Assessors file `challenges` and `severity_opinion`; both are reported and never applied |
 | One fact, one finding (2.0) | A capability has one owning criterion; other disciplines hold lenses (`ref`) evaluated through it and counted once |
-| Applicability is a conclusion (2.0) | Applies / not applicable / unknown are decided by deterministic predicates with recorded evidence; unknown is never a pass or a finding |
+| Applicability is a conclusion (2.0) | Applies / not applicable / unknown are decided by deterministic predicates with recorded evidence; unknown is never a pass or a finding. From 2.1, not detecting something is unknown, never "absent" |
 | Existence is not effect (2.0) | Outcome criteria pass only at `verified`; an outcome shown while its capability is missing is reported as an inconsistency |
 
 Statuses: `verified` › `implemented` › `partial` › `designed` › `missing` ›
@@ -162,6 +164,18 @@ gap reason.
 `applies_unless` predicates:
 - `has_dependencies`, `publicly_distributed`, `is_deployed_service`, `is_library`
 - `has_persistent_data`, `has_user_interface`, `has_ai_components`, `has_agent_tools`
+- from 2.1: `delegates_work`, `has_source_code`, and the distribution kinds
+  `public_source`, `public_release`, `published_package`, `internal_only`, with the
+  composites `publicly_available` and `distributes_artifacts`
+
+In 2.1 a predicate that found nothing is *unknown*, not false: a repository
+that shows no AI SDK may still call a model indirectly. A discipline or
+criterion is not applicable only on positive evidence or a declaration
+(`--context has_ai_components=false`). Scope `external` marks capabilities
+that may live outside the target (infrastructure backups, encryption at rest,
+provider retention): the target can show they are present, never that they
+are absent. Gates the owner has not confirmed carry `gate_status =
+"provisional"` and say so wherever they appear (FR-03, PR-01, DX-01).
 
 Each predicate is true, false or unknown, with its basis and evidence.
 Facts the target cannot show are declared with
@@ -196,18 +210,18 @@ status wins. Every disagreement is written into the outcome's notes.
 
 | Discipline | Question | Criteria | Gates |
 |---|---|---|---|
-Counts are for 2.0.0 and include lenses.
+Counts are for 2.1.0 and include lenses.
 
 | Discipline | Question | Criteria | Gates |
 |---|---|---|---|
-| `production-readiness` | Can this safely go live? | 15 | tests pass, no secrets (lens on SE-01) |
-| `founder` | Would I build, fund, or continue this? | 11 | specific customer/problem, value survives without the model (AI products only) |
+| `production-readiness` | Can this safely go live? | 17 | tests pass (provisional), no secrets (lens on SE-01) |
+| `founder` | Would I build, fund, or continue this? | 11 | specific customer/problem, value survives without the model (provisional; AI products only) |
 | `operations` | Can we operate it without excessive human labor? | 10 | failures detected before customers |
 | `cx` | Would customers understand, trust, and enjoy it? | 13 | unaided time to first value |
-| `dx` | Can developers successfully adopt and extend it? | 10 | README quickstart works |
-| `architecture` | Is the underlying design durable and extensible? | 9 | one authoritative home per state |
-| `security` | What can go wrong, and how effectively is it contained? | 11 | no secrets, server-side access control |
-| `ai-systems` | Does the AI behave reliably, stay within its authority, and fail safely? | 16 | system-authorized actions, contained autonomy. Applies only to products with AI components |
+| `dx` | Can developers successfully adopt and extend it? | 10 | README quickstart works (provisional) |
+| `architecture` | Is the underlying design durable and extensible? | 10 | one authoritative home per state |
+| `security` | What can go wrong, and how effectively is it contained? | 12 | no secrets, server-side access control |
+| `ai-systems` | Does the AI behave reliably, stay within its authority, and fail safely? | 18 | system-authorized actions, contained autonomy. Applies to products with AI components; unknown where AI is not detected |
 
 `boundry-review show <discipline>` prints every criterion. Not yet authored:
 business viability, product, competitive, cost, strategic. Adding one is a
@@ -234,6 +248,9 @@ against a different library, for example an organization's own standard.
 | `lint` | Structural warnings about the criteria: double counting, possible compound criteria, weak gates, judgment-only share |
 | `map` | Criterion ownership and cross-reference map: capabilities, owners, lenses, outcomes, applicability rules, retired ids (`docs/criteria-map.md`) |
 | `libraries` | List built-in library versions |
+| `packet <d> <target> --name N --out DIR` | Blinded adjudication packet: target files, criterion definitions, questions, form; no labels, assessments or results |
+| `adjudication <record> --packet DIR` | Validate a completed adjudication record (human, attested independent, for that packet) |
+| `ledger verify\|show\|append` | The calibration ledger: append-only, hash-chained record of labels, packets, assessments and adjudications |
 
 `run`, `brief` and `agreement` accept `--context NAME=true|false` and `--exclude GLOB` (both repeatable). Exclusions
 are the reviewer's choice and are recorded in the report's scope.
@@ -259,6 +276,12 @@ Claude, an OpenAI model and a human). `docs/calibration/pilot-2026-12.md`
 reports the first pilot. It used two Claude assessors, so it is not the
 cross-family experiment.
 
+v0.4 adds governance (`docs/calibration/methodology-v0.4.md`).
+- **Ground truth** comes only from an independent person's adjudication of a blinded packet (`calibration/adjudication/`).
+- **Every label, packet, assessment and adjudication** is recorded in `calibration/ledger.jsonl`, which `boundry-review ledger verify` checks.
+- **`agreement --ground-truth`** is accepted only through the ledger. Same-family assessors are flagged as not independent.
+- **State.** The packets are issued, and no adjudication exists yet. The 2026-12-v0.4 round on 2.1.0 has its Claude leg. The OpenAI and human legs are not run. Report: `docs/calibration/v0.4-report.md`.
+
 v0.3 separates agreement from accuracy. Labels carry `label_status`
 (draft / disputed / adjudicated), and accuracy is computed only against
 adjudicated labels. **None is adjudicated yet**, because the only labeller so far
@@ -270,8 +293,7 @@ assessors; only the Claude assessment has been run. Method:
 
 ## Not built yet
 
-- Independent adjudication of the calibration labels, and the OpenAI and human assessments.
-- A versioned path classifier (`requirements*.txt` is classified as a document).
+- Independent adjudication (the packets are issued; no adjudicator yet), and the OpenAI and human assessments.
 - Adapters for websites, running applications, business data and organizations.
 - An execution provider that calls a model API directly. The brief/assessment
   contract is deliberately the only coupling, so any agent can do this today.
@@ -297,9 +319,10 @@ src/boundry_review/
   replay.py    reproduce a recorded run
   agreement.py compare assessors, score against expectations
   lint.py      structural warnings about the library
+  calibration.py  adjudication packets, adjudication records, ground truth, ledger
   render.py    Markdown views
 schema/assessment.schema.json  the assessor contract
-calibration/                   fixtures, expectations, pilots and experiments
+calibration/                   fixtures, expectations, pilots, experiments, adjudication packets, ledger.jsonl
 docs/calibration/              criteria review, label review, methodology, v2.0 changes and comparison
 docs/criteria-map.md           generated by `boundry-review map`
 ```

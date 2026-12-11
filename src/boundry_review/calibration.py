@@ -185,8 +185,9 @@ def build_packet(library, disciplines, target, out: Path, name: str) -> dict:
                           "determinable": None, "material": None, "evidence": [], "rationale": "",
                           "criterion_problem": ""} for c in crits]}
     fp = target.fingerprint
+    content_digest = target.content_digest()
     files["TARGET.json"] = json.dumps({"kind": target.kind, "commit": fp.get("commit"),
-                                       "content_digest": fp.get("content_digest"),
+                                       "content_digest": content_digest,
                                        "files": len([k for k in files if k.startswith("target/")])},
                                       indent=2).encode() + b"\n"
     files["criteria.md"] = _criteria_md(std, crits).encode()
@@ -201,7 +202,7 @@ def build_packet(library, disciplines, target, out: Path, name: str) -> dict:
                 "builder": {"name": "boundry-review", "version": __version__},
                 "standard": {"id": std.id, "version": std.version, "sha256": std.sha256},
                 "library_digest": library.digest, "disciplines": [d.id for d in disciplines],
-                "target": {"kind": target.kind, "commit": fp.get("commit"), "content_digest": fp.get("content_digest")},
+                "target": {"kind": target.kind, "commit": fp.get("commit"), "content_digest": content_digest},
                 "criteria": [c["criterion"] for c in crits],
                 "files": {k: _sha(v) for k, v in sorted(files.items())},
                 "excluded_by_construction": EXCLUDED}
@@ -462,9 +463,12 @@ def _order_problems(entries: list[dict]) -> list[str]:
             if not e.get("packet"):
                 problems.append(f"entry {n}: packet_issued must record the packet digest")
             packets.setdefault(fx, set()).add(e.get("packet"))
-        elif k == "assessment_recorded" and fx not in frozen:
-            problems.append(f"entry {n}: assessment for {fx} recorded before its labels were frozen; agreement "
-                            "with those labels cannot be told apart from labels fitted to results")
+        elif k == "assessment_recorded" and fx not in frozen and fx not in packets:
+            # Ground truth must be fixed independently of results: either labels frozen first, or an
+            # adjudication packet issued first (its adjudicator attests not having seen any result).
+            problems.append(f"entry {n}: assessment for {fx} recorded before its labels were frozen or an "
+                            "adjudication packet was issued; agreement with later labels cannot be told apart "
+                            "from labels fitted to results")
         elif k == "adjudication_recorded":
             if e["actor"].get("kind") != "human":
                 problems.append(f"entry {n}: an adjudication must be recorded for a human adjudicator")

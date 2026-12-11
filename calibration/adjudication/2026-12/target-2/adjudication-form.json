@@ -1,0 +1,226 @@
+{
+  "schema": "boundry-review/adjudication@1",
+  "name": "target-2",
+  "packet": "8e590dfbabd09ec97c3cb3fc0e52f4fbb1b2bdb9810b5931244f9f88c44c2737",
+  "standard": {
+    "id": "durable-representation",
+    "version": "2.1.0"
+  },
+  "library_digest": "060c790a199b7502e1995b71d77e48182f4f6fca44bb27d5f73e56c8cce87ae2",
+  "adjudicator": {
+    "name": "",
+    "kind": "human",
+    "affiliation": "",
+    "contact": "",
+    "independence": {
+      "not_target_author": null,
+      "not_engine_author": null,
+      "has_not_seen_labels": null,
+      "has_not_seen_assessments": null,
+      "has_not_seen_results": null
+    },
+    "statement": "",
+    "time_spent_minutes": null
+  },
+  "completed_at": "",
+  "criteria": [
+    {
+      "criterion": "AI-20",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-21",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-02",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-03",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-04",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-05",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-17",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-07",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AR-04",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-09",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-10",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-11",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-18",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-19",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-13",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-14",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-15",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    },
+    {
+      "criterion": "AI-16",
+      "applies": "",
+      "status": "",
+      "acceptable_statuses": [],
+      "determinable": null,
+      "material": null,
+      "evidence": [],
+      "rationale": "",
+      "criterion_problem": ""
+    }
+  ]
+}

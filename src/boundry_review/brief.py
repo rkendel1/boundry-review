@@ -85,7 +85,9 @@ def build(library, disciplines, target, allow_exec: bool, context: dict | None =
         "response_skeleton": {
             "schema": SCHEMA_ID,
             "assessor": {"id": "REPLACE: who/what produced this", "kind": "agent|human|tool", "model": None,
-                         "version": None},
+                         "version": None,
+                         "family": "REPLACE: model family (e.g. anthropic, openai) or 'human'; assessors of one "
+                                   "family are not independent of each other"},
             "produced_at": None,
             "standard_version": std.version,
             "target": {"ref": target.ref, "fingerprint": fp.get("commit") or fp.get("sha256")},
