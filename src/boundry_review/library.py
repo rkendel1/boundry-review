@@ -1,0 +1,252 @@
+"""Load and validate the review library: the universal standard plus disciplines.
+
+The library is data. The engine reads statuses, evidence caps, severities and
+decision thresholds from the standard rather than hard-coding them, so a
+different organization can supply its own library with --library.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import tomllib
+from dataclasses import dataclass, field
+from importlib import resources
+from pathlib import Path
+
+from .checks import CHECKS
+
+
+class LibraryError(Exception):
+    """Raised when the library is malformed. Carries every problem found."""
+
+    def __init__(self, problems: list[str]):
+        self.problems = problems
+        super().__init__("invalid review library:\n  " + "\n  ".join(problems))
+
+
+@dataclass(frozen=True)
+class Criterion:
+    id: str
+    discipline: str
+    title: str
+    question: str
+    dimension: str
+    severity: str
+    gate: bool
+    pass_at: str
+    targets: tuple[str, ...]
+    evidence: str
+    procedure: str
+    recommendation: str
+    document_is_subject: bool
+    checks: tuple[dict, ...]
+
+
+@dataclass(frozen=True)
+class Discipline:
+    id: str
+    version: str
+    title: str
+    question: str
+    targets: tuple[str, ...]
+    dimensions: tuple[str, ...]
+    labels: dict
+    criteria: tuple[Criterion, ...]
+    sha256: str
+
+
+@dataclass(frozen=True)
+class Standard:
+    id: str
+    version: str
+    title: str
+    principles: tuple[dict, ...]
+    status_rank: dict          # ladder statuses -> rank
+    statuses: tuple[str, ...]  # every status id, ladder and off-ladder
+    evidence_caps: dict        # evidence kind -> max status
+    evidence_locators: dict    # evidence kind -> "file" | "free"
+    severity_rank: dict
+    target_kinds: tuple[str, ...]
+    minimum_coverage: float
+    decision_order: tuple[str, ...]
+    sha256: str
+    raw: dict = field(repr=False, default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Library:
+    root: Path
+    standard: Standard
+    disciplines: dict  # id -> Discipline
+
+    def select(self, names: list[str]) -> list[Discipline]:
+        if not names or names == ["all"]:
+            return list(self.disciplines.values())
+        unknown = [n for n in names if n not in self.disciplines]
+        if unknown:
+            raise KeyError(
+                f"unknown discipline(s): {', '.join(unknown)}. "
+                f"Known: {', '.join(self.disciplines)}"
+            )
+        return [self.disciplines[n] for n in names]
+
+    def criterion(self, criterion_id: str) -> Criterion | None:
+        for d in self.disciplines.values():
+            for c in d.criteria:
+                if c.id == criterion_id:
+                    return c
+        return None
+
+
+def default_library_path() -> Path:
+    return Path(str(resources.files("boundry_review") / "library"))
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def load_library(path: Path | None = None) -> Library:
+    root = Path(path) if path else default_library_path()
+    problems: list[str] = []
+
+    std_path = root / "standard.toml"
+    if not std_path.is_file():
+        raise LibraryError([f"{std_path}: standard.toml not found"])
+    std_bytes = std_path.read_bytes()
+    standard = _load_standard(tomllib.loads(std_bytes.decode()), _sha(std_bytes), problems)
+
+    disciplines: dict[str, Discipline] = {}
+    seen_criteria: dict[str, str] = {}
+    files = sorted((root / "disciplines").glob("*.toml"))
+    if not files:
+        problems.append(f"{root / 'disciplines'}: no discipline files")
+    for f in files:
+        data = f.read_bytes()
+        try:
+            parsed = tomllib.loads(data.decode())
+        except tomllib.TOMLDecodeError as e:
+            problems.append(f"{f.name}: {e}")
+            continue
+        d = _load_discipline(parsed, _sha(data), standard, f.name, problems)
+        if d is None:
+            continue
+        if d.id in disciplines:
+            problems.append(f"{f.name}: duplicate discipline id '{d.id}'")
+        for c in d.criteria:
+            if c.id in seen_criteria:
+                problems.append(f"{f.name}: criterion {c.id} also defined in {seen_criteria[c.id]}")
+            seen_criteria[c.id] = f.name
+        disciplines[d.id] = d
+
+    if problems:
+        raise LibraryError(problems)
+    return Library(root=root, standard=standard, disciplines=disciplines)
+
+
+def _load_standard(raw: dict, sha: str, problems: list[str]) -> Standard:
+    s = raw.get("standard", {})
+    for key in ("id", "version", "title"):
+        if not s.get(key):
+            problems.append(f"standard.toml: [standard].{key} is required")
+    rank = {x["id"]: x["rank"] for x in raw.get("statuses", []) if "rank" in x}
+    statuses = tuple(x["id"] for x in raw.get("statuses", []))
+    for required in ("verified", "implemented", "unverified", "not_applicable"):
+        if required not in statuses:
+            problems.append(f"standard.toml: status '{required}' must be defined")
+    caps, locators = {}, {}
+    for ek in raw.get("evidence_kinds", []):
+        if ek.get("max_status") not in rank:
+            problems.append(f"standard.toml: evidence kind {ek.get('id')} has invalid max_status")
+        caps[ek["id"]] = ek.get("max_status")
+        locators[ek["id"]] = ek.get("locator", "free")
+    sev = {x["id"]: x["rank"] for x in raw.get("severities", [])}
+    dec = raw.get("decision", {})
+    return Standard(
+        id=s.get("id", ""),
+        version=s.get("version", ""),
+        title=s.get("title", ""),
+        principles=tuple(raw.get("principles", [])),
+        status_rank=rank,
+        statuses=statuses,
+        evidence_caps=caps,
+        evidence_locators=locators,
+        severity_rank=sev,
+        target_kinds=tuple(x["id"] for x in raw.get("target_kinds", [])),
+        minimum_coverage=float(dec.get("minimum_coverage", 0.7)),
+        decision_order=tuple(dec.get("order", ["blocked", "undetermined", "conditional", "ready"])),
+        sha256=sha,
+        raw=raw,
+    )
+
+
+def _load_discipline(raw: dict, sha: str, std: Standard, fname: str, problems: list[str]) -> Discipline | None:
+    d = raw.get("discipline")
+    if not d:
+        problems.append(f"{fname}: missing [discipline] table")
+        return None
+    did = d.get("id", "")
+    for key in ("id", "version", "title", "question"):
+        if not d.get(key):
+            problems.append(f"{fname}: [discipline].{key} is required")
+    targets = tuple(d.get("targets", []))
+    for t in targets:
+        if t not in std.target_kinds:
+            problems.append(f"{fname}: unknown target kind '{t}'")
+    dims = tuple(d.get("dimensions", []))
+    criteria = []
+    for c in raw.get("criteria", []):
+        cid = c.get("id", "?")
+        where = f"{fname}:{cid}"
+        for key in ("id", "title", "question", "dimension", "severity", "evidence", "procedure"):
+            if not c.get(key):
+                problems.append(f"{where}: '{key}' is required")
+        if c.get("dimension") not in dims:
+            problems.append(f"{where}: dimension '{c.get('dimension')}' not declared by discipline")
+        if c.get("severity") not in std.severity_rank:
+            problems.append(f"{where}: unknown severity '{c.get('severity')}'")
+        pass_at = c.get("pass_at", "implemented")
+        if pass_at not in std.status_rank:
+            problems.append(f"{where}: pass_at '{pass_at}' is not a ladder status")
+        ctargets = tuple(c.get("targets", targets))
+        for t in ctargets:
+            if t not in targets:
+                problems.append(f"{where}: target '{t}' not supported by discipline")
+        for chk in c.get("checks", []):
+            spec = CHECKS.get(chk.get("type"))
+            if spec is None:
+                problems.append(f"{where}: unknown check type '{chk.get('type')}'")
+                continue
+            for k in ("found", "absent"):
+                if k in chk and chk[k] not in std.statuses:
+                    problems.append(f"{where}: check {chk['type']} {k}='{chk[k]}' is not a status")
+            problems.extend(f"{where}: {p}" for p in spec.validate(chk))
+        criteria.append(Criterion(
+            id=cid,
+            discipline=did,
+            title=c.get("title", ""),
+            question=c.get("question", ""),
+            dimension=c.get("dimension", ""),
+            severity=c.get("severity", ""),
+            gate=bool(c.get("gate", False)),
+            pass_at=pass_at,
+            targets=ctargets,
+            evidence=c.get("evidence", ""),
+            procedure=c.get("procedure", ""),
+            recommendation=c.get("recommendation", ""),
+            document_is_subject=bool(c.get("document_is_subject", False)),
+            checks=tuple(c.get("checks", [])),
+        ))
+    if not criteria:
+        problems.append(f"{fname}: discipline has no criteria")
+    return Discipline(
+        id=did,
+        version=d.get("version", ""),
+        title=d.get("title", ""),
+        question=d.get("question", ""),
+        targets=targets,
+        dimensions=dims,
+        labels=dict(d.get("labels", {})),
+        criteria=tuple(criteria),
+        sha256=sha,
+    )

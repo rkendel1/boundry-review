@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "boundry-review/assessment@1",
+  "title": "Boundry Review assessment",
+  "description": "Judgment outcomes from any assessor (agent, model, person, tool). The engine verifies evidence against the target and caps statuses; nothing here is trusted as-is.",
+  "type": "object",
+  "required": ["schema", "assessor", "outcomes"],
+  "properties": {
+    "schema": { "const": "boundry-review/assessment@1" },
+    "assessor": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "Who or what produced these judgments." },
+        "kind": { "enum": ["agent", "human", "tool"] },
+        "model": { "type": ["string", "null"], "description": "Model identifier, if any. Recorded for provenance only." }
+      }
+    },
+    "standard_version": { "type": "string" },
+    "target": {
+      "type": "object",
+      "properties": {
+        "ref": { "type": "string" },
+        "fingerprint": {
+          "type": ["string", "null"],
+          "description": "Commit or sha256 the assessment was made against. A mismatch marks the assessment stale (confidence low)."
+        }
+      }
+    },
+    "outcomes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["criterion", "status"],
+        "properties": {
+          "criterion": { "type": "string", "description": "Criterion id, e.g. PR-08." },
+          "status": {
+            "enum": ["verified", "implemented", "partial", "designed", "missing", "contradicted", "unverified", "not_applicable"]
+          },
+          "confidence": { "enum": ["high", "medium", "low"] },
+          "summary": { "type": "string", "description": "One sentence. Required for not_applicable." },
+          "recommendation": { "type": "string" },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind", "locator"],
+              "properties": {
+                "kind": { "enum": ["execution", "observation", "external", "source", "test", "config", "ci", "document"] },
+                "locator": {
+                  "type": "string",
+                  "description": "File kinds: a path in the target, optionally path:line or path:start-end. Other kinds: command, URL or record id."
+                },
+                "excerpt": { "type": "string", "description": "For file kinds, must appear verbatim (whitespace-insensitive) in the file." },
+                "note": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

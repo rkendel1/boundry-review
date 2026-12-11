@@ -1,0 +1,178 @@
+[discipline]
+id = "production-readiness"
+version = "1.0.0"
+title = "Production Readiness"
+question = "Can this safely go live?"
+targets = ["repository", "application"]
+dimensions = ["testing", "delivery", "operability", "observability", "reliability", "data", "security", "claims"]
+
+[discipline.labels]
+ready = "Ready to go live"
+conditional = "Go live only with the high findings explicitly accepted"
+blocked = "Not ready to go live"
+undetermined = "Readiness not demonstrated"
+
+[[criteria]]
+id = "PR-01"
+title = "Automated tests exist and pass"
+question = "Is there an automated test suite for core behavior, and does it pass?"
+dimension = "testing"
+severity = "high"
+gate = true
+pass_at = "verified"
+evidence = "A passing test run (execution). Test files alone show the suite exists, not that it passes."
+procedure = "Locate the test suite. Run it. Record the command and the tail of its output. Note whether it exercises the core workflow or only trivial units."
+recommendation = "Add tests for the core workflow and run them on every change."
+[[criteria.checks]]
+type = "tests_run"
+[[criteria.checks]]
+type = "path_exists"
+kinds = ["test"]
+found = "implemented"
+absent = "missing"
+
+[[criteria]]
+id = "PR-02"
+title = "Continuous integration runs on change"
+question = "Does an automated pipeline build and test every change?"
+dimension = "delivery"
+severity = "high"
+evidence = "CI definition that runs the tests; ideally a recent green run."
+procedure = "Find CI configuration. Confirm it runs the test suite, not only lint or build."
+recommendation = "Add a CI workflow that runs the full test suite on every push and pull request."
+[[criteria.checks]]
+type = "path_exists"
+kinds = ["ci"]
+found = "implemented"
+absent = "missing"
+
+[[criteria]]
+id = "PR-03"
+title = "Builds are reproducible"
+question = "Are dependency versions locked so the same commit builds the same artifact?"
+dimension = "delivery"
+severity = "medium"
+evidence = "A lockfile for every ecosystem that declares dependencies."
+procedure = "For each package manifest, find its lockfile and confirm it is committed."
+recommendation = "Commit lockfiles for every dependency manifest."
+[[criteria.checks]]
+type = "dependency_lock"
+
+[[criteria]]
+id = "PR-04"
+title = "No secrets in source control"
+question = "Are credentials, keys and environment files kept out of the repository?"
+dimension = "security"
+severity = "critical"
+gate = true
+evidence = "A secret scan of tracked files. Absence of matches is supporting, not conclusive."
+procedure = "Scan tracked files and history for keys, tokens and committed .env files. Rotate anything found."
+recommendation = "Remove the secret, rotate it, and add scanning to CI."
+[[criteria.checks]]
+type = "secret_scan"
+
+[[criteria]]
+id = "PR-05"
+title = "Configuration is externalized"
+question = "Can the same build run in different environments without code changes?"
+dimension = "operability"
+severity = "medium"
+evidence = "Code that reads configuration from the environment or config files; no hard-coded endpoints or credentials."
+procedure = "Find where configuration is read. Look for hard-coded hosts, ports, keys and environment names."
+recommendation = "Move environment-specific values into configuration read at startup."
+[[criteria.checks]]
+type = "content_match"
+kinds = ["source"]
+pattern = '(os\.environ|os\.getenv|process\.env|os\.Getenv|std::env::var|System\.getenv|ENV\[)'
+found = "implemented"
+absent = "unverified"
+confidence = "low"
+
+[[criteria]]
+id = "PR-06"
+title = "Health and readiness are observable"
+question = "Can an operator or orchestrator tell whether the service is up and ready?"
+dimension = "observability"
+severity = "high"
+evidence = "A health/readiness endpoint or equivalent signal, wired to the deployment platform."
+procedure = "Find the health signal. Confirm it checks real dependencies rather than always returning OK. Mark not_applicable with evidence if this is not a service."
+recommendation = "Expose a readiness check that exercises critical dependencies."
+[[criteria.checks]]
+type = "content_match"
+kinds = ["source"]
+pattern = '(/healthz?\b|/readyz|/livez|health_check|healthcheck)'
+found = "implemented"
+absent = "unverified"
+confidence = "medium"
+
+[[criteria]]
+id = "PR-07"
+title = "Errors are logged and reported"
+question = "When something fails in production, will someone find out and have what they need to diagnose it?"
+dimension = "observability"
+severity = "medium"
+evidence = "Structured logging, error reporting integration, and no swallowed exceptions on critical paths."
+procedure = "Trace the core workflow's failure paths. Note swallowed errors and log statements that lose context."
+recommendation = "Log failures with context and route them to an alerting destination."
+
+[[criteria]]
+id = "PR-08"
+title = "External calls fail safely"
+question = "Do calls to databases, APIs and models have timeouts, bounded retries and defined failure behavior?"
+dimension = "reliability"
+severity = "high"
+evidence = "Timeout and retry configuration at each external call site; behavior when the dependency is down."
+procedure = "Enumerate external dependencies. For each, find the timeout, retry and fallback behavior."
+recommendation = "Set explicit timeouts and bounded retries; define what the user sees when a dependency fails."
+
+[[criteria]]
+id = "PR-09"
+title = "Data is durable and migrations are controlled"
+question = "Is persistent data backed up, and are schema changes versioned and reversible?"
+dimension = "data"
+severity = "high"
+evidence = "Versioned migrations; backup and restore configuration; a tested restore."
+procedure = "Find the authoritative datastore. Find migrations and backup configuration. Ask whether a restore has ever been performed."
+recommendation = "Version schema migrations and schedule backups with a periodic restore test."
+[[criteria.checks]]
+type = "path_exists"
+globs = ["migrations/*", "*/migrations/*", "db/migrate/*", "alembic/*", "prisma/migrations/*", "*/schema.sql"]
+found = "implemented"
+absent = "unverified"
+confidence = "low"
+
+[[criteria]]
+id = "PR-10"
+title = "Deployment is automated and reversible"
+question = "Is deployment a repeatable automated step with a defined rollback?"
+dimension = "delivery"
+severity = "high"
+evidence = "Deployment definitions (container, platform config, IaC, deploy workflow) and a rollback procedure."
+procedure = "Find how the system is deployed. Determine how a bad release is rolled back and how long it takes."
+recommendation = "Automate deployment and document and test rollback."
+[[criteria.checks]]
+type = "path_exists"
+globs = ["Dockerfile", "*/Dockerfile", "docker-compose*.yml", "compose*.yaml", "fly.toml", "vercel.json", "netlify.toml", "render.yaml", "app.yaml", "Procfile", "*.tf", "k8s/*", "helm/*", "charts/*", ".github/workflows/*deploy*"]
+found = "implemented"
+absent = "unverified"
+confidence = "medium"
+
+[[criteria]]
+id = "PR-11"
+title = "Claims match the implementation"
+question = "Does every capability claimed in the README and docs exist in the code?"
+dimension = "claims"
+severity = "high"
+evidence = "For each claimed capability: the implementing source, or a statement that it is absent (contradicted)."
+procedure = "List each capability the README/docs claim. For each, locate the implementation. Report claims with no implementation as contradicted, citing both the claim and the absence."
+recommendation = "Implement the claim or remove it from the documentation."
+
+[[criteria]]
+id = "PR-12"
+title = "Dependencies have no known critical vulnerabilities"
+question = "Has the dependency tree been scanned, and are critical advisories resolved?"
+dimension = "security"
+severity = "high"
+evidence = "Output of a dependency audit (npm audit, pip-audit, cargo audit, govulncheck, etc.)."
+procedure = "Run the ecosystem's audit tool. Record critical and high advisories and whether they are reachable."
+recommendation = "Upgrade or replace affected dependencies; add the audit to CI."
